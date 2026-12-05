@@ -1,0 +1,11 @@
+quantity,value
+impact_parameter_kpc,260.0
+v_pericentre_kms,5162.627196214089
+angular_momentum_kpc_kms,1342283.0710156632
+v_tangential_at_quote_kms,536.9132284062653
+v_radial_resolved_kms,2841.3100353678365
+v_total_resolved_kms,2891.594461870408
+kinetic_energy_fraction_tangential,0.034277747390507915
+radial_requirement_change,-0.017288314178092845
+resolved_orbit_change_radial,-0.020237849647104622
+resolved_orbit_change,-0.002898391007898571

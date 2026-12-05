@@ -1,0 +1,19 @@
+# Published MOND strong lensing masses (reproduction target).
+# Source: Zhang et al. 2026, arXiv:2606.19454, Tables 2 (south), B1 (north), B2 (sub),
+# row M_lens,MOND. Masses in 1e14 Msun.
+# Pairing convention (paper, Appendix C figures): the inner aperture at 80/100/150 kpc is
+# solved jointly with the 250 kpc outer aperture; the final 250 kpc value is taken from
+# the 150-vs-250 kpc pair.
+core,r_p_kpc,M_MOND_1e14Msun,sigma_1e14Msun
+south,80,0.210,0.017
+south,100,0.288,0.033
+south,150,0.479,0.086
+south,250,0.862,0.089
+north,80,0.212,0.012
+north,100,0.301,0.023
+north,150,0.541,0.070
+north,250,0.823,0.070
+sub,80,0.203,0.014
+sub,100,0.256,0.025
+sub,150,0.281,0.027
+sub,250,0.400,0.030

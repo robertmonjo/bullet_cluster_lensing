@@ -1,0 +1,17 @@
+# Baryonic mass budget of the three Bullet Cluster core regions, in 1e14 Msun.
+# Source: Zhang et al. 2026, arXiv:2606.19454, Tables 2, B1, B2.
+# M_bar_IMF: canonical IMF total (galaxies + ICL + gas); faint galaxies excluded (extra uncertainty).
+# M_bar_IG_lo / M_bar_IG_hi: IGIMF total, constant-metallicity (MZR) and enriched (evo) models.
+core,r_p_kpc,M_gas,sigma_gas,M_bar_IMF,sigma_bar_IMF,M_bar_IG_lo,M_bar_IG_hi
+south,80,0.079,0.026,0.094,0.026,0.159,0.310
+south,100,0.110,0.036,0.127,0.036,0.196,0.357
+south,150,0.270,0.089,0.297,0.089,0.391,0.606
+south,250,0.690,0.228,0.731,0.228,0.868,1.175
+north,80,0.080,0.027,0.091,0.027,0.127,0.207
+north,100,0.125,0.041,0.140,0.041,0.189,0.294
+north,150,0.276,0.091,0.297,0.091,0.369,0.523
+north,250,0.721,0.238,0.774,0.238,0.960,1.362
+sub,80,0.038,0.012,0.052,0.013,0.101,0.201
+sub,100,0.059,0.019,0.075,0.020,0.127,0.235
+sub,150,0.133,0.044,0.153,0.044,0.217,0.350
+sub,250,0.370,0.122,0.399,0.123,0.480,0.650

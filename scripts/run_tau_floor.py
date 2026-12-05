@@ -1,0 +1,161 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+r"""Where the Bullet sits in tau, and why a halo catalogue cannot reach it.
+
+tau is the shortest single-turnaround orbit a pair's mass and separation allow,
+divided by the age of the universe at its redshift.  The orbit is the one of
+Eq. (6), background term included, so tau is measured on the same scale as the
+binned ratio of Section 5; it is computed with the same solver, by placing
+turnaround at the observed separation, which is the earliest a pair observed
+there can have turned around.
+
+Kroeker & Carlberg (1991) instead sort their pairs by the free-fall crossing
+time (pi/2) sqrt(r^3 / 2GM), the Keplerian quarter-period to apoapsis.  That is
+the same construction without the background term, and the ratio between the two
+is computed here rather than assumed, so their categories can be placed on this
+scale.
+
+The exclusion floor follows.  A friends-of-friends catalogue cannot hold a pair
+closer than R200m(1) + R200m(2); since R200m scales as M^(1/3), r^3 is
+proportional to M, the mass cancels out of the Keplerian time, and the floor is
+a function of redshift alone.  No choice of masses lets such a catalogue sample
+a pair at the Bullet's tau.
+
+Outputs
+  outputs/tau_floor.csv
+"""
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+import numpy as np
+
+from parameters import G, KPC_OVER_KMS_TO_GYR, KPC_PER_MPC, par
+from run_collision_velocity import age_gyr, g_lcdm, travel_time
+from run_pair_abundance import r200m
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "outputs"
+
+OM_MICE = par("cosmology.Omega_m_mice")
+H_MICE = par("cosmology.h_mice")
+
+Z_BULLET = par("bullet.redshift")
+R_BULLET = par("bullet.separation_now")                                  # kpc
+M_BULLET = par("bullet.mass_primary_lcdm") + par("bullet.mass_secondary_lcdm")
+
+Z_MIN, Z_MAX = par("pair_selection.z_min"), par("pair_selection.z_max")
+RATIO_MIN = par("pair_selection.mass_ratio_min")
+
+
+def t_turnaround_gyr(r_kpc, m_msun):
+    """Shortest single-turnaround orbit reaching separation r, under Eq. (6)."""
+    return travel_time(r_kpc, 1.0, r_kpc, lambda r: g_lcdm(r, m_msun))
+
+
+def t_freefall_gyr(r_kpc, m_msun):
+    """Keplerian quarter-period to apoapsis, the Kroeker & Carlberg scale."""
+    return (np.pi / 2.0) * np.sqrt(r_kpc**3 / (2.0 * G * m_msun)) * KPC_OVER_KMS_TO_GYR
+
+
+def tau(r_kpc, m_msun, z):
+    return t_turnaround_gyr(r_kpc, m_msun) / age_gyr(z)
+
+
+def floor_separation_kpc(m_total, ratio, z):
+    """Halo exclusion floor R200m(1) + R200m(2), in proper kpc."""
+    m1 = m_total * ratio / (1.0 + ratio)
+    m2 = m_total / (1.0 + ratio)
+    return (r200m(m1, z, OM_MICE, H_MICE)
+            + r200m(m2, z, OM_MICE, H_MICE)) * KPC_PER_MPC
+
+
+def main():
+    print(__doc__)
+
+    rows = []
+
+    # ---------------------------------------------------------------- the Bullet
+    t_turn = t_turnaround_gyr(R_BULLET, M_BULLET)
+    t_ff = t_freefall_gyr(R_BULLET, M_BULLET)
+    age_b = age_gyr(Z_BULLET)
+    tau_b = t_turn / age_b
+    print(f"The Bullet: M_tot = {M_BULLET:.3e} Msun, r = {R_BULLET:.0f} kpc, "
+          f"z = {Z_BULLET}")
+    print(f"  shortest single-turnaround orbit, Eq. (6)   {t_turn:.3f} Gyr")
+    print(f"  Keplerian free-fall crossing time           {t_ff:.3f} Gyr")
+    print(f"  age of the universe there                   {age_b:.3f} Gyr")
+    print(f"  tau                                         {tau_b:.3f}")
+    print(f"  ratio of the two time-scales                {t_turn / t_ff:.3f}\n")
+    rows.append({"case": "Bullet Cluster", "z": Z_BULLET,
+                 "separation_kpc": R_BULLET, "M_total_Msun": M_BULLET,
+                 "t_turnaround_Gyr": t_turn, "t_freefall_Gyr": t_ff,
+                 "age_Gyr": age_b, "tau": tau_b})
+
+    # -------------------------------------------- how the two scales compare
+    print("Ratio of the Eq. (6) orbit to the Keplerian crossing time")
+    print(f"{'M_tot':>10}{'r/Mpc':>8}{'ratio':>9}")
+    ratios = []
+    for m in (1.0e14, 1.0e15, 1.0e16):
+        for r_mpc in (1.0, 2.0, 4.0):
+            r = r_mpc * KPC_PER_MPC
+            q = t_turnaround_gyr(r, m) / t_freefall_gyr(r, m)
+            ratios.append(q)
+            print(f"{m:>10.0e}{r_mpc:>8.1f}{q:>9.3f}")
+    print(f"fixed to within {100 * (max(ratios) / min(ratios) - 1):.0f}% over that "
+          f"range, at {np.mean(ratios):.2f}\n")
+
+    # ---------------------------------------------------------------- the floor
+    print("The exclusion floor of a friends-of-friends catalogue")
+    print(f"{'z':>6}{'r_floor/Mpc':>14}{'tau':>10}   "
+          f"(total mass 1e15, mass ratio {RATIO_MIN:g})")
+    floors = []
+    for z in np.linspace(Z_MIN, Z_MAX, 5):
+        r_f = floor_separation_kpc(1.0e15, RATIO_MIN, z)
+        t_f = tau(r_f, 1.0e15, z)
+        floors.append(t_f)
+        print(f"{z:>6.2f}{r_f / KPC_PER_MPC:>14.2f}{t_f:>10.3f}")
+        rows.append({"case": "exclusion floor", "z": z,
+                     "separation_kpc": r_f, "M_total_Msun": 1.0e15,
+                     "t_turnaround_Gyr": t_turnaround_gyr(r_f, 1.0e15),
+                     "t_freefall_Gyr": t_freefall_gyr(r_f, 1.0e15),
+                     "age_Gyr": age_gyr(z), "tau": t_f})
+
+    print(f"\nfloor spans tau = {min(floors):.2f} to {max(floors):.2f} over "
+          f"z = {Z_MIN} to {Z_MAX}")
+
+    spread = [tau(floor_separation_kpc(m, q, 0.5), m, 0.5)
+              for m in (1.0e14, 1.0e15, 1.0e16) for q in (1.0, 3.0, 10.0)]
+    print(f"over masses 1e14 to 1e16 and mass ratios 1 to 10 at z = 0.5 it moves "
+          f"only between {min(spread):.2f} and {max(spread):.2f}: the mass cancels")
+    print(f"the Bullet lies a factor {min(floors) / tau_b:.0f} below the floor, so "
+          f"no catalogue of this kind samples it")
+
+    # -------------------------------------- the systematic the masses inherit
+    path = ROOT / "data" / "raw" / "mice_ratio_by_tau.csv"
+    with open(path, encoding="utf-8") as fh:
+        bins = list(csv.DictReader(ln for ln in fh if not ln.startswith("#")))
+    n_pairs = sum(int(b["pairs"]) for b in bins)
+    lowest = bins[0]
+    lo, hi = float(lowest["pct16"]), float(lowest["pct84"])
+    print(f"\nThe binned ratio, over {n_pairs} pairs in {len(bins)} bins of equal "
+          f"occupancy, from tau = {lowest['tau_from']} to {bins[-1]['tau_to']}")
+    print("  medians: " + ", ".join(b["median"] for b in bins))
+    print(f"  lowest well-populated bin, 16 to 84 per cent: {lo} to {hi}")
+    print(f"  systematic carried to the Bullet: {lo - 1:+.0%} and {hi - 1:+.0%}")
+    rows.append({"case": "systematic from the lowest bin", "z": float(lowest["mean_z"]),
+                 "separation_kpc": "", "M_total_Msun": "",
+                 "t_turnaround_Gyr": "", "t_freefall_Gyr": "", "age_Gyr": "",
+                 "tau": f"{lo} to {hi}"})
+
+    OUT.mkdir(exist_ok=True)
+    with open(OUT / "tau_floor.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"\nwritten: {OUT / 'tau_floor.csv'}")
+
+
+if __name__ == "__main__":
+    main()

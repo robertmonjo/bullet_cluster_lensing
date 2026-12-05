@@ -1,0 +1,221 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+r"""Calibrate the timing argument against a cold dark matter halo catalogue.
+
+A simulation supplies both the inputs of Eq. (6) and its answer, so the equation
+can be tested directly.  For each catalogued pair the same calculation used for
+the Bullet returns an approach speed, and the catalogue also reports one; the
+ratio of the two measures the bias of the argument.
+
+The comparison is made like for like.  The argument predicts the rate of change
+of the proper separation, which carries the Hubble term as well as the peculiar
+motion, and it is evaluated at each pair's own separation rather than at a fixed
+radius.  Pairs closer than the halo exclusion floor R200m(1) + R200m(2) cannot
+appear in a friends-of-friends catalogue and are absent by construction, not by
+choice.
+
+tau, one definition used everywhere
+-----------------------------------
+tau is the shortest single-turnaround orbit the pair's mass and separation
+allow, divided by the age of the universe at its redshift.  Placing turnaround
+at the observed separation gives that shortest orbit, since a pair observed
+there cannot have turned around earlier.  The same quantity is computed for the
+Bullet in run_tau_floor.py and for the exclusion floor, so the Bullet, the
+floor and the bins below all sit on one scale.
+
+Outputs
+  outputs/timing_calibration_pairs.csv
+  outputs/timing_calibration_bins.csv
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.integrate import quad
+from scipy.optimize import brentq
+from scipy.spatial import cKDTree
+from scipy.stats import spearmanr
+
+import run_collision_velocity as CV
+from parameters import G, KPC_OVER_KMS_TO_GYR, KPC_PER_MPC, par
+from run_pair_abundance import r200m
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "outputs"
+PAIRS = ROOT / "data" / "raw" / "mice_timing_pairs.csv"
+
+H_MICE = par("cosmology.h_mice")
+OM = par("cosmology.Omega_m_mice")
+OL = 1.0 - OM
+H0 = par("cosmology.H0") / KPC_PER_MPC            # (km/s)/kpc
+A_BG = par("cosmology.a_background")
+
+SEP_MAX = max(par("pair_selection.separation_bins"))      # proper Mpc
+N_BINS = par("pair_selection.calibration_bins")
+
+
+def background(r_kpc):
+    """The background term of Eq. (6) in the simulation's own cosmology."""
+    return -(H0**2) * (OM / (2.0 * A_BG**3) - OL) * r_kpc
+
+
+def hubble(z):
+    return H0 * np.sqrt(OM * (1 + z) ** 3 + OL)
+
+
+def age_gyr(z):
+    val, _ = quad(lambda zz: 1.0 / ((1 + zz) * hubble(zz)), z, np.inf, limit=200)
+    return val * KPC_OVER_KMS_TO_GYR
+
+
+def tau(r_kpc, m_total, z):
+    """Shortest single-turnaround orbit reaching r, over the age there."""
+    g = lambda x: G * m_total / x**2                        # noqa: E731
+    return CV.travel_time(r_kpc, 1.0, r_kpc, g, 0.0, background) / age_gyr(z)
+
+
+def predicted_speed(r_kpc, m_total, z):
+    """Speed Eq. (6) predicts at separation r, or None if no orbit fits the age."""
+    g = lambda x: G * m_total / x**2                        # noqa: E731
+
+    def elapsed(r_max):
+        return (CV.travel_time(r_max, 1.0, r_max, g, 0.0, background)
+                + CV.travel_time(r_max, r_kpc, r_max, g, 0.0, background))
+
+    budget = age_gyr(z)
+    lo, hi = 1.02 * r_kpc, 60.0 * KPC_PER_MPC
+    if elapsed(lo) > budget:
+        return None                     # already too slow at turnaround
+    if elapsed(hi) < budget:
+        return None
+    r_max = brentq(lambda R: elapsed(R) - budget, lo, hi, xtol=1.0)
+    return float(CV.speed(r_kpc, r_max, g, 0.0, background))
+
+
+def select_pairs(df):
+    """Every approaching pair above the exclusion floor, in proper separation."""
+    pos = df[["xhalo", "yhalo", "zhalo"]].to_numpy() / H_MICE     # comoving Mpc
+    vel = df[["vxhalo", "vyhalo", "vzhalo"]].to_numpy()
+    z = df["z_cgal"].to_numpy()
+    M = 10.0 ** df["lmhalo"].to_numpy() / H_MICE                  # Msun
+
+    tree = cKDTree(pos)
+    rows = []
+    for i, p in enumerate(pos):
+        for j in tree.query_ball_point(p, SEP_MAX * (1.0 + z.max())):
+            if j <= i:
+                continue
+            d_com = float(np.linalg.norm(pos[i] - pos[j]))
+            if d_com == 0.0:
+                continue
+            zp = 0.5 * (z[i] + z[j])
+            d = d_com / (1.0 + zp)                                # proper Mpc
+            if d > SEP_MAX:
+                continue
+            a, b = (i, j) if M[i] >= M[j] else (j, i)
+            floor = r200m(M[a], zp, OM, H_MICE) + r200m(M[b], zp, OM, H_MICE)
+            if d < floor:
+                continue
+            dv = vel[j] - vel[i]
+            v_rad_pec = float(np.dot(dv, (pos[j] - pos[i]) / d_com))
+            v_app = -(v_rad_pec + hubble(zp) * d * KPC_PER_MPC)
+            if v_app <= 0.0:
+                continue
+            rows.append(dict(M1_Msun=M[a], M2_Msun=M[b],
+                             sep_proper_Mpc=d, z_mean=zp, floor_Mpc=floor,
+                             v_measured_kms=v_app))
+    return pd.DataFrame(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--pairs", type=Path, default=PAIRS,
+                     help="the selected pairs, as shipped (default)")
+    src.add_argument("--catalogue", type=Path,
+                     help="a halo catalogue from CosmoHub, to reselect from scratch")
+    args = ap.parse_args()
+
+    print(__doc__)
+    if args.catalogue is not None:
+        df = (pd.read_parquet(args.catalogue) if args.catalogue.suffix == ".parquet"
+              else pd.read_csv(args.catalogue, comment="#"))
+        z = df["z_cgal"].to_numpy()
+        print(f"{len(df):,} haloes, z = {z.min():.2f} to {z.max():.2f}")
+        pairs = select_pairs(df)
+    else:
+        pairs = pd.read_csv(args.pairs, comment="#")
+        print(f"pairs read from {args.pairs.name}")
+
+    print(f"approaching pairs above the exclusion floor: {len(pairs):,}")
+    print(f"  separations {pairs.sep_proper_Mpc.min():.2f} to "
+          f"{pairs.sep_proper_Mpc.max():.2f} proper Mpc")
+    print(f"  mean redshifts {pairs.z_mean.min():.2f} to {pairs.z_mean.max():.2f}")
+
+    rows, no_orbit = [], 0
+    for rec in pairs.itertuples():
+        m_tot = rec.M1_Msun + rec.M2_Msun
+        r_kpc = rec.sep_proper_Mpc * KPC_PER_MPC
+        v_pred = predicted_speed(r_kpc, m_tot, rec.z_mean)
+        if v_pred is None or v_pred <= 0.0:
+            no_orbit += 1
+            continue
+        rows.append({"M_total_Msun": m_tot, "mass_ratio": rec.M1_Msun / rec.M2_Msun,
+                     "sep_proper_Mpc": rec.sep_proper_Mpc, "z_mean": rec.z_mean,
+                     "floor_Mpc": rec.floor_Mpc,
+                     "v_measured_kms": rec.v_measured_kms,
+                     "v_predicted_kms": v_pred,
+                     "ratio": rec.v_measured_kms / v_pred,
+                     "tau": tau(r_kpc, m_tot, rec.z_mean)})
+
+    out = pd.DataFrame(rows)
+    print(f"  admitting a single-turnaround orbit within the age: {len(out):,}")
+    print(f"  without one: {no_orbit}")
+    print(f"\nratio of measured to predicted, over all {len(out):,}: "
+          f"median {out.ratio.median():.2f}, "
+          f"16-84% {out.ratio.quantile(0.16):.2f} to {out.ratio.quantile(0.84):.2f}")
+    print(f"tau spans {out.tau.min():.2f} to {out.tau.max():.2f}")
+
+    rho, p_value = spearmanr(out.tau, out.ratio)
+    print(f"Spearman coefficient of ratio against tau: {rho:.2f} at p = {p_value:.3f}")
+
+    # ---------------------------------------------------------- equal-occupancy bins
+    edges = np.quantile(out.tau, np.linspace(0.0, 1.0, N_BINS + 1))
+    print(f"\n{'tau from':>10}{'tau to':>9}{'pairs':>7}{'median':>9}"
+          f"{'16%':>7}{'84%':>7}{'mean z':>9}")
+    bins = []
+    for k in range(N_BINS):
+        lo, hi = edges[k], edges[k + 1]
+        sel = out[(out.tau >= lo) & (out.tau <= hi if k == N_BINS - 1 else out.tau < hi)]
+        bins.append({"tau_from": lo, "tau_to": hi, "pairs": len(sel),
+                     "median": sel.ratio.median(),
+                     "pct16": sel.ratio.quantile(0.16),
+                     "pct84": sel.ratio.quantile(0.84),
+                     "mean_z": sel.z_mean.mean()})
+        print(f"{lo:>10.3f}{hi:>9.3f}{len(sel):>7}{sel.ratio.median():>9.2f}"
+              f"{sel.ratio.quantile(0.16):>7.2f}{sel.ratio.quantile(0.84):>7.2f}"
+              f"{sel.z_mean.mean():>9.3f}")
+
+    low = bins[0]
+    print(f"\nlowest bin: median {low['median']:.2f}, 16-84% {low['pct16']:.2f} to "
+          f"{low['pct84']:.2f}, a systematic of {low['pct16'] - 1:+.0%} and "
+          f"{low['pct84'] - 1:+.0%}")
+
+    OUT.mkdir(exist_ok=True)
+    out.to_csv(OUT / "timing_calibration_pairs.csv", index=False)
+    with open(OUT / "timing_calibration_bins.csv", "w", newline="",
+              encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(bins[0]))
+        w.writeheader()
+        w.writerows(bins)
+    print(f"\nwritten: {OUT / 'timing_calibration_pairs.csv'}")
+    print(f"written: {OUT / 'timing_calibration_bins.csv'}")
+
+
+if __name__ == "__main__":
+    main()

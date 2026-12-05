@@ -1,0 +1,24 @@
+# Ratio of the measured approach speed to the one Eq. (6) predicts, for MICE pairs,
+# in bins of tau of equal occupancy.
+# Source: the MICE Grand Challenge lightcone (Fosalba et al. 2015, MNRAS 448, 2987;
+# Crocce et al. 2015, MNRAS 453, 1513), z = 0.2 to 1.0, 404 pairs admitting a
+# single-turnaround orbit out of 442 approaching ones.
+# tau is the shortest single-turnaround orbit the pair's mass and separation allow,
+# divided by the age of the universe at its redshift, on the normalisation of that
+# analysis; run_tau_floor.py computes the Keplerian scale of Kroeker & Carlberg (1991)
+# independently and gives the conversion, which depends on separation.
+# This file is an INPUT to the package: the query that produced it needs the full
+# halo catalogue, which is not redistributed here.
+# Columns: pairs is the occupancy of the bin; median the ratio's median; pct16 and
+# pct84 its 16th and 84th percentiles, the pair-to-pair spread, from which the
+# systematic quoted in the text is taken; median_68_range the 68 per cent interval
+# on the median itself, which is narrower by roughly the square root of pairs and
+# is reported so the spread of the population is not read as the uncertainty of
+# its centre. No script in this package writes this file.
+tau_from,tau_to,pairs,median,median_68_range,pct16,pct84,mean_z
+0.38,0.65,68,1.0,0.97-1.02,0.76,1.19,0.57
+0.65,0.72,67,1.06,1.03-1.08,0.84,1.25,0.58
+0.72,0.78,67,0.98,0.93-1.02,0.71,1.28,0.58
+0.78,0.84,67,1.07,1.02-1.13,0.76,1.36,0.58
+0.84,0.91,67,1.23,1.19-1.31,0.76,1.75,0.59
+0.91,1.0,68,1.03,0.98-1.17,0.65,1.63,0.55

@@ -1,0 +1,316 @@
+{
+  "cosmology": {
+    "H0": {
+      "value": 70.0,
+      "unit": "km s^-1 Mpc^-1",
+      "source": "adopted flat LCDM background"
+    },
+    "Omega_m": {
+      "value": 0.3,
+      "unit": "1",
+      "source": "adopted flat LCDM background"
+    },
+    "Omega_Lambda": {
+      "value": 0.7,
+      "unit": "1",
+      "source": "adopted flat LCDM background"
+    },
+    "Omega_m_mice": {
+      "value": 0.25,
+      "unit": "1",
+      "source": "Fosalba et al. 2015, MNRAS 448, 2987, Sect. 2 (MICE Grand Challenge)"
+    },
+    "h_mice": {
+      "value": 0.7,
+      "unit": "1",
+      "source": "Fosalba et al. 2015, MNRAS 448, 2987, Sect. 2"
+    },
+    "f_baryon_cosmic": {
+      "value": 0.157,
+      "unit": "1",
+      "source": "Planck Collaboration 2020, A&A 641, A6: Omega_b / Omega_m"
+    },
+    "a_background": {
+      "value": 0.5,
+      "unit": "1",
+      "source": "scale factor at which the background term of the timing equation is evaluated; near turnaround for this mass and separation"
+    }
+  },
+  "bullet": {
+    "redshift": {
+      "value": 0.296,
+      "unit": "1",
+      "source": "Zhang et al. 2026, arXiv:2606.19454, Table 1"
+    },
+    "separation_now": {
+      "value": 720.0,
+      "unit": "kpc",
+      "source": "Clowe et al. 2006, ApJ 648, L109: projected main-clump to subclump separation"
+    },
+    "separation_quote": {
+      "value": 2500.0,
+      "unit": "kpc",
+      "source": "Lage & Farrar 2014, ApJ 787, 144: separation at which the infall speed is quoted"
+    },
+    "time_since_pericentre": {
+      "value": 0.15,
+      "unit": "Gyr",
+      "source": "Lage & Farrar 2014, ApJ 787, 144: bow-shock travel time"
+    },
+    "velocity_required": {
+      "value": 2900.0,
+      "unit": "km s^-1",
+      "source": "Lage & Farrar 2014, ApJ 787, 144: relative speed at 2.5 Mpc demanded by the bow shock"
+    },
+    "impact_parameter": {
+      "value": 260.0,
+      "unit": "kpc",
+      "source": "Lage & Farrar 2014, ApJ 787, 144: impact parameter at pericentre"
+    },
+    "mass_primary_lcdm": {
+      "value": 1910000000000000.0,
+      "unit": "Msun",
+      "source": "Lage & Farrar 2014, ApJ 787, 144: main-clump total mass"
+    },
+    "mass_secondary_lcdm": {
+      "value": 259000000000000.0,
+      "unit": "Msun",
+      "source": "Lage & Farrar 2014, ApJ 787, 144: subclump total mass"
+    },
+    "separation_bcg": {
+      "value": 200.0,
+      "unit": "kpc",
+      "source": "Zhang et al. 2026, arXiv:2606.19454, Sect. II: southern to northern brightest cluster galaxy"
+    },
+    "apertures": {
+      "value": [
+        80.0,
+        100.0,
+        150.0,
+        250.0
+      ],
+      "unit": "kpc",
+      "source": "Zhang et al. 2026, arXiv:2606.19454, Tables 1, 2, B1, B2: projected radii of the lensing masses"
+    },
+    "apertures_disjoint": {
+      "value": [
+        80.0,
+        100.0
+      ],
+      "unit": "kpc",
+      "source": "the two apertures whose annuli do not overlap when paired as in Zhang et al. 2026, Appendix C"
+    }
+  },
+  "shock": {
+    "mach_chandra": {
+      "value": 3.0,
+      "unit": "1",
+      "source": "Markevitch 2006, ESA SP-604, The X-ray Universe 2005, 723: Mach number of the bow shock from the density and temperature jump"
+    },
+    "mach_chandra_sigma": {
+      "value": 0.4,
+      "unit": "1",
+      "source": "Markevitch 2006, ESA SP-604, The X-ray Universe 2005, 723"
+    },
+    "front_speed_chandra": {
+      "value": 4700.0,
+      "unit": "km s^-1",
+      "source": "Markevitch 2006, ESA SP-604, The X-ray Universe 2005, 723: shock front speed implied by that Mach number and the preshock temperature"
+    },
+    "mach_sz_adiabatic": {
+      "value": 2.53,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100: ALMA and ACA with reprocessed X-ray data, adiabatic electron heating"
+    },
+    "mach_sz_adiabatic_sigma_hi": {
+      "value": 0.33,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100"
+    },
+    "mach_sz_adiabatic_sigma_lo": {
+      "value": 0.25,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100"
+    },
+    "mach_sz_equilibration": {
+      "value": 2.08,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100: instantaneous electron-ion equilibration"
+    },
+    "mach_sz_equilibration_sigma": {
+      "value": 0.12,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100"
+    },
+    "mach_xray_reprocessed": {
+      "value": 2.57,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100: reprocessed X-ray surface brightness and temperature"
+    },
+    "mach_xray_reprocessed_sigma": {
+      "value": 0.23,
+      "unit": "1",
+      "source": "Di Mascolo, Churazov & Mroczkowski 2019, A&A 628, A100"
+    },
+    "front_speed_simulated": {
+      "value": 4500.0,
+      "unit": "km s^-1",
+      "source": "Springel & Farrar 2007, MNRAS 380, 911: shock front speed in the fitted hydrodynamical merger"
+    },
+    "subcluster_speed_simulated": {
+      "value": 2600.0,
+      "unit": "km s^-1",
+      "source": "Springel & Farrar 2007, MNRAS 380, 911: subcluster speed in the same merger; its ratio to the front speed converts a measured front speed into a halo speed"
+    }
+  },
+  "mond": {
+    "a0": {
+      "value": 1.2e-10,
+      "unit": "m s^-2",
+      "source": "Zhang et al. 2026, arXiv:2606.19454, Eq. (8), with the simple interpolating function of Famaey & Binney 2005, MNRAS 363, 603"
+    }
+  },
+  "hmg": {
+    "t0": {
+      "value": 14.11,
+      "unit": "kpc (km s^-1)^-1",
+      "source": "Monjo 2023, CQG 40, 235002: age of the universe in the hyperconical metric (13.797 Gyr)"
+    },
+    "gamma_min_over_pi": {
+      "value": 0.3333333333333333,
+      "unit": "1",
+      "source": "Monjo & Banik 2025, ApJ 992, 35: floor of the projective angle, gamma_min = gamma_U = pi/3, for which eps_H^2(0) = 1/6"
+    },
+    "r_grav": {
+      "value": 50.0,
+      "unit": "kpc",
+      "source": "Monjo et al. 2025, ApJ 981, 195: inner clip of the neighbourhood radius"
+    },
+    "s_sparc": {
+      "value": 3.08,
+      "unit": "1",
+      "source": "Monjo & Banik 2025, ApJ 992, 35: neighbourhood amplitude fitted to SPARC rotation curves"
+    },
+    "s_sparc_low": {
+      "value": 2.0,
+      "unit": "1",
+      "source": "Monjo & Banik 2025, ApJ 992, 35: lower end of the SPARC range"
+    },
+    "s_sparc_high": {
+      "value": 4.27,
+      "unit": "1",
+      "source": "Monjo & Banik 2025, ApJ 992, 35: upper end of the SPARC range"
+    },
+    "gamma_min_floor_over_pi": {
+      "value": 0.2234,
+      "unit": "1",
+      "source": "Monjo 2023, CQG 40, 235002: lower end of the physical domain of the projective floor, below which the hyperconical embedding is not defined"
+    },
+    "s_bullet_alternative": {
+      "value": 0.86,
+      "unit": "1",
+      "source": "neighbourhood amplitude below unity, one of the four conventions over which the deflection response of run_hmg_w.py is checked; a robustness variation, not a fitted value"
+    },
+    "r_nei_wide": {
+      "value": 623.0,
+      "unit": "kpc",
+      "source": "neighbourhood radius of order the largest Plummer scale radius fitted to the baryonic profiles; a robustness variation of run_hmg_w.py"
+    },
+    "r_nei_narrow": {
+      "value": 200.0,
+      "unit": "kpc",
+      "source": "neighbourhood radius at the measured separation of the main-clump peaks; the tightest variation of run_hmg_w.py"
+    },
+    "s_kids_bins": {
+      "value": [
+        0.344,
+        0.575,
+        0.585,
+        0.457
+      ],
+      "unit": "1",
+      "source": "HMG neighbourhood amplitudes fitted to the KiDS-1000 isolated-galaxy sample of Brouwer et al. 2021, A&A 650, A113, one value per stellar-mass bin"
+    },
+    "radii_kids_compared": {
+      "value": [
+        0.30354,
+        0.5609,
+        1.0365,
+        1.9152
+      ],
+      "unit": "Mpc",
+      "source": "the four outermost alternate radii of the Brouwer et al. 2021, A&A 650, A113 grid, where the Newtonian term is negligible and the projective term is therefore tested on its own"
+    }
+  },
+  "pair_selection": {
+    "mass_tolerance_dex": {
+      "value": 0.25,
+      "unit": "dex",
+      "source": "half-width of the halo-mass windows around the two Bullet masses"
+    },
+    "mass_ratio_min": {
+      "value": 3.0,
+      "unit": "1",
+      "source": "minimum primary-to-secondary mass ratio, below the 7.4 of the Bullet so the selection is not narrower than the target"
+    },
+    "separation_bins": {
+      "value": [
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        8.0
+      ],
+      "unit": "proper Mpc",
+      "source": "bin edges of the pair separation range searched"
+    },
+    "z_min": {
+      "value": 0.2,
+      "unit": "1",
+      "source": "lower edge of the MICE lightcone shell queried for Bullet-like pairs"
+    },
+    "z_max": {
+      "value": 1.0,
+      "unit": "1",
+      "source": "upper edge of the MICE lightcone shell queried for Bullet-like pairs"
+    },
+    "catalogue_volume": {
+      "value": 14.65,
+      "unit": "(Gpc/h)^3",
+      "source": "Fosalba et al. 2015, MNRAS 448, 2987: comoving volume of the MICE lightcone between z = 0.2 and z = 1.0"
+    },
+    "poisson_upper_95": {
+      "value": 3.0,
+      "unit": "1",
+      "source": "expected number whose Poisson probability of yielding zero detections is 0.05"
+    },
+    "calibration_bins": {
+      "value": 6,
+      "unit": "1",
+      "source": "number of equal-occupancy bins in tau used to test the timing argument for a trend"
+    }
+  },
+  "numerics": {
+    "deflection_tail": {
+      "value": 10000.0,
+      "unit": "impact parameters",
+      "source": "outer limit of the line-of-sight integral of Eq. (1)"
+    },
+    "deflection_nodes": {
+      "value": 4000,
+      "unit": "1",
+      "source": "nodes of the hyperbolic-angle grid of the line-of-sight integral"
+    },
+    "grid_cells": {
+      "value": 320,
+      "unit": "1",
+      "source": "cells per side of the phantom-density box"
+    },
+    "grid_half_size": {
+      "value": 2000.0,
+      "unit": "kpc",
+      "source": "half-side of the phantom-density box"
+    }
+  }
+}

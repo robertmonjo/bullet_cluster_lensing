@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or the data derived here, cite both the paper and this archive."
+title: "The Bullet Cluster without dark matter? Lensing and collision velocity in hyperconical gravity: reproducibility package"
+abstract: >-
+  Code and derived data that rebuild every table and figure of the paper from
+  the published lensing masses, baryonic budgets and halo-pair selections. The
+  Bullet Cluster is tested against hyperconical modified gravity through its
+  strong-lensing deflections and its collision velocity, with the acceleration
+  scale fixed by the lensing and held fixed thereafter. Milgromian dynamics and
+  a cold dark matter halo are put through the same treatment.
+type: software
+authors:
+  - family-names: Monjo
+    given-names: Robert
+  - family-names: Ullah
+    given-names: Rafi
+license: MIT
+repository-code: "https://github.com/robertmonjo/bullet_cluster_lensing"
+version: 0.1.0
+date-released: 2026-12-05
+keywords:
+  - Bullet Cluster
+  - gravitational lensing
+  - modified gravity
+  - hyperconical gravity
+  - Milgromian dynamics
+  - dark matter

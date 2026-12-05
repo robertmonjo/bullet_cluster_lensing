@@ -1,0 +1,17 @@
+# GR (Newtonian) strong lensing masses of the Bullet Cluster core regions.
+# Source: Zhang et al. 2026, arXiv:2606.19454, Table 1 (tab:GR_lensing_mass).
+# 250 kpc values from Cha et al. 2025; other radii derived following the same method.
+# Masses in 1e14 Msun. Cluster redshift z = 0.296.
+core,r_p_kpc,M_GR_1e14Msun,sigma_1e14Msun
+south,80,0.338,0.018
+south,100,0.475,0.035
+south,150,0.842,0.086
+south,250,1.670,0.140
+north,80,0.338,0.012
+north,100,0.486,0.024
+north,150,0.898,0.070
+north,250,1.590,0.140
+sub,80,0.311,0.014
+sub,100,0.409,0.025
+sub,150,0.579,0.067
+sub,250,0.870,0.130

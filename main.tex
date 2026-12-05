@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage[flushleft]{threeparttable}
+\usepackage[htt]{hyphenat}
+\usepackage[round,authoryear]{natbib}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage[affil-it]{authblk}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+
+
+\newcommand{\Msun}{M_\odot}
+\newcommand{\kpc}{\mathrm{kpc}}
+
+\title{The Bullet Cluster without dark matter? Lensing and collision velocity in hyperconical gravity}
+
+\author[1,2]{R.~Monjo\thanks{robert.monjo@cunef.edu}}
+\author[3]{R.~Ullah}
+
+\affil[1]{Department of Quantitative Methods, CUNEF Universidad, Calle Almansa 101, 28040 Madrid, Spain}
+\affil[2]{Centro de Estudios Cosmol\'ogicos ``Prof.\ Jaime Roessler Bonzi'', Facultad de Ciencias, Universidad de Chile, Santiago, Chile}
+\affil[3]{Department of Algebra, Geometry and Topology, Complutense University of Madrid, Plz.\ Ciencias 3, E-28040 Madrid, Spain}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Bullet Cluster constrains gravity through two independent observables: the strong-lensing deflections around its three cores, and the collision velocity of $\sim2900\ \mathrm{km\,s^{-1}}$ that a constrained $\Lambda$CDM reconstruction of the merger requires at a separation of $2.5\ \mathrm{Mpc}$. We confront both with hyperconical modified gravity (HMG). The gradient of the published metric is additive in the projective term and overshoots the KiDS-1000 galaxy-galaxy signal by factors of $62$ to $202$ in the lowest stellar-mass bin, and by up to $214$ across the four, whereas the rotation-curve field $g_{\rm dyn}$ matches the same points to within $23\%$ and the whole sample to within $40\%$, and the radial-velocity term dropped for orbits is odd along the line of sight and contributes nothing to a deflection. The deep limit of $g_{\rm dyn}$ is Milgromian with $a_0^{\rm eff}=2(c/t_0)q$, which the deflections at the overlap-free apertures determine: $4.1$--$6.5\,a_0$ for a canonical initial mass function and $2.7$--$4.1$ for a constant-metallicity integrated galaxy-wide one (IGIMF). Holding that scale fixed, the timing argument then returns the baryonic mass each theory needs to reach that velocity. HMG requires $1.6$ and $2.5\times10^{14}\,\Msun$ under the two budgets, $0.86$ and $1.07$ times the baryons already measured within $250\ \kpc$ and $0.48$ and $0.72$ times the cosmic budget of the system. Milgromian dynamics requires $2.9$ times the measured baryons of the constant-metallicity budget, and $2.1$ to $3.5$ times them across the three, under the same treatment.
+\end{abstract}
+
+\section{Introduction}
+
+The offset between the X-ray gas and the lensing convergence peaks of 1E\,0657$-$558 is the standard observational argument for collisionless dark matter \citep{Clowe2006}. In Milgromian dynamics the offset is reproduced but a residual missing mass remains near the brightest cluster galaxies \citep{Angus2007}. \citet{Zhang2026} revisited the baryonic side of that comparison with photometry from the Near Infrared Camera (NIRCam) of the James Webb Space Telescope (JWST), and found the Milgromian lensing masses of all three core regions inside the band allowed by an integrated galaxy-wide initial mass function. In listing relativistic completions of Milgromian dynamics they noted that the hyperconical models of \citet{Monjo2023,Monjo2025xcop,MonjoBanik2025} have not been confronted with these data.
+
+Three baryonic budgets run through what follows. A canonical initial mass function is the standard, assumed-universal distribution of stellar birth masses. The integrated galaxy-wide initial mass function (IGIMF) is that distribution summed over all the star-forming clusters of a galaxy. Massive stars form preferentially in massive clusters and the cluster mass function follows the star formation rate, so the galaxy-wide function becomes top-heavy at high rates. Massive stars die quickly and leave remnants, dark but baryonic, so a top-heavy past implies more mass today than present-day light reveals. The IGIMF is sensitive to metallicity, and since the chemical history is unknown \citet{Zhang2026} bracket it with a constant-metallicity model and a self-enriched one starting at $Z=0.0002$. Within $250\ \kpc$ of the southern core the X-ray gas contributes $0.690\times10^{14}\,\Msun$, which no initial mass function affects, while the stellar component is $0.041$, $0.178$ or $0.485\times10^{14}\,\Msun$ under the three assumptions: a factor of twelve between the extremes.
+
+The cluster measures gravity twice. The deflections fix an acceleration scale at $80$--$250\ \kpc$; the collision velocity fixes a mass at megaparsec separations. A theory with one adjustable quantity must satisfy both with the same value of it.
+
+\section{Deflections, masses and the numerical procedure}
+\label{sec:method}
+
+A photon with impact parameter $b$ is deflected by $\Delta\theta = 4b\overline{g}/c^2$, with $\overline{g}(b)=\int_b^\infty g(r)\,\mathrm{d}r/\sqrt{r^2-b^2}$. Throughout, $\mathrm{G}=4.300917270\times10^{-6}\ \kpc\,(\mathrm{km\,s^{-1}})^2\,\Msun^{-1}$ and $c=299792.458\ \mathrm{km\,s^{-1}}$. An inverse-square field gives $\overline{g}=\mathrm{G}M/b^2$, so a general-relativistic lensing mass within projected radius $b$ is equivalent to the measurement $\overline{g}_{\rm obs}=\mathrm{G}M^{\rm GR}_{\rm lens}/b^2$. Because the Milgromian field depends on the three-dimensional mass distribution and not only on its projection, a Plummer sphere is assumed \citep{Plummer1911}, $M(<r)=Mr^3/(r^2+a^2)^{3/2}$ with projection $M_{\rm p}(<r_{\rm p})=Mr_{\rm p}^2/(r_{\rm p}^2+a^2)$, and its two parameters are fixed by matching $\overline{g}_{\rm obs}$ at two apertures. The field follows the simple interpolating function of \citet{Famaey2005}, in which $a_{\rm _N}=\mathrm{G}M(<r)/r^2$ is the Newtonian field of the baryons alone,
+\begin{equation}
+g = \frac{a_{\rm _N}}{2} + \sqrt{\left(\frac{a_{\rm _N}}{2}\right)^{2} + a_{\rm _N} a_0} ,
+\qquad a_0 = 1.2\times10^{-10}\ \mathrm{m\,s^{-2}} = 3702.81\ (\mathrm{km\,s^{-1}})^2\,\kpc^{-1} .
+\label{eq:simpleIF}
+\end{equation}
+
+The substitution $r=b\cosh\theta$ removes the integrable singularity at $r=b$ and gives $\overline{g}=\int_0^\infty g(b\cosh\theta)\,\mathrm{d}\theta$, evaluated by Simpson's rule up to $r=10^4b$ with the remainder added analytically from the local power law. The $4000$ intervals used reproduce a four times finer evaluation to better than $10^{-15}$ for the Milgromian field and $2\times10^{-7}$ for the HMG one, whose neighbourhood clip puts a kink in the integrand, so the quadrature contributes nothing to the error budget. Rather than iterating on $(M,a)$ jointly, we nest two one-dimensional root finds. At fixed $a$ the function $\overline{g}(b_{\rm in})$ is strictly increasing in $M$, so the inner aperture determines $M(a)$ by bisection and the outer aperture reduces to a single monotonic equation for $a$. Bracketing makes this convergent without a starting guess and exposes the cases in which no solution exists. Each inner aperture, $80$, $100$ and $150\ \kpc$, is paired with the $250\ \kpc$ outer one.
+
+The subclump is the weakest of the three cores under this representation. Its $(150,\,250)\ \kpc$ pair lies at the edge of the Plummer set, since the residual of the outer constraint rises monotonically with $a$ and is already negative in the point-mass limit. The limitation is the assumed profile, and it constrains Milgromian dynamics and HMG alike.
+
+\section{Light deflection in hyperconical gravity}
+\label{sec:deflection}
+
+The deflection $\Delta\widehat{\bm n}=\int 2\bm g\,\mathrm{d}l/c^2$ that \citet{Zhang2026} adopt is the statement that the two weak-field potentials of $\mathrm{d}s^2=(1+2\Phi/c^2)c^2\mathrm{d}t^2-(1-2\Psi/c^2)\delta_{ij}\mathrm{d}x^i\mathrm{d}x^j$ are equal, since $\Delta\theta=-\int\nabla_{\!\perp}(\Phi+\Psi)\mathrm{d}l/c^2$. Both are needed, and HMG specifies only the first.
+
+The perturbed hyperconical metric of \citet{Monjo2023}, in the coordinates in which the observer sees the standard form, is
+\begin{equation}
+\mathrm{d}\hat s^2 = \left(1-\frac{\hat r^2}{c^2\hat t^2}-\frac{2\mathrm{G}M}{c^2\hat r}\right)c^2\mathrm{d}\hat t^2
+- \frac{\hat t^2}{t_0^2}\left[\left(1+\frac{2\mathrm{G}M}{c^2\hat r}\right)\mathrm{d}\hat r'^2 + \hat r'^2\,\mathrm{d}\Sigma^2\right] ,
+\qquad \mathrm{d}\Sigma^2 = \mathrm{d}\theta^2+\sin^2\!\theta\,\mathrm{d}\varphi^2 ,
+\label{eq:hyperconical}
+\end{equation}
+and the distorted stereographic projection that generates the Milgromian phenomenology is $\hat t=\lambda t$, $\hat r'=\lambda^\alpha r'$ with $\lambda=(1-\gamma/\gamma_0)^{-1}\simeq1+\varepsilon$ and $\varepsilon\equiv r'/(\gamma_0 t_0 c)$, where $\alpha=1/2$ is fixed by local consistency of dynamical systems \citep{MCS2023} and $\gamma_0\equiv\gamma_s/\cos\gamma_s$, whose reciprocal is the projective factor $q$ of Eq.~\eqref{eq:a0eff}. Writing $\chi\equiv2\mathrm{G}M/(c^2r')$ for the compactness, the published time component is $\hat h_{tt}=2\varepsilon-\chi(1-\alpha\varepsilon)+2t\dot r'/(\gamma_0t_0c)$, giving $\Phi/c^2=\varepsilon-\chi/2$ and, with $\hat{\bm r}$ the outward radial unit vector,
+\begin{equation}
+-\nabla\Phi = \bm a_{\rm _N} + \frac{c}{t_0}q\,\hat{\bm r} .
+\label{eq:Phi}
+\end{equation}
+This form is additive, and the projective term decays with radius only through $q$, so it survives where the Newtonian term has vanished. At the radii of the KiDS-1000 isolated-galaxy sample \citep{Brouwer2021}, with the baryonic masses and neighbourhood amplitudes of the HMG fits to the same sample, Eq.~\eqref{eq:Phi} predicts $0.55$, $0.51$ and $0.36\,a_0$ at $0.56$, $1.04$ and $1.92\ \mathrm{Mpc}$ for the lowest mass bin, against measurements of $0.009$, $0.004$ and $0.002\,a_0$: excesses of $62$, $115$ and $202$ times. The field those data do follow is the rotation-curve field,
+\begin{equation}
+g_{\rm dyn} = \sqrt{a_{\rm _N}^2 + 2a_{\rm _N}\frac{c}{t_0}q} ,
+\label{eq:gdyn}
+\end{equation}
+which \citet{Monjo2023} derives from the time-like contribution to the centrifugal acceleration of a circular orbit, and which matches those three points to $5$, $9$ and $23\%$, and the four bins at these radii to $40\%$ throughout. Since the KiDS measurement is itself a lensing measurement, converted from an excess surface density through the general-relativistic relation, light is observed to respond to Eq.~\eqref{eq:gdyn} and not to Eq.~\eqref{eq:Phi}.
+
+Two objections to using Eq.~\eqref{eq:gdyn} for photons can be settled. The first is that its derivation sets $\dot r'\simeq0$, an approximation stated for orbits, whereas $\dot r'\sim c$ for a photon and the neglected term reaches $1/\gamma_0\simeq0.48$ of the projective term. Along the unperturbed ray $r'=\sqrt{b^2+l^2}$ a photon has $\dot r'=cl/r'$, so the term is $2l/(\gamma_0\sqrt{b^2+l^2})$ and its transverse gradient $-2bl/[\gamma_0(b^2+l^2)^{3/2}]$, which is odd in $l$ and integrates to zero. It is largest far from the lens, where it cannot act, and vanishes at closest approach, where the deflection is generated; discarding it is exact for lensing, not approximate.
+
+The second is that the spatial sector might supply the missing half. It does not, and the value it supplies is definite. The projected metric of \citet{Monjo2025wl} reads $\hat g\approx(1-\chi+2\varepsilon)c^2\mathrm{d}t^2-[(1+\chi+2\varepsilon)\mathrm{d}r^2+r^2(1+\varepsilon)\mathrm{d}\Sigma^2]$, which is in areal-radius form, so $\Psi$ cannot be read off directly. The relabelling $\tilde r=r(1+f)$ with $2A=(g_{rr}-g_{\Sigma\Sigma})/g_{\Sigma\Sigma}=\varepsilon+\chi$ and $f=\int A\,\mathrm{d}r/r$ brings the spatial part to conformal form; since $\varepsilon\propto r$ and $\chi\propto r^{-1}$ this gives $f=(\varepsilon-\chi)/2$ and
+\begin{equation}
+\frac{\Phi}{c^2}=\varepsilon-\frac{\chi}{2} , \qquad \frac{\Psi}{c^2}=-\frac{\chi}{2} .
+\label{eq:potentials}
+\end{equation}
+The mass sector has $\gamma_{\rm PPN}=1$, as Solar-System timing requires, while the projective sector has $\Psi_\varepsilon=0$ and therefore contributes half of what Eq.~\eqref{eq:Phi} alone would give. The Gauss--Bonnet calculation of \citet{Monjo2025wl} confirms this independently. Their Gaussian curvature of the optical metric is $K\approx2\mathrm{G}M/(c^2r^3)+q/(rct)$, and since $K=\nabla^2(\Phi+\Psi)/c^2$ with the two-dimensional Laplacian of $r$ equal to $1/r$, a projective kernel $\kappa c^2\varepsilon$ gives $K_\varepsilon=\kappa q/(rct)$, fixing $\kappa=1$ against $\kappa=2$ for $\Psi_\varepsilon=\Phi_\varepsilon$. Halving the additive term does not rescue it. Taking the full gradient $\mathrm{d}(rq)/\mathrm{d}r$ still leaves $0.55$, $0.37$ and $0.04\,a_0$ at $0.3$, $1.0$ and $1.9\ \mathrm{Mpc}$ against measurements of $0.013$, $0.004$ and $0.002\,a_0$.
+
+We therefore integrate Eq.~\eqref{eq:gdyn} along the sightline with unit response, the value already implicit in every conversion of an excess surface density to an acceleration. The field is derived; that light responds to it with $\gamma_{\rm PPN}=1$ is not, and reconstructing the metric whose null geodesics return Eq.~\eqref{eq:gdyn} remains open. Treating the response as a free coefficient $w$, so that $g_{\rm lens}=a_{\rm _N}+w(g_{\rm dyn}-a_{\rm _N})$, and measuring it under four neighbourhood conventions returns $0.76$ to $1.06$ under a canonical initial mass function, so unit response is what the cluster itself selects.
+
+\section{The acceleration scale from the deflections}
+\label{sec:scale}
+
+The projective factor follows from the neighbourhood construction of \citet{MonjoBanik2025} and \citet{Monjo2025xcop},
+\begin{equation}
+\sin^2\gamma_s = \sin^2\gamma_{\min} + \left(1-\sin^2\gamma_{\min}\right)\left|\frac{1-\xi_s^2}{1+\xi_s^2}\right| ,
+\qquad
+\xi_s^2 = \frac{1}{s^3} + \epsilon_H^2(0)\,\frac{v_{\rm _H}^2}{2v_{\rm _N}^2} ,
+\label{eq:q}
+\end{equation}
+where $\epsilon_H^2(0)=\sin^2\gamma_{\min}/\sin^2\gamma_U-5/6$, the floor $\gamma_{\min}$ is the angle the interpolation approaches far from the system, $\sin^2\gamma_{\rm cen}=1$ at its centre, $\gamma_U=\pi/3$ is the cosmological domain angle, $v_{\rm _N}^2=\mathrm{G}M(<r)/r$, $v_{\rm _H}=r/t_0$ and $t_0=14.11\ \kpc\,(\mathrm{km\,s^{-1}})^{-1}$. Written exactly, $\xi_s^2=\rho_{\rm nei}(sr)/\rho_{\rm vac}+\epsilon_H^2(0)v_{\rm _H}^2/(2v_{\rm _N}^2)$ with $\rho_{\rm vac}=3/(8\pi\mathrm{G}t_0^2)$, the form above holding for a point-mass neighbourhood. The floor is carried through as a free parameter because the data constrain only the combination in Eq.~\eqref{eq:a0eff}, but every value quoted below is evaluated at $\gamma_{\min}=\gamma_U$, for which $\epsilon_H^2(0)=1/6$ and Eq.~\eqref{eq:q} reduces to the parametrisation of \citet{MonjoBanik2025}. The amplitude $s$ measures the extended neighbourhood and the radius $r_{\rm nei}$ freezes $\xi_s$ outside $[r_{\rm grav},r_{\rm nei}]$ with $r_{\rm grav}=50\ \kpc$. The deep limit of Eq.~\eqref{eq:gdyn} is Milgromian with
+\begin{equation}
+a_0^{\rm eff} = \frac{2c}{t_0}\,q , \qquad q = \frac{\cos\gamma_s}{\gamma_s} \le \frac{\cos\gamma_{\min}}{\gamma_{\min}} ,
+\label{eq:a0eff}
+\end{equation}
+since $\gamma_s\ge\gamma_{\min}$ and $\cos\gamma/\gamma$ decreases on $(0,\pi/2)$; the bound is $0.4775$ at $\gamma_{\min}=\gamma_U$, and $q=a_0t_0/2c=0.0871$ reproduces the Milgromian constant. That bound is $a_0^{\rm eff}\le5.48\,a_0$, which the canonical subclump value of Table~\ref{tab:a0eff} exceeds: that core alone requires $\gamma_{\min}<\gamma_U$, at $0.31\pi$, and the floor is free precisely because the data do not fix it. Holding every core to $\gamma_{\min}=\gamma_U$ instead, so that the subclump is capped at $5.48$, lowers the canonical mean entering Table~\ref{tab:velocity} from $4.94$ to $4.61$ and raises the required baryonic mass from $1.63$ to $1.75\times10^{14}\,\Msun$, from $0.86$ to $0.92$ times the inner measurement and from $0.48$ to $0.51$ times the cosmic budget. Dropping that core altogether gives $4.17$ and $1.93\times10^{14}\,\Msun$, $1.02$ and $0.57$ times the two references. Neither reading changes the conclusion. Across the Bullet apertures the second term of $\xi_s^2$ stays below $10^{-3}$ for every $\gamma_{\min}\le\gamma_U$, so $\xi_s^2=s^{-3}$ and $q$ is the same at all four radii: one number sets the scale. It should not be reported as $s$, because the amplitude and the projective floor $\gamma_{\min}$ enter only through Eq.~\eqref{eq:a0eff} and the data cannot separate them, so a quoted $s$ carries an implicit $\gamma_{\min}$ whereas $a_0^{\rm eff}$ is convention-free. In HMG it is a property of the system's neighbourhood rather than a universal constant, which is what distinguishes the theory from Milgromian dynamics.
+
+The baryons are measured, not fitted. A Plummer sphere is fitted to each observed projected baryonic profile so that the three-dimensional distribution required by the nonlinear field is inherited from the data. Gas alone is excluded, since its projected profile rises as $r_{\rm p}^{1.5}$ and a Plummer sphere follows it only in the $a\to\infty$ limit. We then require $\sum_b\ln[\overline{g}_{\rm theory}(b)/\overline{g}_{\rm obs}(b)]=0$ per core, on the $80$ and $100\ \kpc$ apertures alone. That is a root of one equation, not a likelihood, so it carries no interval of its own.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Acceleration scale required by the deflections}
+\label{tab:a0eff}
+\begin{tabular}{lccc}
+\toprule
+& \multicolumn{3}{c}{$a_0^{\rm eff}/a_0$} \\
+\cmidrule(lr){2-4}
+Baryons & south & north & subclump \\
+\midrule
+Canonical IMF        & $4.22^{+2.10}_{-1.18}$ & $4.12^{+2.10}_{-1.17}$ & $6.49^{+2.80}_{-1.58}$ \\
+IGIMF, constant $Z$  & $2.70$ & $3.03$ & $4.06$ \\
+IGIMF, enriched $Z$  & $0.61$ & $1.53$ & $1.61$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Errors on the first row propagate the quoted $1\sigma$ baryonic uncertainties. The two IGIMF rows are discrete hypotheses bracketing the metallicity history, not error bars, and carry none.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Only the disjoint apertures are used, and the reason is geometric. At the measured $200\ \kpc$ separation of the main-clump peaks, two apertures of radius $250\ \kpc$ share $50.5\%$ of their area; at $150\ \kpc$ they share $21.9\%$; at $100\ \kpc$ they are tangent and at $80\ \kpc$ disjoint. The two $250\ \kpc$ rows are therefore not independent measurements, of the baryons or of the lensing, a limitation of the aperture decomposition that applies identically to \citet{Zhang2026}. Restricting to the disjoint pair costs precision and gains separation. The spread across cores grows from $0.35$ to $1.00\,a_0$ under the enriched IGIMF, while the contaminated apertures pull the budgets towards each other, moving the enriched values from $(0.61,\,1.53,\,1.61)$ to $(0.67,\,1.02,\,0.93)$ and the canonical from $(4.2,\,4.1,\,6.5)$ to $(3.0,\,2.9,\,3.2)$.
+
+Every result above, and every result in \citet{Zhang2026}, treats each core as an isolated sphere, and in a nonlinear theory that is not innocuous. In the quasi-linear formulation of Milgromian dynamics the mass a general-relativistic observer infers is $\rho_{\rm tot}=(4\pi\mathrm{G})^{-1}\nabla\!\cdot\![\nu(|\bm a_{\rm _N}|/a_0)\bm a_{\rm _N}]$, where $\nu(y)=1/2+\sqrt{1/4+1/y}$ is the inverse of Eq.~\eqref{eq:simpleIF} and $\bm a_{\rm _N}$ the summed Newtonian field of the three cores, and projecting it along the line of sight and integrating in circular apertures gives what a lensing analysis reports. With the three cores at their measured separations, the Plummer representations of their measured baryonic profiles, and their Newtonian fields added \emph{before} $\nu$ is applied, on a $320^3$ grid of $12.5\ \kpc$ cells spanning $4\ \mathrm{Mpc}$, the presence of the other two cores changes the subclump aperture mass by $1\%$; Fig.~\ref{fig:convergence} shows the projected result. A uniform external field has zero divergence and sources no phantom density; only its gradient contributes, and across $250\ \kpc$ at a distance of $720\ \kpc$ that gradient is small.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig2_convergence.pdf}
+\caption{Total surface density of the three cores at their measured separations, projected along the line of sight in Milgromian dynamics. Circles mark the $250$ and $100\ \kpc$ apertures.}
+\label{fig:convergence}
+\end{figure}
+
+Handed the same measured baryons, general relativity needs unseen mass at every aperture and in every scenario, falling short by factors of $2.1$ to $6.3$ under a canonical initial mass function, dark matter fractions of $51$ to $83\%$, and by $1.22$ to $1.76$ even under the enriched IGIMF, the most generous budget available. Milgromian dynamics and HMG evaluated at a common acceleration scale differ by $11$ to $14\%$, the HMG deflection being the larger, at every aperture, the residue of the different interpolating shapes, $g^2=a_{\rm _N}^2+a_{\rm _N}a_0^{\rm eff}$ against Eq.~\eqref{eq:simpleIF}, both fed the same $a_{\rm _N}$; the deflections alone do not separate them.
+
+\section{The collision velocity}
+\label{sec:velocity}
+
+The merger is observed through its bow shock. Chandra resolves the density and temperature jump across the front and gives a Mach number of $3.0\pm0.4$ \mbox{\citep{Markevitch2006}}, a front speed near $4700\ \mathrm{km\,s^{-1}}$; ALMA and Atacama Compact Array data combined with reprocessed X-ray maps revise it to $2.53^{+0.33}_{-0.25}$ under adiabatic electron heating and $2.08\pm0.12$ under instantaneous electron-ion equilibration \mbox{\citep{DiMascolo2019}}. The front outruns the mass it traces, because gas is drawn inward ahead of it: hydrodynamical reconstructions pair a front at $4500\ \mathrm{km\,s^{-1}}$ with a subcluster at $2600$ \mbox{\citep{SpringelFarrar2007}}, and with the merger axis close to the plane of the sky the member galaxies constrain only the line-of-sight projection. The reference adopted here is the infall velocity of the constrained reconstruction of \mbox{\citet{LageFarrar2014}}, $2799\ \mathrm{km\,s^{-1}}$ at $2800\ \kpc$, normalised to $2943\ \mathrm{km\,s^{-1}}$ at $2500\ \kpc$ and placed $1.24$ standard deviations above the mean of $\Lambda$CDM analogue pairs at that separation by \mbox{\citet{LageFarrar2015}}; the same fit leaves the pair $10.9\%$ below free fall from infinity. The three theories are scored against this value. A bound pair that separates from rest at $t=0$, decouples from the Hubble flow, turns around at $r_{\rm max}$ and falls back obeys
+\begin{equation}
+\ddot r = -g(r) - H_0^2\left[\frac{\Omega_m(1+z)^3}{2}-\Omega_\Lambda\right] r ,
+\label{eq:timing}
+\end{equation}
+with $H_0$, $\Omega_m$ and $\Omega_\Lambda$ the present Hubble constant and the matter and dark-energy density parameters of the background, taken as $70\ \mathrm{km\,s^{-1}\,Mpc^{-1}}$, $0.30$ and $0.70$, and reduced to the $\Omega_m=0.25$ of \mbox{\citet{Fosalba2015}} for the comparison against that simulation. Requiring the outward and return legs together to equal the age of the universe at $z=0.296$ fixes $r_{\rm max}$ \citep{KahnWoltjer1959}. The result is a prediction, not a bound, since the outward and return legs are both required. The background term is evaluated at the fixed epoch $z=1$ rather than along the orbit, since it scales with $r$ and so is largest near turnaround, which falls near that epoch. Integrating it at the pair's own redshift, dropping it, or keeping only $\Omega_\Lambda$ moves the masses quoted below by at most $10\%$. Equation~\eqref{eq:timing} can be tested against $\Lambda$CDM directly, since a simulation supplies both its inputs and its answer. Given each pair's catalogued masses, separation and redshift, the same calculation returns an approach speed that the simulation also provides. The comparison has to be made like for like. The argument predicts the rate of change of the proper separation, which carries the Hubble term as well as the peculiar motion, and it must be evaluated at each pair's own separation and not at a fixed radius. Of $442$ approaching pairs in the MICE lightcone \citep{Fosalba2015,Crocce2015} spanning $z=0.2$ to $1.0$, $404$ admit a single-turnaround orbit within the age available; over those, the ratio of measured to predicted has a median of $1.04$. The $38$ without one are the pairs whose separation is too large for their mass, and excluding them selects against exactly the regime the next paragraph identifies as unreliable. The sub-volume redistributed with this work, $9977$ cluster haloes between $z=0.35$ and $0.55$, repeats the exercise over a narrower range of $\tau$: $632$ approaching pairs lie above the exclusion floor and $306$ admit such an orbit, with a median ratio of $1.13$ over all of them. Across the range it covers, $\tau=0.37$ to $0.83$, the ratio rises, from $1.04$ in the lowest sixth to $1.51$ in the highest, a Spearman coefficient of $0.34$ at $p=10^{-9}$; restricted to $\tau<0.73$ the median is $1.07$ and the trend is not significant, $0.13$ at $p=0.07$. The rise sets in at a lower $\tau$ than in the wider query, and the end of the range that bears on the Bullet is the low one.
+
+That ratio is flat where it matters. Writing $\tau$ for the shortest single-turnaround orbit a pair's mass and separation allow, divided by the age of the universe at its redshift, which is the orbit of Eq.~\eqref{eq:timing} with turnaround placed at the observed separation, since a pair seen there cannot have turned around earlier, the median runs $1.00$, $1.06$, $0.98$ and $1.07$ across equally populated bins from $\tau=0.38$ to $0.84$, with a Spearman coefficient of $0.03$ at $p=0.71$ below $\tau=0.78$. The departure is a single feature at $\tau=0.84$ to $0.91$, where the median reaches $1.23$ and no single-turnaround orbit is far away. Splitting instead at the median redshift, the lower half returns $0.99$, $0.99$ and $1.02$ across the same three $\tau$ ranges, flat in the medians though with a weak residual trend within them (Spearman coefficient $0.17$ at $p=0.016$). The Bullet at $z=0.296$ falls inside that half, which runs from $z=0.2$ to $0.56$, so nothing has to be carried in redshift. Both cuts place it away from the one place where the argument strains.
+
+The method is therefore unbiased in the regime applied here, and the spread of the lowest well-populated bin, $16$--$84\%$ of $0.76$ to $1.19$, is what the masses below inherit: a systematic of $-24\%$ and $+19\%$ on each velocity. A halo catalogue cannot do better. At the exclusion floor the separation scales as $M^{1/3}$ while the orbital time scales as $(r^3/\mathrm{G}M)^{1/2}$, so the mass cancels and the smallest $\tau$ such a catalogue can hold is $0.36$ to $0.40$ whatever the masses, a floor that moves by less than a fifth over two decades of mass and across the whole sampled redshift range. The Bullet, at $\tau=0.022$ on the same definition, a factor of seventeen below it, lies below that floor and is therefore bracketed in $\tau$ rather than sampled, so the systematic quoted above is carried to it and not measured on it. Its redshift, by contrast, falls inside the $z=0.2$ to $1.0$ of the wider query, from which this systematic is taken, though not inside the $z=0.35$ to $0.55$ of the sub-volume, so only the extrapolation in $\tau$ is at issue. What makes the extrapolation in $\tau$ defensible is its direction. The ratio is flat across everything the catalogue does contain, the one departure lies at the opposite end of $\tau$, and the Bullet sits further still from it. No pair resembling the Bullet in separation and mass appears in the catalogue at all, and none is needed, since what is being calibrated is Eq.~\eqref{eq:timing}, not the cluster.
+
+The same catalogue bounds how often $\Lambda$CDM assembles a pair approaching this fast, which measures the simulation instead of testing Eq.~\eqref{eq:timing} and is the comparison the hydrodynamical literature makes \citep{SpringelFarrar2007,LeeKomatsu2010,LageFarrar2015}. \citet{LageFarrar2015} make it for this system directly, matching the initial conditions of their reconstruction against similar-mass mergers in the Horizon simulation and concluding that the Bullet Cluster is not anomalous within $\Lambda$CDM. Selecting on the Bullet's two masses to within $0.25$ dex and a mass ratio above three, the lightcone between $z=0.2$ and $1.0$, $14.65\ (\mathrm{Gpc}/h)^3$, holds $22$ such pairs, every one of them approaching. The exclusion floor keeps them between $5.0$ and $7.8$ proper Mpc, where their approach speeds reach $855\ \mathrm{km\,s^{-1}}$. Carried in to $2.5\ \mathrm{Mpc}$ by Newtonian energy conservation, $v^2(r_{\rm in})=v^2(r_{\rm out})+2\mathrm{G}M_{\rm tot}(r_{\rm in}^{-1}-r_{\rm out}^{-1})$, which involves no turnaround and so none of the machinery of Eq.~\eqref{eq:timing}, the median reaches $1839\ \mathrm{km\,s^{-1}}$ and the fastest $2235$, so none attains the reference $2900\ \mathrm{km\,s^{-1}}$; dropping the Hubble term, as \citet{LeeKomatsu2010} do, raises these to $2046$ and $2446$ and changes nothing. Zero detections in that volume is an upper limit of fewer than one such system per $4.9\ (\mathrm{Gpc}/h)^3$ at $95\%$ confidence, not a rate.
+
+Neither of the two reservations that bound invites survives examination. The pairs found are lighter than the Bullet, $1.52\times10^{15}\,\Msun$ at the median against $2.17\times10^{15}$, so the selection is of Bullet-like components, not of Bullet-like systems; granting every pair the Bullet's own total mass while keeping its measured speed raises the fastest only to $2276\ \mathrm{km\,s^{-1}}$, still $78\%$ of that reference, and leaves none above it. The carrying step assumes an isolated radial two-body orbit at constant mass, which converts the entire potential difference into radial motion and so returns an upper bound, not an estimate; any angular momentum, which real pairs carry, lowers it. The extrapolation is thus generous in both respects, and the absence of an analogue is not produced by it. The bound is therefore on the abundance of the configuration in a halo catalogue, and the useful statement is the negative one: the speed required of this system is not reached by any analogue in the largest volume currently available, which is consistent with the rarity reported from smaller ones and does not by itself decide between the gravitational theories compared below, since all three are scored against the same $2900\ \mathrm{km\,s^{-1}}$.
+
+The lensing apertures reach $250\ \kpc$ while Eq.~\eqref{eq:timing} needs the mass of the whole clump, so the data do not supply it, and extrapolating the fitted Plummer spheres does not either, their scale radii landing beyond the outermost aperture. We therefore ask each theory what total baryonic mass it needs to reach that velocity, with its acceleration scale the mean over the three cores of Table~\ref{tab:a0eff} and nothing else free, and compare the answer with two references: the baryons already measured within $250\ \kpc$ of the three cores, which is a hard lower bound on the total since gas extends further, and the cosmic budget $f_b M=3.41\times10^{14}\,\Msun$ with $f_b=0.157$ and the dynamical mass of \citet{LageFarrar2014}.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Baryonic mass required to reach the collision velocity}
+\label{tab:velocity}
+\begin{tabular}{lccccc}
+\toprule
+& & & \multicolumn{3}{c}{Required baryonic mass \,($M_{\rm bar}^{\rm req}$)} \\
+\cmidrule(lr){4-6}
+Theory & Baryons & $a_0^{\rm eff}/a_0$ & $M_{\rm bar}^{\rm req}$\,/$10^{14}\,\Msun$ & \ $M_{\rm bar}^{\rm req}$\,/\,$M_{\rm bar}^{\rm meas}$ & \ $M_{\rm bar}^{\rm req}$\,/\,$M_{\rm bar}^{\rm cosmic}$ \\
+\midrule
+Milgromian   & IGIMF, constant $Z$ & $1.00$ & $6.66$ & $2.89$ & $1.96$ \\
+HMG          & canonical IMF       & $4.94$ & $1.63$ & $0.86$ & $0.48$ \\
+HMG          & IGIMF, constant $Z$ & $3.26$ & $2.47$ & $\mathbf{1.07}$ & $\mathbf{0.72}$ \\
+HMG          & IGIMF, enriched $Z$ & $1.25$ & $6.27$ & $1.97$ & $1.84$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item $M_{\rm bar}^{\rm meas}$ is the baryonic mass measured within $250\ \kpc$ of the three cores under the same budget. The Milgromian requirement is budget-independent, and against the canonical and enriched budgets it reads $3.50$ and $2.09$ instead; $M_{\rm bar}^{\rm cosmic}\equiv f_b M=3.41\times10^{14}\,\Msun$ is the cosmic baryonic mass expected for a total gravitational mass $M$ at the cosmic baryon fraction $f_b=0.157$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Under a canonical initial mass function HMG reaches that velocity with $1.63\times10^{14}\,\Msun$, which is $86\%$ of the baryons already seen inside $250\ \kpc$ and less than half the cosmic budget; under the constant-metallicity IGIMF it needs $2.47\times10^{14}\,\Msun$, $7\%$ more than the inner measurement and $72\%$ of the cosmic budget. Both are satisfied by the baryons of the system without dark matter and without exceeding what a region of this size can have contained. Carrying the $-24\%$ and $+19\%$ through, the canonical requirement spans $0.53$ to $1.88$ times the inner measurement and $0.30$ to $1.05$ times the cosmic budget, and the constant-metallicity one $0.66$ to $2.34$ and $0.45$ to $1.59$. The interval is wide because the speed depends weakly on mass here, and it is the pair-to-pair scatter of a heterogeneous population, not the uncertainty on its centre, which the same comparison fixes to within $2\%$. Read as a bound on a single system it puts the canonical case at the cosmic ceiling in the worst case and well inside it otherwise. The enriched IGIMF does not survive that reading. The acceleration scale it implies is close to the Milgromian one, and the velocity then demands $1.84$ times the cosmic budget. Milgromian dynamics, whose universal $a_0$ gives one answer for all three budgets, demands $1.96$ times it. $\Lambda$CDM faces no such requirement, since the mass driving its collision is not baryonic. Fed its full dark halo of $2.17\times10^{15}\,\Msun$, Eq.~\eqref{eq:timing} returns $2092\ \mathrm{km\,s^{-1}}$, below the observed value, but that figure is a property of the two-body treatment, not of the cosmology. The velocity being matched is itself the initial condition of a $\Lambda$CDM reconstruction, which \mbox{\citet{LageFarrar2015}} place $1.24$ standard deviations above the mean of the analogues drawn from the Horizon simulation at the same separation, and the $N$-body comparison above shows the timing argument running low for pairs whose orbit is long enough for the surrounding structure to matter. What the number does establish is that all three theories are being scored by the same rule.
+
+The collision is not head-on, and the correction is small. With the pericentric impact parameter of $260\ \kpc$ from \citet{LageFarrar2014}, the angular momentum $L=bv_{\rm peri}=1.34\times10^{6}\ \kpc\,\mathrm{km\,s^{-1}}$ leaves a tangential $537\ \mathrm{km\,s^{-1}}$ at $2.5\ \mathrm{Mpc}$, $3.4\%$ of the kinetic energy. Re-solving the orbit with that angular momentum at fixed mass and time budget lowers the radial speed by $2.0\%$ and the total speed, which is what the reconstruction constrains, by $0.3\%$, well inside the spread between budgets.
+
+\section{Discussion}
+
+Calibrating the timing argument against an $N$-body realisation is not new, and the result above belongs beside that literature and not apart from it. \citet{KroekerCarlberg1991} tested it on binary galaxies drawn from a cold dark matter simulation and found radial-orbit masses low by a factor of $1.7$, correlating poorly with the true ones once bound and unbound pairs were mixed. \citet{LiWhite2008} repeated the exercise on Local Group analogues in the Millennium simulation and found little bias on the summed $M_{200}$ but substantial scatter, and subsequent work on other simulations has moved the central value in both directions \citep{Strigari2025}. Those studies sit at Local Group masses and $z=0$, whereas the pairs used here are cluster-scale across $z=0.2$ to $1.0$, so the calibrations are not interchangeable. Nor do they agree among themselves, in part because they do not estimate the same quantity: the two-sphere mass of \citet{KroekerCarlberg1991}, the summed $M_{200}$ of \citet{LiWhite2008} and the friends-of-friends mass used here are different definitions, and the discrepancies between them are comparable to the biases being reported. The direction found here matches the later studies, not the earliest: \citet{Gonzalez2014} find timing masses high by $1.3$ to $1.6$ and \citet{HartlStrigari2022} a true-to-timing ratio of $0.74$ to $0.83$, and an argument that overestimates a mass at fixed separation and speed is one that under-predicts a speed at fixed mass, which is the direction of the median found here. \citet{KroekerCarlberg1991} report the opposite sign. \citet{Gonzalez2014} also find the bias rising with mass, from $0.62$ in their lightest bin to $1.22$ in their heaviest; the pairs used here show the same tendency, too weak on its own to claim (Spearman coefficient $-0.09$ at $p=0.08$).
+
+The quantity $\tau$ is not new either. \citet{KroekerCarlberg1991} sort their pairs by the free-fall crossing time $(\pi/2)\sqrt{r^3/2\mathrm{G}M}$, which is the Keplerian half-period to apoapsis and therefore the same construction. Across cluster masses and separations below a few Mpc the background term changes it by under two per cent, so their categories transfer to $\tau$ directly; the Bullet lies below all of them. What the binned comparison adds is resolution at the top of that scale. Their widest category has no upper bound, so the narrow band adjoining $\tau=1$ is not separated from the rest of it; the bins here show that the ratio is flat over everything the catalogue samples and departs only in that band. The failures they report are at \emph{low} $\tau$, where a pair has completed several orbits and a single-turnaround history is the wrong description; the failure found here is at \emph{high} $\tau$, where no such history fits at all.
+
+That this has not been reported before follows from how the argument is normally run. The Local Group literature solves for mass given separation, velocity and age, and in that direction an approaching pair always admits a solution, so the boundary cannot present itself as a failure. It becomes visible only when the mass is known independently and the speed is predicted, which is the configuration used here.
+
+For the Bullet the relevant end is the other one. At $\tau=0.022$ it lies below all four of the \citet{KroekerCarlberg1991} categories, including the one in which they report the first-orbit calculation breaking down. Their reason is orbital history. A pair that short-period has been around several times, and the single-turnaround assumption fails. The Bullet is observationally free of that, since the bow shock and the morphology of the subclump fix it as a first passage \citep{LageFarrar2014}, and the assumption the low-$\tau$ failures violate is therefore the one assumption this system independently satisfies.
+
+Halo exclusion is what limits the calibration, and it is a long-recognised property of halo catalogues, not of this sample, since two haloes cannot be catalogued as distinct below a separation of order the sum of their radii, and the scale grows with mass \citep{Tinker2005}. The floor on $\tau$ derived in Section~\ref{sec:velocity} is the consequence for orbits.
+
+Two observables and one adjustable quantity give one residual test per baryonic budget, and the budgets separate. The acceleration scale that the deflections require, $4.1$--$6.5\,a_0$ for a canonical initial mass function and $2.7$--$4.1$ for the constant-metallicity IGIMF, is between three and six times the Milgromian constant, and it is exactly that enhancement which lets the same theory reach $2900\ \mathrm{km\,s^{-1}}$ with the baryons the cluster is observed to contain. The enriched IGIMF fails the joint test for the same reason it appeared to succeed on the deflections alone. The extra remnant mass lowers the required scale to near the galactic value, and a Milgromian field cannot drive the collision without twice the cosmic baryon budget.
+
+The residual case for dark matter from this cluster is therefore not the lensing offset but the stellar mass-to-light ratio, and it is testable without lensing. The IGIMF predicts a top-heavy past stellar population, constrained directly by microlensing limits on the remnant fraction and by the metallicities and $[\alpha/\mathrm{Fe}]$ ratios of the member galaxies. A budget between the canonical and constant-metallicity cases is what the joint constraint selects; the enriched case is excluded by the velocity.
+
+What the acceleration scale does not do is confirm the theory by agreeing with galaxies. In HMG the scale belongs to the neighbourhood, and \citet{Monjo2025wl} state that $\gamma_0$ ``is not a constant in the HMG paradigm'', so a cluster is not required to share a value with a spiral and would prove nothing by doing so. That freedom is real, and Milgromian dynamics has no counterpart to it; the joint test above is what removes it, since one value of $a_0^{\rm eff}$ must serve both observables. What the value does constrain is the neighbourhood radius implied by the baryonic profile: the closure $s^3=\rho_{\rm enc}(r_{\rm sys})/\rho(r_{\rm nei})$ inverts Table~\ref{tab:a0eff} to $r_{\rm nei}=362$ to $1316\ \kpc$ for the eight of the nine budget and core combinations that admit a solution at $\gamma_{\min}=\gamma_U$, all inside the $200$--$2000\ \kpc$ range fitted to X-COP clusters \citep{Monjo2025xcop}. That remains a consistency check while $r_{\rm nei}$ is itself fitted. A closure taking it to be the radius at which the system's gravity balances the Hubble flow, $r_{\rm eq}=(\mathrm{G}Mt_0^2)^{1/3}$, fails, because $r_{\rm eq}$ lands at $4$ to $8\ \mathrm{Mpc}$ and the predicted scale falls to $0.08$--$0.17\,a_0$, short by a factor of eight to forty.
+
+The comparison is also uneven in a way that no result here removes. Within $\Lambda$CDM this cluster has been modelled with full hydrodynamical simulations that follow the gas, the shock and the merger geometry, and those \mbox{\citep{SpringelFarrar2007,LageFarrar2014}}  are where the velocity used here comes from. The hyperconical and Milgromian cases are evaluated here with a two-body argument instead, because no hydrodynamical code exists for either theory with a neighbourhood-dependent acceleration scale. What is being compared is therefore not two equally developed accounts of the system but the demands each theory places on the baryons, under one treatment applied identically to all three. A simulation of this merger in hyperconical gravity, for which the Milgromian solvers built on adaptive-mesh codes \citep{Lughausen2015} are the natural starting point, would have to make $a_0^{\rm eff}$ evolve with the neighbourhood rather than hold it fixed, and that is a separate problem from the one solved here.
+
+Three things would break the result. If microlensing and stellar abundances establish the enriched IGIMF, the velocity can no longer be reached with cosmic baryons in either modified theory. If the metric whose null geodesics return Eq.~\eqref{eq:gdyn} cannot be constructed, the lensing sector rests on a measured response, not a derived one; the additive alternative that the published metric does supply is excluded by two orders of magnitude, so the choice is not between two viable laws but between one law and none. And the timing argument treats the pair as isolated, whereas surrounding structure adds velocity in a real cosmology, which would lower the required mass further and strengthen the conclusion instead of weakening it.
+
+\section{Conclusions}
+
+The Bullet Cluster measures gravity twice, and hyperconical gravity satisfies both measurements with the baryons the cluster contains.
+
+The lensing sector of the theory is not open. The projective term enters the time component of the projected metric and not the spatial one, giving a deflection response of one half on an additive field, confirmed independently by the Gauss--Bonnet curvature of the same work; that field overshoots galaxy-galaxy weak lensing by factors of $62$ to $202$ at megaparsec radii in the lowest stellar-mass bin of the sample, and by more in one of the other three. The field light is observed to follow is the rotation-curve field of Eq.~\eqref{eq:gdyn}, and the term in $\dot r'$ that the theory drops for orbits, of order unity for a photon, cancels between the two halves of the sightline.
+
+The deflections at the overlap-free apertures determine $a_0^{\rm eff}=4.1$--$6.5\,a_0$ under a canonical initial mass function and $2.7$--$4.1$ under a constant-metallicity IGIMF. Holding that scale, the timing argument requires $1.63$ and $2.47\times10^{14}\,\Msun$ of baryons to reach that collision velocity: $86\%$ and $107\%$ of what is already measured within $250\ \kpc$, and $48\%$ and $72\%$ of the cosmic baryon budget of the system. Milgromian dynamics requires $2.89$ times the measured baryons of the constant-metallicity budget, $3.50$ and $2.09$ times those of the canonical and enriched ones, and $1.96$ times the cosmic budget under the same treatment, which returns $2092\ \mathrm{km\,s^{-1}}$ for $\Lambda$CDM with its full dark halo and is therefore conservative for every column alike.
+
+The Milgromian strong-lensing masses of \citet{Zhang2026} are reproduced from their published general-relativistic input for the southern and northern cores, values and uncertainties alike; the subclump values at $150$ and $250\ \kpc$ are not, and the aperture pair responsible admits no Plummer solution under a $-0.5\sigma$ displacement of the outer mass.
+
+\section*{Data availability}
+
+The general-relativistic lensing masses, the Milgromian masses used as a reproduction target and the baryonic budgets are Tables~1, 2, B1 and B2 of \mbox{\citet{Zhang2026}}, whose values at $250\ \kpc$ are those of \mbox{\citet{Cha2025}}; the galaxy-galaxy lensing profiles are those of \mbox{\citet{Brouwer2021}}. The code, the derived data and every observational and model input with its unit and its source reproduce each table and figure of this paper, and will be deposited in a public repository with a persistent identifier at acceptance. The MICE catalogues are distributed through CosmoHub and are not redistributed: the halo pairs selected from them are tabulated in the package, and the selection is rebuilt from a catalogue by the script that performs the calibration.
+
+\section*{Acknowledgements}
+
+{\sloppy This work has made use of CosmoHub, developed by PIC (maintained by IFAE and CIEMAT) in collaboration with ICE-CSIC. It received funding from the Spanish government (grant EQC2021-007479-P funded by MCIN/\allowbreak AEI/\allowbreak 10.13039/\allowbreak 501100011033), the EU NextGeneration/PRTR (PRTR-C17.I1), and the Generalitat de Catalunya \citep{Tallada2020,Carretero2017}.\par}
+
+\begin{thebibliography}{99}
+
+\bibitem[Angus et al.(2007)]{Angus2007} Angus, G.~W., Shan, H.~Y., Zhao, H.~S., \& Famaey, B. 2007, ApJ, 654, L13
+
+\bibitem[Brouwer et al.(2021)]{Brouwer2021} Brouwer, M.~M., Oman, K.~A., Valentijn, E.~A., et al. 2021, A\&A, 650, A113
+
+\bibitem[Carretero et al.(2017)]{Carretero2017} Carretero, J., Tallada, P., Casals, J., et al. 2017, in Proc. European Physical Society Conference on High Energy Physics (EPS-HEP2017), PoS(EPS-HEP2017)488
+
+\bibitem[Cha et al.(2025)]{Cha2025} Cha, S., Jee, M.~J., Cho, B.~Y., et al. 2025, ApJ, 987, L15
+
+\bibitem[Clowe et al.(2006)]{Clowe2006} Clowe, D., Brada\v{c}, M., Gonzalez, A.~H., et al. 2006, ApJ, 648, L109
+
+\bibitem[Crocce et al.(2015)]{Crocce2015} Crocce, M., Castander, F.~J., Gazta\~naga, E., Fosalba, P., \& Carretero, J. 2015, MNRAS, 453, 1513
+
+\bibitem[Di Mascolo et al.(2019)]{DiMascolo2019} Di Mascolo, L., Churazov, E., \& Mroczkowski, T. 2019, A\&A, 628, A100
+
+\bibitem[Famaey \& Binney(2005)]{Famaey2005} Famaey, B., \& Binney, J. 2005, MNRAS, 363, 603
+
+\bibitem[Fosalba et al.(2015)]{Fosalba2015} Fosalba, P., Crocce, M., Gazta\~naga, E., \& Castander, F.~J. 2015, MNRAS, 448, 2987
+
+\bibitem[Gonz\'alez et al.(2014)]{Gonzalez2014} Gonz\'alez, R.~E., Kravtsov, A.~V., \& Gnedin, N.~Y. 2014, ApJ, 793, 91
+
+\bibitem[Hartl \& Strigari(2022)]{HartlStrigari2022} Hartl, O.~V., \& Strigari, L.~E. 2022, MNRAS, 511, 6193
+
+\bibitem[Kahn \& Woltjer(1959)]{KahnWoltjer1959} Kahn, F.~D., \& Woltjer, L. 1959, ApJ, 130, 705
+
+\bibitem[Kroeker \& Carlberg(1991)]{KroekerCarlberg1991} Kroeker, T.~L., \& Carlberg, R.~G. 1991, ApJ, 376, 1
+
+\bibitem[Lage \& Farrar(2014)]{LageFarrar2014} Lage, C., \& Farrar, G. 2014, ApJ, 787, 144
+
+\bibitem[Lage \& Farrar(2015)]{LageFarrar2015} Lage, C., \& Farrar, G.~R. 2015, J. Cosmology Astropart. Phys., 02, 038
+
+\bibitem[Lee \& Komatsu(2010)]{LeeKomatsu2010} Lee, J., \& Komatsu, E. 2010, ApJ, 718, 60
+
+\bibitem[Li \& White(2008)]{LiWhite2008} Li, Y.-S., \& White, S.~D.~M. 2008, MNRAS, 384, 1459
+
+\bibitem[L\"ughausen et al.(2015)]{Lughausen2015} L\"ughausen, F., Famaey, B., \& Kroupa, P. 2015, Can. J. Phys., 93, 232
+
+\bibitem[Markevitch(2006)]{Markevitch2006} Markevitch, M. 2006, in ESA SP-604, The X-ray Universe 2005, ed. A. Wilson (Noordwijk: ESA), 723
+
+\bibitem[Monjo(2023)]{Monjo2023} Monjo, R. 2023, Class. Quantum Grav., 40, 235002
+
+\bibitem[Monjo(2025a)]{Monjo2025wl} Monjo, R. 2025, ApJ, 982, 70
+
+\bibitem[Monjo(2025b)]{Monjo2025xcop} Monjo, R. 2025, ApJ, 981, 195
+
+\bibitem[Monjo \& Banik(2025)]{MonjoBanik2025} Monjo, R., \& Banik, I. 2025, ApJ, 992, 35
+
+\bibitem[Monjo \& Campoamor-Stursberg(2023)]{MCS2023} Monjo, R., \& Campoamor-Stursberg, R. 2023, Class. Quantum Grav., 40, 195006
+
+\bibitem[Plummer(1911)]{Plummer1911} Plummer, H.~C. 1911, MNRAS, 71, 460
+
+\bibitem[Springel \& Farrar(2007)]{SpringelFarrar2007} Springel, V., \& Farrar, G.~R. 2007, MNRAS, 380, 911
+
+\bibitem[Strigari(2025)]{Strigari2025} Strigari, L.~E. 2025, ARA\&A, 63, 431
+
+\bibitem[Tallada et al.(2020)]{Tallada2020} Tallada, P., Carretero, J., Casals, J., et al. 2020, Astronomy and Computing, 32, 100391
+
+\bibitem[Tinker et al.(2005)]{Tinker2005} Tinker, J.~L., Weinberg, D.~H., Zheng, Z., \& Zehavi, I. 2005, ApJ, 631, 41
+
+\bibitem[Zhang et al.(2026)]{Zhang2026} Zhang, D., Haghi, H., Asencio, E., et al. 2026, Phys. Rev. D, accepted (arXiv:2606.19454)
+
+\end{thebibliography}
+
+\end{document}

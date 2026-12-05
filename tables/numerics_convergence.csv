@@ -1,0 +1,37 @@
+field,configuration,aperture_kpc,nodes,reference_nodes,relative_error
+"Milgromian, Eq. (1)",analytic,80.0,4000,16000,0.0
+"Milgromian, Eq. (1)",analytic,100.0,4000,16000,0.0
+"Milgromian, Eq. (1)",analytic,150.0,4000,16000,0.0
+"Milgromian, Eq. (1)",analytic,250.0,4000,16000,1.633230444711423e-16
+"HMG, Eq. (4)","canonical IMF, south",80.0,4000,16000,1.7665041529807984e-08
+"HMG, Eq. (4)","canonical IMF, south",100.0,4000,16000,8.238463325994751e-08
+"HMG, Eq. (4)","canonical IMF, south",150.0,4000,16000,1.1441999822634705e-07
+"HMG, Eq. (4)","canonical IMF, south",250.0,4000,16000,4.8238762645909013e-08
+"HMG, Eq. (4)","canonical IMF, north",80.0,4000,16000,3.748080622116416e-08
+"HMG, Eq. (4)","canonical IMF, north",100.0,4000,16000,4.203724962442364e-09
+"HMG, Eq. (4)","canonical IMF, north",150.0,4000,16000,3.4703715850384646e-08
+"HMG, Eq. (4)","canonical IMF, north",250.0,4000,16000,5.1056106160312035e-08
+"HMG, Eq. (4)","IGIMF constant Z, south",80.0,4000,16000,1.058822649439026e-09
+"HMG, Eq. (4)","IGIMF constant Z, south",100.0,4000,16000,3.291310844381883e-08
+"HMG, Eq. (4)","IGIMF constant Z, south",150.0,4000,16000,1.3374098709234963e-07
+"HMG, Eq. (4)","IGIMF constant Z, south",250.0,4000,16000,6.370269321114828e-08
+"HMG, Eq. (4)","IGIMF constant Z, north",80.0,4000,16000,5.974932630889872e-08
+"HMG, Eq. (4)","IGIMF constant Z, north",100.0,4000,16000,3.793568531077357e-09
+"HMG, Eq. (4)","IGIMF constant Z, north",150.0,4000,16000,1.0599140677185283e-07
+"HMG, Eq. (4)","IGIMF constant Z, north",250.0,4000,16000,6.198605665688219e-08
+"HMG, Eq. (4)","IGIMF constant Z, sub",80.0,4000,16000,1.945971172992534e-08
+"HMG, Eq. (4)","IGIMF constant Z, sub",100.0,4000,16000,4.4619005128319426e-08
+"HMG, Eq. (4)","IGIMF constant Z, sub",150.0,4000,16000,1.5732449027329043e-07
+"HMG, Eq. (4)","IGIMF constant Z, sub",250.0,4000,16000,1.619626974156192e-07
+"HMG, Eq. (4)","IGIMF enriched Z, south",80.0,4000,16000,1.0714687043516058e-08
+"HMG, Eq. (4)","IGIMF enriched Z, south",100.0,4000,16000,8.404632306203745e-09
+"HMG, Eq. (4)","IGIMF enriched Z, south",150.0,4000,16000,3.350110171477105e-08
+"HMG, Eq. (4)","IGIMF enriched Z, south",250.0,4000,16000,5.148737248778927e-08
+"HMG, Eq. (4)","IGIMF enriched Z, north",80.0,4000,16000,1.4800291648133988e-08
+"HMG, Eq. (4)","IGIMF enriched Z, north",100.0,4000,16000,2.8209822359495045e-08
+"HMG, Eq. (4)","IGIMF enriched Z, north",150.0,4000,16000,1.5768540418393634e-08
+"HMG, Eq. (4)","IGIMF enriched Z, north",250.0,4000,16000,5.474484685610259e-08
+"HMG, Eq. (4)","IGIMF enriched Z, sub",80.0,4000,16000,1.0530406462705278e-08
+"HMG, Eq. (4)","IGIMF enriched Z, sub",100.0,4000,16000,3.434666578448564e-08
+"HMG, Eq. (4)","IGIMF enriched Z, sub",150.0,4000,16000,4.3490096779863286e-08
+"HMG, Eq. (4)","IGIMF enriched Z, sub",250.0,4000,16000,7.505180662413493e-08
