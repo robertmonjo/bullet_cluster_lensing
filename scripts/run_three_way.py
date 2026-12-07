@@ -47,9 +47,9 @@ APERTURES = tuple(par("bullet.apertures"))
 S_SPARC = 1.0 / par("hmg.s_sparc")   # reciprocal branch of the SPARC amplitude
 
 
-def g_hmg_w1(s, r_nei):
+def g_hmg_w1(s, r_vic):
     """HMG field at w = 1: Newtonian part plus the full excess."""
-    excess = make_q_field(s, r_nei)
+    excess = make_q_field(s, r_vic)
     return lambda r, M, a: g_newton_plummer(r, M, a) + excess(r, M, a)
 
 

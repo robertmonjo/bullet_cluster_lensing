@@ -23,7 +23,7 @@ general-relativistic relation, so the quantity plotted as "g_obs" is what light
 does, not what orbits do.
 
 The baryonic masses and the measured profiles are those of Brouwer et al. (2021);
-the neighbourhood amplitudes are the published HMG fits to the same sample.
+the vicinity amplitudes are the published HMG fits to the same sample.
 """
 from __future__ import annotations
 

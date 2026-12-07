@@ -4,7 +4,7 @@ r"""
 The acceleration scale the Bullet Cluster requires, with the baryonic uncertainty
 propagated.
 
-Reparametrisation.  The neighbourhood amplitude s and the projective floor
+Reparametrisation.  The vicinity amplitude s and the projective floor
 gamma_min enter the HMG field only through
 
     a_0^eff = 2 (c/t_0) cos(gamma_s)/gamma_s ,

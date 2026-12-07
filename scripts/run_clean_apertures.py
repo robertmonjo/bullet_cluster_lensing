@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 r"""
-Robustness: redo the neighbourhood measurement using only the apertures that are
+Robustness: redo the vicinity measurement using only the apertures that are
 free of the overlap identified in the discussion.
 
 At the measured $200$ kpc separation of the two main-clump peaks, apertures of
@@ -12,7 +12,7 @@ calculation puts the external-field contribution to its aperture mass at 1 per
 cent.
 
 The question is whether the central result -- that the enriched IGIMF budget
-places the neighbourhood amplitude inside the range fitted to SPARC rotation
+places the vicinity amplitude inside the range fitted to SPARC rotation
 curves, and a canonical initial mass function does not -- survives when only the
 clean apertures are used.  Three subsets are compared:
 

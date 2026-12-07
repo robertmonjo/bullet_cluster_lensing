@@ -8,13 +8,13 @@ integrand, so the value at four times the nodes is an estimate of the truth good
 enough to measure the error of the production setting against it.
 
 The two fields are not equally smooth.  The Milgromian interpolating function is
-analytic in g_N, whereas the HMG field carries the neighbourhood construction,
-whose clip at [r_grav, r_nei] puts a kink in the integrand; that is why the two
+analytic in g_N, whereas the HMG field carries the vicinity construction,
+whose clip at [r_grav, r_vic] puts a kink in the integrand; that is why the two
 converge at different rates.
 
-The HMG field is therefore exercised at the neighbourhood parameters the fits
+The HMG field is therefore exercised at the vicinity parameters the fits
 actually return, read from outputs/predict_s.csv, and not at the s = 1,
-r_nei = infinity defaults, which have no clip and so understate the error by
+r_vic = infinity defaults, which have no clip and so understate the error by
 eight orders of magnitude.  The accuracy the paper quotes is the worst case over
 those configurations.
 
@@ -54,8 +54,8 @@ def mean_field(b, gfunc, nodes):
         ML.N_THETA = kept
 
 
-def production_neighbourhoods():
-    """The (s, r_nei) pairs the deflection fits return, from predict_s.csv."""
+def production_vicinities():
+    """The (s, r_vic) pairs the deflection fits return, from predict_s.csv."""
     path = ROOT / "outputs" / "predict_s.csv"
     out = []
     with open(path, encoding="utf-8") as fh:
@@ -63,19 +63,19 @@ def production_neighbourhoods():
             if row["has_solution"] != "1":
                 continue
             out.append((f"{row['baryons']}, {row['core']}",
-                        float(row["s_required"]), float(row["r_nei_kpc"])))
+                        float(row["s_required"]), float(row["r_vic_kpc"])))
     if not out:
-        raise SystemExit(f"no solved neighbourhood in {path}; run run_predict_s.py")
+        raise SystemExit(f"no solved vicinity in {path}; run run_predict_s.py")
     return out
 
 
 def main():
     print(__doc__)
     fields = [("Milgromian, Eq. (1)", "analytic", g_mond)]
-    for label, s, r_nei in production_neighbourhoods():
+    for label, s, r_vic in production_vicinities():
         fields.append((
             "HMG, Eq. (4)", label,
-            lambda r, M, a, s=s, r_nei=r_nei: g_hmg_plummer(r, M, a, s, r_nei)))
+            lambda r, M, a, s=s, r_vic=r_vic: g_hmg_plummer(r, M, a, s, r_vic)))
 
     rows = []
     print(f"{'field':<22}{'configuration':<28}{'aperture/kpc':>14}"

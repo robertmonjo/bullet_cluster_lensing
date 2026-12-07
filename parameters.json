@@ -184,12 +184,12 @@
     "r_grav": {
       "value": 50.0,
       "unit": "kpc",
-      "source": "Monjo et al. 2025, ApJ 981, 195: inner clip of the neighbourhood radius"
+      "source": "Monjo et al. 2025, ApJ 981, 195: inner clip of the vicinity radius"
     },
     "s_sparc": {
       "value": 3.08,
       "unit": "1",
-      "source": "Monjo & Banik 2025, ApJ 992, 35: neighbourhood amplitude fitted to SPARC rotation curves"
+      "source": "Monjo & Banik 2025, ApJ 992, 35: vicinity amplitude fitted to SPARC rotation curves"
     },
     "s_sparc_low": {
       "value": 2.0,
@@ -209,17 +209,17 @@
     "s_bullet_alternative": {
       "value": 0.86,
       "unit": "1",
-      "source": "neighbourhood amplitude below unity, one of the four conventions over which the deflection response of run_hmg_w.py is checked; a robustness variation, not a fitted value"
+      "source": "vicinity amplitude below unity, one of the four conventions over which the deflection response of run_hmg_w.py is checked; a robustness variation, not a fitted value"
     },
-    "r_nei_wide": {
+    "r_vic_wide": {
       "value": 623.0,
       "unit": "kpc",
-      "source": "neighbourhood radius of order the largest Plummer scale radius fitted to the baryonic profiles; a robustness variation of run_hmg_w.py"
+      "source": "vicinity radius of order the largest Plummer scale radius fitted to the baryonic profiles; a robustness variation of run_hmg_w.py"
     },
-    "r_nei_narrow": {
+    "r_vic_narrow": {
       "value": 200.0,
       "unit": "kpc",
-      "source": "neighbourhood radius at the measured separation of the main-clump peaks; the tightest variation of run_hmg_w.py"
+      "source": "vicinity radius at the measured separation of the main-clump peaks; the tightest variation of run_hmg_w.py"
     },
     "s_kids_bins": {
       "value": [
@@ -229,7 +229,7 @@
         0.457
       ],
       "unit": "1",
-      "source": "HMG neighbourhood amplitudes fitted to the KiDS-1000 isolated-galaxy sample of Brouwer et al. 2021, A&A 650, A113, one value per stellar-mass bin"
+      "source": "HMG vicinity amplitudes fitted to the KiDS-1000 isolated-galaxy sample of Brouwer et al. 2021, A&A 650, A113, one value per stellar-mass bin"
     },
     "radii_kids_compared": {
       "value": [

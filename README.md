@@ -9,9 +9,10 @@ Every observational value, model parameter and numerical setting is declared in 
 ```bash
 pip install -r requirements.txt
 python verify_results.py
+python scripts/verify_manuscript.py
 ```
 
-That runs the pipeline in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. `python verify_results.py --list` prints the order without running anything. Individual steps run from inside `scripts/`:
+The first runs the pipeline in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second reads the numbers written in the prose of `main.tex` and checks each one against the field of the output file that produces it, so a figure quoted in the text that no script ever printed cannot pass. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
 
 ```bash
 cd scripts
@@ -20,14 +21,14 @@ python run_pair_abundance.py --pairs ../data/raw/mice_bullet_like_pairs.csv \
        --out-prefix ../outputs/pair_abundance
 ```
 
-Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
+Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
 
 ## What each script does
 
 | Script | Result |
 |---|---|
 | `mond_lensing.py` | Milgromian field, deflection integral, Plummer solver, error propagation |
-| `hmg_lensing.py` | the HMG field of a Plummer sphere, with the projective factor and the neighbourhood |
+| `hmg_lensing.py` | the HMG field of a Plummer sphere, with the projective factor and the vicinity |
 | `parameters.py` | reads `parameters.json`; run it to print every input with its unit and reference |
 | `run_mond_reproduction.py` | reproduces the published Milgromian lensing masses from the baryonic budgets |
 | `run_numerics_convergence.py` | accuracy of the deflection integral at the node count used |
@@ -40,12 +41,13 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_phantom_3d.py` | three-dimensional phantom density of the three cores on a 320<sup>3</sup> grid |
 | `run_a0eff.py` | the effective acceleration scale each core and baryonic budget demands |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
-| `run_predict_s.py` | the neighbourhood closure, forwards and inverted for the neighbourhood radius |
+| `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |
 | `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, and the impact-parameter correction |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
 | `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale |
 | `run_tau_floor.py` | the orbital time-scale of the Bullet, and the floor halo exclusion puts on it |
 | `make_figures.py` | the convergence map of the paper, and an aperture-ratio comparison |
+| `verify_manuscript.py` | every number quoted in the prose of `main.tex`, against the output field that produces it |
 
 ## Data
 

@@ -16,8 +16,8 @@ authors:
     given-names: Rafi
 license: MIT
 repository-code: "https://github.com/robertmonjo/bullet_cluster_lensing"
-version: 0.1.0
-date-released: 2026-12-05
+version: 0.1.1
+date-released: 2026-12-08
 keywords:
   - Bullet Cluster
   - gravitational lensing

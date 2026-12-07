@@ -168,7 +168,7 @@ def v_at(gfunc, t_budget, L=0.0, r_floor=1.0):
 
 # ------------------------------------------------------------- the baryons
 def plummer_asymptotes():
-    """Asymptotic Plummer mass per core per budget. Reported as a failed closure."""
+    """Asymptotic Plummer mass per core per budget. Reported as a case with no solution."""
     rows = read_csv(ROOT / "data" / "raw" / "baryonic_budget_zhang2026.csv",
                     ("M_gas", "sigma_gas", "M_bar_IMF", "sigma_bar_IMF",
                      "M_bar_IG_lo", "M_bar_IG_hi"))

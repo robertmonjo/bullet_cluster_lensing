@@ -85,7 +85,7 @@ def g_newton_plummer(r, M, a):
     return G * plummer_M3d(r, M, a) / r**2
 
 
-def make_q_field(s, r_nei):
+def make_q_field(s, r_vic):
     """g_dyn(r) - a_N(r), the HMG excess, as a gfunc(r, M, a)."""
     def gq(r, M, a):
         r = np.asarray(r, float)
@@ -93,7 +93,7 @@ def make_q_field(s, r_nei):
         vN2 = G * Menc / r
         vH2 = (r / T0) ** 2
         aN = G * Menc / r**2
-        rc = np.clip(r, R_GRAV, r_nei)
+        rc = np.clip(r, R_GRAV, r_vic)
         vN2c = G * plummer_M3d(rc, M, a) / rc
         vH2c = (rc / T0) ** 2
         eps2 = eps_H2_0() + 2.0 * vN2c / (s**3 * vH2c)
@@ -117,11 +117,11 @@ def main():
         "X-ray gas only": lambda c, r: bary[(c, r)][0],
     }
     s_alt = par("hmg.s_bullet_alternative")
-    r_wide, r_narrow = par("hmg.r_nei_wide"), par("hmg.r_nei_narrow")
+    r_wide, r_narrow = par("hmg.r_vic_wide"), par("hmg.r_vic_narrow")
     cases = [(1.0, np.inf, "s=1, no clip"),
              (s_alt, np.inf, f"s={s_alt:g}, no clip"),
-             (1.0, r_wide, f"s=1, r_nei={r_wide:g} kpc"),
-             (1.0, r_narrow, f"s=1, r_nei={r_narrow:g} kpc")]
+             (1.0, r_wide, f"s=1, r_vic={r_wide:g} kpc"),
+             (1.0, r_narrow, f"s=1, r_vic={r_narrow:g} kpc")]
 
     rows = []
     for core in CORES:
@@ -174,8 +174,8 @@ def main():
     print(f"\nreference values: " + ", ".join(f"w = {k} ({v})" for k, v in W_LABELS.items()))
     print(f"\nwritten: {OUT / 'hmg_w_measurement.csv'}")
 
-    # ---- joint fit: w universal, (s, r_nei) per core -----------------------
-    print(f"\n{'=' * 78}\nJOINT FIT: w shared by the three cores, (s, r_nei) free per core"
+    # ---- joint fit: w universal, (s, r_vic) per core -----------------------
+    print(f"\n{'=' * 78}\nJOINT FIT: w shared by the three cores, (s, r_vic) free per core"
           f"\n{'=' * 78}")
     for mname, getter in models.items():
         if mname == "X-ray gas only":
@@ -205,7 +205,7 @@ def main():
                             xtol=1e-10, ftol=1e-10)
         chi2 = float(np.sum(sol.fun**2))
         pars = " ".join(f"{c}: s={np.exp(sol.x[1 + 2 * i]):.2f} "
-                        f"r_nei={np.exp(sol.x[2 + 2 * i]):.0f}kpc"
+                        f"r_vic={np.exp(sol.x[2 + 2 * i]):.0f}kpc"
                         for i, c in enumerate(CORES))
         n_free = 1 + 2 * len(CORES)      # the response, plus (M, a) per core
         print(f"  {mname:<24} w = {sol.x[0]:.3f}   "

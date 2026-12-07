@@ -30,7 +30,6 @@ TOLERANCE = 1e-9
 # (script, arguments, tables it writes)
 PIPELINE = [
     ("hmg_deflection_derivation.py", [], []),
-    ("run_numerics_convergence.py", [], ["numerics_convergence.csv"]),
     ("run_mond_reproduction.py", [], ["mond_reproduction.csv"]),
     ("prediction_lensing_vs_dynamics.py", [], ["kids_fields.csv"]),
     ("run_hmg_w.py", [], ["hmg_w_measurement.csv"]),
@@ -38,6 +37,7 @@ PIPELINE = [
     ("run_a0eff.py", [], ["a0eff.csv"]),
     ("run_clean_apertures.py", [], ["clean_apertures.csv"]),
     ("run_predict_s.py", [], ["predict_s.csv"]),
+    ("run_numerics_convergence.py", [], ["numerics_convergence.csv"]),
     ("run_collision_velocity.py", [],
      ["collision_velocity.csv", "impact_parameter.csv", "systematic_spans.csv"]),
     ("run_shock_anchor.py", [], ["shock_anchor.csv"]),

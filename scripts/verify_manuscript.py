@@ -104,6 +104,13 @@ def build_claims():
            cell(OUT / "a0eff.csv", "a0_eff_over_a0",
                 baryons="IGIMF enriched Z", core=core), lit, "equal"))
 
+    # --- Section 6, the vicinity radius each measured scale implies
+    solved = [float(r["r_vic_kpc"]) for r in rows(OUT / "predict_s.csv")
+              if r["has_solution"] == "1"]
+    a(("vicinity radius, low", "362", min(solved), 362.0, "equal"))
+    a(("vicinity radius, high", "1316", max(solved), 1316.0, "equal"))
+    a(("combinations with a solution", "eight", float(len(solved)), 8.0, "equal"))
+
     # --- Table 2, the required mass
     for theory, budget, m, meas, cosm in (
             ("MOND", "IGIMF constant Z", 6.66, 2.89, 1.96),
