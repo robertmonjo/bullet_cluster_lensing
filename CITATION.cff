@@ -12,8 +12,11 @@ type: software
 authors:
   - family-names: Monjo
     given-names: Robert
+    orcid: "https://orcid.org/0000-0003-3100-2394"
+    affiliation: "CUNEF Universidad, Madrid, Spain"
   - family-names: Ullah
     given-names: Rafi
+    affiliation: "Complutense University of Madrid, Spain"
 license: MIT
 repository-code: "https://github.com/robertmonjo/bullet_cluster_lensing"
 version: 0.1.1

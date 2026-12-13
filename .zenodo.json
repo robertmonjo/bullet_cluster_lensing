@@ -1,0 +1,27 @@
+{
+  "upload_type": "software",
+  "title": "The Bullet Cluster without dark matter? Lensing and collision velocity in hyperconical gravity: reproducibility package",
+  "description": "<p>Code and derived data that rebuild every table and figure of the paper from the published lensing masses, baryonic budgets and halo-pair selections. The Bullet Cluster is tested against hyperconical modified gravity through its strong-lensing deflections and its collision velocity, with the acceleration scale fixed by the lensing and held fixed thereafter. Milgromian dynamics and a cold dark matter halo are put through the same treatment.</p><p>Every observational value, model parameter and numerical setting is declared in <code>parameters.json</code> with its unit and its source; nothing is written into the code except universal constants and unit conversions. <code>python verify_results.py</code> runs the pipeline in dependency order and compares each recomputed table with the published one, and <code>python scripts/verify_manuscript.py</code> checks each number quoted in the prose against the output field that produces it.</p><p>The MICE Grand Challenge catalogues are distributed through CosmoHub and are not redistributed here. The files under <code>data/raw/</code> whose names begin with <code>mice_</code> are selections derived from them, and the scripts that use them rebuild those selections from a catalogue obtained there.</p>",
+  "creators": [
+    {
+      "name": "Monjo, Robert",
+      "affiliation": "CUNEF Universidad, Madrid, Spain",
+      "orcid": "0000-0003-3100-2394"
+    },
+    {
+      "name": "Ullah, Rafi",
+      "affiliation": "Complutense University of Madrid, Spain"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "Bullet Cluster",
+    "gravitational lensing",
+    "modified gravity",
+    "hyperconical gravity",
+    "Milgromian dynamics",
+    "dark matter"
+  ]
+}
