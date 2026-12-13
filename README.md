@@ -12,7 +12,7 @@ python verify_results.py
 python scripts/verify_manuscript.py
 ```
 
-The first runs the pipeline in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second reads the numbers written in the prose of `main.tex` and checks each one against the field of the output file that produces it, so a figure quoted in the text that no script ever printed cannot pass. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
+The first runs the steps in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second reads the numbers written in the prose of `main.tex` and checks each one against the field of the output file that produces it, so a figure quoted in the text that no script ever printed cannot pass. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
 
 ```bash
 cd scripts

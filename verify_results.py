@@ -3,7 +3,7 @@
 """
 Recompute every result of the paper and check it against the published tables.
 
-Runs the pipeline in dependency order into ``outputs/`` and compares each file
+Runs the steps in dependency order into ``outputs/`` and compares each file
 with its counterpart in ``tables/``, which is what the manuscript quotes.
 
     python verify_results.py            # run everything and compare
@@ -28,7 +28,7 @@ PAIRS = ROOT / "data" / "raw" / "mice_bullet_like_pairs.csv"
 TOLERANCE = 1e-9
 
 # (script, arguments, tables it writes)
-PIPELINE = [
+STEPS = [
     ("hmg_deflection_derivation.py", [], []),
     ("run_mond_reproduction.py", [], ["mond_reproduction.csv"]),
     ("prediction_lensing_vs_dynamics.py", [], ["kids_fields.csv"]),
@@ -86,7 +86,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.list:
-        for i, (script, extra, tables) in enumerate(PIPELINE, start=1):
+        for i, (script, extra, tables) in enumerate(STEPS, start=1):
             print(f"{i:>3}  {script} {' '.join(extra)}")
             for t in tables:
                 print(f"     -> tables/{t}")
@@ -94,7 +94,7 @@ def main() -> int:
 
     OUT.mkdir(exist_ok=True)
     failures = []
-    for script, extra, tables in PIPELINE:
+    for script, extra, tables in STEPS:
         print(f"[run] {script}", flush=True)
         done = subprocess.run([sys.executable, script, *extra], cwd=SCRIPTS,
                               capture_output=True, text=True)
