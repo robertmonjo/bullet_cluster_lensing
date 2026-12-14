@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-r"""How accurate the line-of-sight integral is at the node count actually used.
+r"""How accurate the line-of-sight integral is at the node count used.
 
 The deflection integral of Eq. (1) is evaluated by Simpson's rule on a uniform
 grid in the hyperbolic angle.  Simpson's error falls as N^-4 for a smooth
@@ -13,7 +13,7 @@ whose clip at [r_grav, r_vic] puts a kink in the integrand; that is why the two
 converge at different rates.
 
 The HMG field is therefore exercised at the vicinity parameters the fits
-actually return, read from outputs/predict_s.csv, and not at the s = 1,
+return, read from outputs/predict_s.csv, and not at the s = 1,
 r_vic = infinity defaults, which have no clip and so understate the error by
 eight orders of magnitude.  The accuracy the paper quotes is the worst case over
 those configurations.

@@ -85,7 +85,7 @@ def make_gfunc(s=1.0, r_vic=np.inf, deflection="assume_ppn1"):
     deflection:
       "assume_ppn1"  -- feed the full HMG field to Eq. (1); the assumption made
                         implicitly in the HMG weak-lensing literature.
-      "metric"       -- what the published HMG metric actually gives: the
+      "metric"       -- what the published HMG metric gives: the
                         projective sector does not deflect light, so only the
                         Newtonian field of the baryons does (see
                         hmg_deflection_derivation.py).

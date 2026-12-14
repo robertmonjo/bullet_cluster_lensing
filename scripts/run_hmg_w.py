@@ -7,7 +7,7 @@ HMG has two candidate fields.  The metric gradient of the published hhat_tt is
 additive, a_N + (c/t_0) q, and is excluded outright: at the KiDS-1000 radii it
 overshoots the measured galaxy-galaxy lensing signal by factors of 60 to 200
 (prediction_lensing_vs_dynamics.py).  The field that both rotation curves and
-weak lensing actually follow is
+weak lensing follow is
 
     g_dyn = sqrt( a_N^2 + 2 a_N (c/t_0) q ) ,
 

@@ -6,13 +6,12 @@ verify_results.py answers a different question: it reruns the pipeline and check
 that the CSVs come back identical.  That proves the computation is reproducible.
 It cannot see the manuscript at all, so a figure quoted in the prose that no
 script ever printed, or one transcribed from the wrong column, passes it
-untouched.  Three such errors reached a draft with that check green.
+untouched.
 
 This script closes that gap from the other side.  Each claim below names a
 sentence of the manuscript, the file and field that back it, and a tolerance.
 A claim whose value is not in any output file has no entry here and cannot get
-one: that is the point.  If a number belongs in the prose, a script has to print
-it first.
+one: if a number belongs in the prose, a script has to print it first.
 
 Usage
   python verify_manuscript.py            # check every claim
@@ -229,7 +228,7 @@ def check(claims, tex):
             decimals = len(m.group(1)) if m else 0
             ok = abs(round(got, decimals) - want) < 10 ** (-decimals) / 2 + 1e-12
             note = f"{got:.6g} -> {round(got, decimals)} vs {want}"
-        # and it must actually appear in the manuscript
+        # and it must appear in the manuscript
         present = literal in tex or literal.rstrip("0").rstrip(".") in tex
         if not present:
             ok, note = False, note + "  [NOT FOUND IN main.tex]"

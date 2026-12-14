@@ -25,7 +25,7 @@ and this g_N feeds the Milgromian and hyperconical fields unchanged.  The total
 mass stays free and is solved for exactly as before, by requiring 2900 km/s at
 2.5 Mpc, so nothing upstream moves: at that separation the softening is a per
 cent effect and the required masses are those already tabulated.  What changes is
-the speed at 720 kpc, which is now a prediction that can be set beside the shock.
+the speed at 720 kpc, which is a prediction that can be set beside the shock.
 
 The scale radii are fitted inside 250 kpc and used beyond it, so the softening is
 an extrapolation.  The run therefore repeats itself with eps halved and doubled

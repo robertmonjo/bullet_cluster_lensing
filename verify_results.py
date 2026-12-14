@@ -46,6 +46,7 @@ STEPS = [
     ("run_pair_abundance.py",
      ["--pairs", str(PAIRS), "--out-prefix", str(OUT / "pair_abundance")],
      ["pair_abundance_pairs.csv", "pair_abundance_bins.csv"]),
+    ("run_carry_field.py", [], ["carry_field.csv"]),
     ("run_tau_floor.py", [], ["tau_floor.csv"]),
     ("run_timing_calibration.py", [],
      ["timing_calibration_pairs.csv", "timing_calibration_bins.csv"]),
