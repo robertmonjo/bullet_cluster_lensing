@@ -39,8 +39,10 @@ writes, and recomputes every derived quantity from it.
 
 Outputs
 -------
-    <prefix>_pairs.csv    every selected pair, with the carried speeds
-    <prefix>_bins.csv     the speed distribution per separation bin
+    outputs/pair_abundance_pairs.csv   every selected pair, with the carried speeds
+    outputs/pair_abundance_bins.csv    the speed distribution per separation bin
+
+--out-prefix replaces the directory and the stem of both.
 """
 
 from __future__ import annotations
@@ -54,6 +56,15 @@ import pandas as pd
 from parameters import G, KPC_PER_MPC, RHO_CRIT0, par
 
 OUT = Path(__file__).resolve().parent.parent / "outputs"
+
+DEFAULT_STEM = "pair_abundance"
+PAIRS_FILE = "pair_abundance_pairs.csv"
+BINS_FILE = "pair_abundance_bins.csv"
+
+
+def named(prefix, default_name):
+    """`default_name` under the directory of `prefix`, with its stem in place of the default one."""
+    return prefix.with_name(default_name.replace(DEFAULT_STEM, prefix.name))
 
 H0_KMS_MPC = par("cosmology.H0")
 POISSON_95 = par("pair_selection.poisson_upper_95")
@@ -125,7 +136,7 @@ def main() -> None:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--catalogue", type=Path)
     src.add_argument("--pairs", type=Path, help="an already selected pair table")
-    ap.add_argument("--out-prefix", type=Path, default=OUT / "pair_abundance")
+    ap.add_argument("--out-prefix", type=Path, default=OUT / DEFAULT_STEM)
     ap.add_argument("--m1", type=float, default=par("bullet.mass_primary_lcdm"), help="primary mass, Msun")
     ap.add_argument("--m2", type=float, default=par("bullet.mass_secondary_lcdm"), help="secondary mass, Msun")
     ap.add_argument("--tol-dex", type=float, default=par("pair_selection.mass_tolerance_dex"))
@@ -220,8 +231,8 @@ def main() -> None:
         recs.append(dict(sep_lo=lo, sep_hi=hi, pairs=len(b), median=v.median(),
                          p16=v.quantile(.16), p84=v.quantile(.84), vmax=v.max()))
 
-    out_p = args.out_prefix.with_name(args.out_prefix.name + "_pairs.csv")
-    out_b = args.out_prefix.with_name(args.out_prefix.name + "_bins.csv")
+    out_p = named(args.out_prefix, PAIRS_FILE)
+    out_b = named(args.out_prefix, BINS_FILE)
     pairs.to_csv(out_p, index=False)
     pd.DataFrame(recs).to_csv(out_b, index=False)
     print(f"\nwritten: {out_p}\nwritten: {out_b}")
