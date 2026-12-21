@@ -52,7 +52,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 ## Data
 
-`data/raw/baryonic_budget_zhang2026.csv`, `data/raw/gr_lensing_masses_cha2025.csv` and `data/raw/mond_lensing_masses_zhang2026.csv` are Tables 1, 2, B1 and B2 of Zhang et al. (2026), arXiv:2606.19454, with the general-relativistic masses at 250 kpc from Cha et al. (2025), ApJ 987, L15. Masses are in units of 10<sup>14</sup> M<sub>☉</sub> and radii in kpc. Each file carries its provenance in its header.
+`data/raw/baryonic_budget_zhang2026.csv`, `data/raw/gr_lensing_masses_cha2025.csv` and `data/raw/mond_lensing_masses_zhang2026.csv` are Tables 1, 2, A1 and A2 of Zhang et al. (2026), Phys. Rev. D 114, 023001, arXiv:2606.19454, with the general-relativistic masses at 250 kpc from Cha et al. (2025), ApJ 987, L15. Masses are in units of 10<sup>14</sup> M<sub>☉</sub> and radii in kpc. Each file carries its provenance in its header.
 
 `data/raw/kids_isolated_brouwer2021.csv` is the isolated-galaxy weak-lensing measurement of Brouwer et al. (2021), A&A 650, A113, in four stellar-mass bins, with the baryonic mass of each bin.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Reproduce Tables 2, B1 and B2 (row M_lens,MOND) of Zhang et al. (2026),
+Reproduce Tables 2, A1 and A2 (row M_lens,MOND) of Zhang et al. (2026),
 arXiv:2606.19454, from the GR strong lensing masses of their Table 1.
 
 Aperture pairing follows the paper: each inner aperture (80, 100, 150 kpc) is

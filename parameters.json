@@ -90,7 +90,7 @@
         250.0
       ],
       "unit": "kpc",
-      "source": "Zhang et al. 2026, arXiv:2606.19454, Tables 1, 2, B1, B2: projected radii of the lensing masses"
+      "source": "Zhang et al. 2026, Phys. Rev. D 114, 023001 (arXiv:2606.19454), Tables 1, 2, A1, A2: projected radii of the lensing masses"
     },
     "apertures_disjoint": {
       "value": [
