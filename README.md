@@ -68,10 +68,12 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 ## Manuscript
 
-`main.tex` is the source of the paper, with its bibliography inline. The figure it prints is `figures/fig2_convergence.pdf`.
+`main.tex` is the source of the paper. Its bibliography is `refs.bib`, and `aa.bst` is the Astronomy and Astrophysics
+style it is set in, so `pdflatex main`, `bibtex main`, `pdflatex main` twice rebuilds the document. The figure it
+prints is `figures/fig2_convergence.pdf`.
 
 ## Licence
 
-The MIT licence below covers the code and the tables derived here. The files under `data/raw/` whose names begin with `mice_` are selections and summaries derived from the MICE Grand Challenge simulation, which is distributed through CosmoHub; no catalogue is redistributed here. Work using them should carry the CosmoHub acknowledgement and cite Tallada et al. (2020) and Carretero et al. (2017), as the paper does.
+The MIT licence below covers the code and the tables derived here. `aa.bst` is the bibliography style of Astronomy and Astrophysics, distributed by EDP Sciences for authors of the journal, and carries its own terms. The files under `data/raw/` whose names begin with `mice_` are selections and summaries derived from the MICE Grand Challenge simulation, which is distributed through CosmoHub; no catalogue is redistributed here. Work using them should carry the CosmoHub acknowledgement and cite Tallada et al. (2020) and Carretero et al. (2017), as the paper does.
 
 MIT, see [`LICENSE`](LICENSE).
