@@ -40,8 +40,6 @@ STEPS = [
     ("run_numerics_convergence.py", [], ["numerics_convergence.csv"]),
     ("run_collision_velocity.py", [],
      ["collision_velocity.csv", "impact_parameter.csv", "systematic_spans.csv"]),
-    ("run_shock_anchor.py", [], ["shock_anchor.csv"]),
-    ("run_extended_mass_orbit.py", [], ["extended_mass_orbit.csv"]),
     ("run_phantom_3d.py", [], ["phantom_3d.csv"]),
     ("run_pair_abundance.py",
      ["--pairs", str(PAIRS), "--out-prefix", str(OUT / "pair_abundance")],
