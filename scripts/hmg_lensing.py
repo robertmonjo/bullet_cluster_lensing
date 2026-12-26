@@ -9,25 +9,29 @@ vicinity radius of Monjo et al. (2025, ApJ 981, 195):
 
     v_N^2   = G M(<r) / r                 g_N = G M(<r) / r^2
     v_H^2   = (r / t_0)^2                 t_0 = 14.11 kpc/(km/s)
-    eps^2   = 1/6 + 2 v_N^2 / (s^3 v_H^2)          [ = 1/6 + rho_enc/(s^3 rho_vac) ]
-    x^2     = 2 v_N^2 / (eps^2 v_H^2)     ( = 1 / xi_s^2 )
+    eps_s^2 = 1/6 + 2 v_N^2 / (s^3 v_H^2)        [ = 1/6 + rho_enc/(s^3 rho_vac) ]
+    x^2     = 2 v_N^2 / (eps_s^2 v_H^2)   ( = 1 / xi_s^2 )
     delta   = |x^2 - 1| / (x^2 + 1)
     sin^2 gamma_s = sin^2(pi/3) + (1 - sin^2(pi/3)) delta
     g_HMG   = sqrt( g_N^2 + 2 g_N (c/t_0) cos(gamma_s)/gamma_s )
 
-`s` is the vicinity amplitude and `r_vic` the vicinity radius: eps is
+`s` is the vicinity amplitude and `r_vic` the vicinity radius: eps_s is
 frozen outside [r_grav, r_vic], i.e. evaluated at clip(r, r_grav, r_vic), while
-v_N, v_H and g_N stay local.  eps_0 decreases monotonically with r for a bounded
+v_N, v_H and g_N stay local, so what the clip freezes is eps_s and not xi_s.
+eps_s decreases monotonically with r for a bounded
 mass, so clipping the radius is equivalent to the max/min clipping used in the
 X-COP code, but is grid-independent.  r_vic -> inf recovers the pure `s` model.
 
 CAVEAT ON THE LENSING LAW.  Using this g in Eq. (1) of Zhang et al. (2026),
 Delta n = int 2 g / c^2 dl, assumes PPN gamma = 1 for the *whole* HMG field.
-`hmg_deflection_derivation.py` shows that the published HMG metric does not
-support that: the mass sector has gamma = 1 but the projective sector has
-gamma = -1 and drops out of the deflection entirely.  The results obtained here
-are therefore conditional on the same assumption already made implicitly in the
-HMG weak-lensing literature, and `deflection` selects which one is used.
+`hmg_deflection_derivation.py` shows that the published metric does not settle
+that.  Solar-System timing fixes gamma = 1 in the mass sector, while the
+projective response gamma_e stays open, and the deflection carries it as
+w = (1 + gamma_e)/2: gamma_e = -1 gives w = 0, light following the baryons
+alone; gamma_e = 0 gives w = 1/2, which is what the Gauss-Bonnet curvature of
+the optical metric returns; gamma_e = +1 gives w = 1.  The field used here is
+not that additive gradient but g_dyn, whose response is measured rather than
+assumed (run_hmg_w.py).  `deflection` selects which reading is applied.
 """
 
 from __future__ import annotations
@@ -68,13 +72,13 @@ def g_hmg_plummer(r, M, a, s=1.0, r_vic=np.inf, r_grav=R_GRAV):
     vH2 = (r / T0) ** 2
     gN = G * Menc / r**2
 
-    # vicinity: eps frozen outside [r_grav, r_vic]
+    # vicinity: eps_s frozen outside [r_grav, r_vic]
     rc = np.clip(r, r_grav, r_vic)
     vN2_c = G * plummer_M3d(rc, M, a) / rc
     vH2_c = (rc / T0) ** 2
-    eps2 = eps_H2_0() + 2.0 * vN2_c / (s**3 * vH2_c)
+    eps_s2 = eps_H2_0() + 2.0 * vN2_c / (s**3 * vH2_c)
 
-    x2 = 2.0 * vN2 / (eps2 * vH2)
+    x2 = 2.0 * vN2 / (eps_s2 * vH2)
     delta = np.abs(x2 - 1.0) / (x2 + 1.0)
     return np.sqrt(gN**2 + 2.0 * gN * C_OVER_T0 * q_projective(delta))
 
@@ -85,10 +89,11 @@ def make_gfunc(s=1.0, r_vic=np.inf, deflection="assume_ppn1"):
     deflection:
       "assume_ppn1"  -- feed the full HMG field to Eq. (1); the assumption made
                         implicitly in the HMG weak-lensing literature.
-      "metric"       -- what the published HMG metric gives: the
-                        projective sector does not deflect light, so only the
-                        Newtonian field of the baryons does (see
-                        hmg_deflection_derivation.py).
+      "metric"       -- the gamma_e = -1 reading, in which the projective
+                        sector does not deflect light and only the Newtonian
+                        field of the baryons does; one of the three cases
+                        hmg_deflection_derivation.py enumerates, and not the
+                        one the manuscript adopts.
     """
     if deflection == "assume_ppn1":
         return lambda r, M, a: g_hmg_plummer(r, M, a, s, r_vic)

@@ -96,8 +96,8 @@ def make_q_field(s, r_vic):
         rc = np.clip(r, R_GRAV, r_vic)
         vN2c = G * plummer_M3d(rc, M, a) / rc
         vH2c = (rc / T0) ** 2
-        eps2 = eps_H2_0() + 2.0 * vN2c / (s**3 * vH2c)
-        x2 = 2.0 * vN2 / (eps2 * vH2)
+        eps_s2 = eps_H2_0() + 2.0 * vN2c / (s**3 * vH2c)
+        x2 = 2.0 * vN2 / (eps_s2 * vH2)
         q = q_projective(np.abs(x2 - 1.0) / (x2 + 1.0))
         return np.sqrt(aN**2 + 2.0 * aN * C_OVER_T0 * q) - aN
     return gq

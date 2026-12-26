@@ -4,7 +4,7 @@ r"""Where the Bullet sits in tau, and why a halo catalogue cannot reach it.
 
 tau is the shortest single-turnaround orbit a pair's mass and separation allow,
 divided by the age of the universe at its redshift.  The orbit is the one of
-Eq. (6), background term included, so tau is measured on the same scale as the
+Eq. (8), background term included, so tau is measured on the same scale as the
 binned ratio of Section 5; it is computed with the same solver, by placing
 turnaround at the observed separation, which is the earliest a pair observed
 there can have turned around.
@@ -50,7 +50,7 @@ RATIO_MIN = par("pair_selection.mass_ratio_min")
 
 
 def t_turnaround_gyr(r_kpc, m_msun):
-    """Shortest single-turnaround orbit reaching separation r, under Eq. (6)."""
+    """Shortest single-turnaround orbit reaching separation r, under Eq. (8)."""
     return travel_time(r_kpc, 1.0, r_kpc, lambda r: g_lcdm(r, m_msun))
 
 
@@ -83,7 +83,7 @@ def main():
     tau_b = t_turn / age_b
     print(f"The Bullet: M_tot = {M_BULLET:.3e} Msun, r = {R_BULLET:.0f} kpc, "
           f"z = {Z_BULLET}")
-    print(f"  shortest single-turnaround orbit, Eq. (6)   {t_turn:.3f} Gyr")
+    print(f"  shortest single-turnaround orbit, Eq. (8)   {t_turn:.3f} Gyr")
     print(f"  Keplerian free-fall crossing time           {t_ff:.3f} Gyr")
     print(f"  age of the universe there                   {age_b:.3f} Gyr")
     print(f"  tau                                         {tau_b:.3f}")
@@ -94,7 +94,7 @@ def main():
                  "age_Gyr": age_b, "tau": tau_b})
 
     # -------------------------------------------- how the two scales compare
-    print("Ratio of the Eq. (6) orbit to the Keplerian crossing time")
+    print("Ratio of the Eq. (8) orbit to the Keplerian crossing time")
     print(f"{'M_tot':>10}{'r/Mpc':>8}{'ratio':>9}")
     ratios = []
     for m in (1.0e14, 1.0e15, 1.0e16):

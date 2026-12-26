@@ -12,7 +12,7 @@ python verify_results.py
 python scripts/verify_manuscript.py
 ```
 
-The first runs the steps in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second reads the numbers written in the prose of `main.tex` and checks each one against the field of the output file that produces it, so a figure quoted in the text that no script ever printed cannot pass. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
+The first runs the steps in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second carries a curated list of the numbers written in the prose of `main.tex`, each paired with the field of the output file that produces it, and checks that the two agree and that the literal string is present in the text. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
 
 ```bash
 cd scripts
@@ -21,7 +21,7 @@ python run_pair_abundance.py --pairs ../data/raw/mice_bullet_like_pairs.csv \
        --out-prefix ../outputs/pair_abundance
 ```
 
-Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
+Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv` and `timing_calibration_bins.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
 
 ## What each script does
 
@@ -40,7 +40,9 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_a0eff.py` | the effective acceleration scale each core and baryonic budget demands |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
 | `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |
+| `run_baryon_reference.py` | the baryons measured around the three cores, counted once: the published apertures overlap |
 | `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, and the impact-parameter correction |
+| `run_vicinity_sensitivity.py` | what holding the acceleration scale fixed along the orbit costs, against the scale left radial |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
 | `run_carry_field.py` | the same pairs carried under the Milgromian and hyperconical fields, which is what makes the Newtonian carry the consistent one |
 | `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale |

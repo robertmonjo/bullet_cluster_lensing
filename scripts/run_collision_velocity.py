@@ -73,12 +73,31 @@ CORES = ("south", "north", "sub")
 
 
 def read_systematic():
-    """16th and 84th percentiles of the lowest tau bin of the timing calibration."""
-    path = ROOT / "data" / "raw" / "mice_ratio_by_tau.csv"
-    with open(path, encoding="utf-8") as fh:
-        bins = list(csv.DictReader(ln for ln in fh if not ln.startswith("#")))
-    low = bins[0]
-    return float(low["pct16"]), float(low["pct84"])
+    """Spread of the lowest tau bin of the timing calibration, about its own median.
+
+    The calibration runs on the halo pairs redistributed with this package, so
+    the systematic carried to the Bullet is recomputed from what is shipped
+    rather than read from a summary of a query that is not.  The bin median is
+    divided out because what the Bullet inherits is the pair-to-pair spread, not
+    the offset of the sub-volume the bin is drawn from.
+    """
+    with open(OUT / "timing_calibration_bins.csv", encoding="utf-8") as fh:
+        bins = list(csv.DictReader(fh))
+    low = min(bins, key=lambda b: float(b["tau_from"]))
+    median = float(low["median"])
+    return float(low["pct16"]) / median, float(low["pct84"]) / median
+
+
+def read_baryon_reference():
+    """The measured baryons of the three cores, counted three ways.
+
+    run_baryon_reference.py explains why the plain sum of the three published
+    apertures is not a mass: the two main-clump discs share half their area.
+    """
+    with open(OUT / "baryon_reference.csv", encoding="utf-8") as fh:
+        by_budget = {r["budget"]: r for r in csv.DictReader(fh)}
+    return {key: {lab: float(by_budget[lab][key]) * 1e14 for lab in BUDGET_COL}
+            for key in ("M_sum_1e14", "M_disjoint_1e14", "M_union_1e14")}
 
 
 def read_a0eff():
@@ -230,32 +249,35 @@ def main():
 
     rows = []
     print(f"Baryonic mass required for {V_REQ:.0f} km/s at 2.5 Mpc")
-    raw = read_csv(ROOT / "data" / "raw" / "baryonic_budget_zhang2026.csv",
-                   ("M_gas", "sigma_gas", "M_bar_IMF", "sigma_bar_IMF",
-                    "M_bar_IG_lo", "M_bar_IG_hi"))
-    M_SEEN = {lab: sum(raw[(c, 250.0)][col] for c in ("south", "north", "sub")) * 1e14
-              for lab, col in BUDGET_COL.items()}
-    print(f"{'theory / budget':<34}{'a0_eff':>9}{'M_req':>9}{'/seen':>8}"
-          f"{'f_b':>8}{'/cosmic':>9}")
+    ref = read_baryon_reference()
+    M_SEEN, M_DISJ, M_UNION = (ref["M_sum_1e14"], ref["M_disjoint_1e14"],
+                               ref["M_union_1e14"])
+    print(f"{'theory / budget':<34}{'a0_eff':>9}{'M_req':>9}{'/sum':>8}"
+          f"{'/disj':>7}{'/union':>8}{'f_b':>8}{'/cosmic':>9}")
     v_lcdm, rmax = v_at(lambda r: g_lcdm(r, M_LCDM), t_budget)
     print(f"{'LCDM, its own total mass':<34}{'-':>9}{M_LCDM/1e14:>9.2f}{'-':>8}"
           f"{'':>6}gives {v_lcdm:.0f} km/s ({v_lcdm/V_REQ-1:+.0%})")
     rows.append({"theory": "LCDM", "budget": "with dark matter", "a0_eff_over_a0": "",
                  "M_req_1e14": M_LCDM / 1e14, "f_b_req": "", "v_2500_kms": v_lcdm,
-                 "over_measured": "", "over_cosmic": ""})
+                 "over_measured": "", "over_disjoint": "", "over_union": "",
+                 "over_cosmic": ""})
 
     # a_0 is universal, so Milgromian dynamics needs the same mass under every
     # budget; what differs is the measured baryons it is compared against, so
     # the ratio is tabulated once per budget as the manuscript quotes it.
     Mreq = solve_Mbar(lambda M: (lambda r: g_mond(r, M)))
     fb = Mreq / M_LCDM
+    key = "IGIMF constant Z"
     print(f"{'MOND (a_0 universal)':<34}{1.00:>9.2f}{Mreq/1e14:>9.2f}"
-          f"{Mreq/M_SEEN['IGIMF constant Z']:>8.2f}{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
+          f"{Mreq/M_SEEN[key]:>8.2f}{Mreq/M_DISJ[key]:>7.2f}{Mreq/M_UNION[key]:>8.2f}"
+          f"{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
     for label in BUDGET_COL:
         rows.append({"theory": "MOND", "budget": label, "a0_eff_over_a0": 1.0,
                      "M_req_1e14": Mreq / 1e14, "f_b_req": fb,
                      "v_2500_kms": V_REQ,
                      "over_measured": Mreq / M_SEEN[label],
+                     "over_disjoint": Mreq / M_DISJ[label],
+                     "over_union": Mreq / M_UNION[label],
                      "over_cosmic": fb / F_B_COSMIC})
 
     a0eff = read_a0eff()
@@ -264,11 +286,14 @@ def main():
         Mreq = solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)))
         fb = Mreq / M_LCDM
         print(f"{'HMG, ' + label:<34}{ae:>9.2f}{Mreq/1e14:>9.2f}"
-              f"{Mreq/M_SEEN[label]:>8.2f}{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
+              f"{Mreq/M_SEEN[label]:>8.2f}{Mreq/M_DISJ[label]:>7.2f}"
+              f"{Mreq/M_UNION[label]:>8.2f}{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
         rows.append({"theory": "HMG", "budget": label, "a0_eff_over_a0": ae,
                      "M_req_1e14": Mreq / 1e14, "f_b_req": fb,
                      "v_2500_kms": V_REQ,
                      "over_measured": Mreq / M_SEEN[label],
+                     "over_disjoint": Mreq / M_DISJ[label],
+                     "over_union": Mreq / M_UNION[label],
                      "over_cosmic": fb / F_B_COSMIC})
 
     # ---------------------------------- the systematic the calibration implies
@@ -289,6 +314,10 @@ def main():
                       "M_req_lo_1e14": m_lo / 1e14, "M_req_hi_1e14": m_hi / 1e14,
                       "over_measured_lo": m_lo / M_SEEN[label],
                       "over_measured_hi": m_hi / M_SEEN[label],
+                      "over_disjoint_lo": m_lo / M_DISJ[label],
+                      "over_disjoint_hi": m_hi / M_DISJ[label],
+                      "over_union_lo": m_lo / M_UNION[label],
+                      "over_union_hi": m_hi / M_UNION[label],
                       "over_cosmic_lo": m_lo / M_LCDM / F_B_COSMIC,
                       "over_cosmic_hi": m_hi / M_LCDM / F_B_COSMIC})
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 r"""Calibrate the timing argument against a cold dark matter halo catalogue.
 
-A simulation supplies both the inputs of Eq. (6) and its answer, so the equation
+A simulation supplies both the inputs of Eq. (8) and its answer, so the equation
 can be tested directly.  For each catalogued pair the same calculation used for
 the Bullet returns an approach speed, and the catalogue also reports one; the
 ratio of the two measures the bias of the argument.
@@ -59,7 +59,7 @@ N_BINS = par("pair_selection.calibration_bins")
 
 
 def background(r_kpc):
-    """The background term of Eq. (6) in the simulation's own cosmology."""
+    """The background term of Eq. (8) in the simulation's own cosmology."""
     return -(H0**2) * (OM / (2.0 * A_BG**3) - OL) * r_kpc
 
 
@@ -79,7 +79,7 @@ def tau(r_kpc, m_total, z):
 
 
 def predicted_speed(r_kpc, m_total, z):
-    """Speed Eq. (6) predicts at separation r, or None if no orbit fits the age."""
+    """Speed Eq. (8) predicts at separation r, or None if no orbit fits the age."""
     g = lambda x: G * m_total / x**2                        # noqa: E731
 
     def elapsed(r_max):
@@ -129,6 +129,19 @@ def select_pairs(df):
                              sep_proper_Mpc=d, z_mean=zp, floor_Mpc=floor,
                              v_measured_kms=v_app))
     return pd.DataFrame(rows)
+
+
+def median_interval(values, draws=20000, seed=20261226):
+    """68 per cent interval on the median of a bin, by resampling its pairs.
+
+    The 16th and 84th percentiles of a bin measure how far its pairs scatter;
+    this measures how well the bin fixes its own centre, which is a different
+    quantity and the one that says whether the calibration is biased.
+    """
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(values), size=(draws, len(values)))
+    medians = np.median(np.asarray(values)[idx], axis=1)
+    return tuple(np.percentile(medians, [16.0, 84.0]))
 
 
 def main():
@@ -192,8 +205,10 @@ def main():
     for k in range(N_BINS):
         lo, hi = edges[k], edges[k + 1]
         sel = out[(out.tau >= lo) & (out.tau <= hi if k == N_BINS - 1 else out.tau < hi)]
+        med_lo, med_hi = median_interval(sel.ratio.to_numpy())
         bins.append({"tau_from": lo, "tau_to": hi, "pairs": len(sel),
                      "median": sel.ratio.median(),
+                     "median_lo": med_lo, "median_hi": med_hi,
                      "pct16": sel.ratio.quantile(0.16),
                      "pct84": sel.ratio.quantile(0.84),
                      "mean_z": sel.z_mean.mean()})
@@ -203,8 +218,12 @@ def main():
 
     low = bins[0]
     print(f"\nlowest bin: median {low['median']:.2f}, 16-84% {low['pct16']:.2f} to "
-          f"{low['pct84']:.2f}, a systematic of {low['pct16'] - 1:+.0%} and "
-          f"{low['pct84'] - 1:+.0%}")
+          f"{low['pct84']:.2f}, a systematic of {low['pct16'] / low['median'] - 1:+.0%} "
+          f"and {low['pct84'] / low['median'] - 1:+.0%} about that median")
+    centre = max(abs(low["median_lo"] / low["median"] - 1),
+                 abs(low["median_hi"] / low["median"] - 1))
+    print(f"            its median itself lies between {low['median_lo']:.3f} and "
+          f"{low['median_hi']:.3f}, fixing the centre to {centre:.1%}")
 
     OUT.mkdir(exist_ok=True)
     out.to_csv(OUT / "timing_calibration_pairs.csv", index=False)

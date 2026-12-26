@@ -1,7 +1,7 @@
-# Halo pairs used to calibrate the timing argument, Eq. (6).
+# Halo pairs used to calibrate the timing argument, Eq. (8).
 # Selected from the MICE Grand Challenge lightcone (Fosalba et al. 2015, MNRAS 448, 2987;
 # Crocce et al. 2015, MNRAS 453, 1513), cluster haloes above 1e14 Msun/h between
-# z = 0.35 and z = 0.55, obtained through CosmoHub (Tallada et al. 2020; Carretero et al. 2018).
+# z = 0.35 and z = 0.55, obtained through CosmoHub (Tallada et al. 2020; Carretero et al. 2017).
 # Every approaching pair whose proper separation exceeds the halo exclusion floor
 # R200m(1) + R200m(2) and is below the outermost separation bin of parameters.json.
 # This is the selection, not the catalogue: MICE catalogues are distributed through
