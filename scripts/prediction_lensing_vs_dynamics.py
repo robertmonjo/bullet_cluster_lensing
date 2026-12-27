@@ -1,29 +1,33 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 r"""
-Which HMG field bends light?  The KiDS-1000 sample answers it.
+The space-like part of the HMG acceleration and the effective acceleration,
+against the KiDS-1000 galaxy-galaxy lensing signal.
 
-Two fields follow from Monjo (2023) and they are not the same object:
+The acceleration of a body on a circular orbit in Monjo (2023) has two parts:
 
-    a_add  = a_N + (c/t_0) q                      gradient of the projected hhat_tt,
-                                                  i.e. their Eq. (Pioneer0); ADDITIVE
-    g_dyn  = sqrt( a_N^2 + 2 a_N (c/t_0) q )      time-like centrifugal contribution
-                                                  to a circular orbit; NOT a metric
-                                                  gradient
+    space-like   a_add = a_N + (c/t_0) q     the gradient of the projected hhat_tt,
+                                             their Eq. (Pioneer0)
+    time-like    (c/t_0) q                   the time-like contribution to the
+                                             centrifugal acceleration
 
-A photon follows the metric, so a_add looks like the field that should bend light.
-It does not.  The projective term decays only through q, so it survives where the
-Newtonian term is long gone, and at megaparsec radii it overshoots the measured
-galaxy-galaxy lensing signal by two orders of magnitude.  g_dyn matches the same
-points to tens of percent.
+and the effective centripetal acceleration combines them with the Lorentzian
+signature, so that the squares of the projective term cancel:
 
-What makes this decisive rather than suggestive: the KiDS measurement IS a lensing
-measurement.  An excess surface density is converted to an acceleration through the
-general-relativistic relation, so the quantity plotted as "g_obs" is what light
-does, not what orbits do.
+    g_dyn^2 = (a_N + (c/t_0) q)^2 - ((c/t_0) q)^2 = a_N^2 + 2 a_N (c/t_0) q .
+
+The space-like part equals g_dyn only where a_N >> (c/t_0) q.  At the KiDS-1000
+radii the projective term is hundreds to tens of thousands of times a_N
+(column proj_over_aN), the space-like part overshoots the measured signal by more
+than an order of magnitude, and g_dyn matches the same points to tens of percent.
+
+The KiDS measurement is a lensing measurement: an excess surface density is
+converted to an acceleration through the general-relativistic relation, so the
+quantity tabulated as g_obs is what light does, not what orbits do.
 
 The baryonic masses and the measured profiles are those of Brouwer et al. (2021);
-the vicinity amplitudes are the published HMG fits to the same sample.
+the vicinity amplitudes are the HMG fits of Monjo & Ullah (2026, A&A 716, A64) to
+the same sample.
 """
 from __future__ import annotations
 
@@ -72,7 +76,7 @@ def fields(r_kpc, mbar, s):
     All accelerations in units of a_0.  ``a_full`` is the gradient of the whole
     projective potential, (c/t_0) d(rq)/dr, rather than (c/t_0) q alone: q itself
     falls with radius, so the full gradient is the weaker of the two and is the
-    fairer test of the additive form.
+    fairer test of the space-like part.
     """
     r = np.asarray(r_kpc, float)
     aN = G * mbar / r**2
@@ -101,19 +105,24 @@ def compared_rows(data):
 def main():
     print(__doc__)
     print(f"(c/t_0) q_max = {C_OVER_T0 * q_projective(0.0) / A0:.2f} a_0, so the "
-          f"additive term alone is of order a_0 wherever q is not small.\n")
+          f"projective term alone is of order a_0 wherever q is not small.\n")
 
-    print("The two candidate fields against the measured KiDS-1000 signal")
+    print("The effective acceleration g_dyn and the space-like part a_add against the "
+          "measured KiDS-1000 signal")
     print(f"{'bin':>4}{'M_bar':>11}{'s':>7}{'r/Mpc':>7}{'g_obs':>9}"
           f"{'g_dyn':>9}{'dyn/obs':>9}{'a_add':>9}{'add/obs':>9}"
           f"{'a_full':>9}{'full/obs':>10}")
     worst_dyn, worst_add, worst_full = 0.0, 0.0, 0.0
+    ratios = []
     rows_out = []
     kids = read_kids()
     for i, ((mbar, data), s_bin) in enumerate(zip(kids, S_PER_BIN), start=1):
         for rmpc, g in compared_rows(data):
             gobs = g / par("mond.a0")
-            _, _, gd, ga, gf, _ = fields(rmpc * 1000.0, mbar, s_bin)
+            aN, q, gd, ga, gf, _ = fields(rmpc * 1000.0, mbar, s_bin)
+            # projective term over the Newtonian one, both in units of a_0
+            ratio = float(C_OVER_T0 * q / A0 / aN)
+            ratios.append(ratio)
             worst_dyn = max(worst_dyn, abs(gd / gobs - 1.0))
             worst_add = max(worst_add, ga / gobs)
             worst_full = max(worst_full, gf / gobs)
@@ -126,6 +135,7 @@ def main():
                 "g_dyn_over_a0": f"{gd:.8f}", "dyn_over_obs": f"{gd / gobs:.6f}",
                 "a_add_over_a0": f"{ga:.8f}", "add_over_obs": f"{ga / gobs:.6f}",
                 "a_full_over_a0": f"{gf:.8f}", "full_over_obs": f"{gf / gobs:.6f}",
+                "aN_over_a0": f"{float(aN):.8e}", "proj_over_aN": f"{ratio:.6e}",
             })
         print()
 
@@ -136,16 +146,17 @@ def main():
         writer.writerows(rows_out)
 
     print(f"g_dyn departs from the measurement by at most {100 * worst_dyn:.0f}%.")
-    print(f"The additive form exceeds it by up to {worst_add:.0f} times, and its "
-          f"full gradient (c/t_0) d(rq)/dr by up to {worst_full:.0f} times.\n")
-    print("""The additive form is therefore excluded, and the published hhat_tt does not by
-itself describe the observable field.  What remains free is how strongly light
-responds to the excess of g_dyn over the Newtonian part,
+    print(f"The space-like part exceeds it by up to {worst_add:.0f} times, and with "
+          f"the full gradient (c/t_0) d(rq)/dr by up to {worst_full:.0f} times.")
+    print(f"At these radii the projective term is {min(ratios):.0f} to "
+          f"{max(ratios):.0f} times a_N.\n")
+    print("""Light follows the effective acceleration.  What remains to be measured is how
+strongly it responds to the excess of g_dyn over the Newtonian part,
 
     g_lens = a_N + w ( g_dyn - a_N ) ,
 
-with w = 1 for gamma_PPN = 1 on the observable field.  That is what the KiDS fits
-assume, and run_hmg_w.py measures it on the Bullet Cluster.""")
+with w = 1 for gamma_PPN = 1 on the effective acceleration.  That is what the KiDS
+fits assume, and run_hmg_w.py measures it on the Bullet Cluster.""")
 
 
 if __name__ == "__main__":

@@ -29,9 +29,10 @@ that.  Solar-System timing fixes gamma = 1 in the mass sector, while the
 projective response gamma_e stays open, and the deflection carries it as
 w = (1 + gamma_e)/2: gamma_e = -1 gives w = 0, light following the baryons
 alone; gamma_e = 0 gives w = 1/2, which is what the Gauss-Bonnet curvature of
-the optical metric returns; gamma_e = +1 gives w = 1.  The field used here is
-not that additive gradient but g_dyn, whose response is measured rather than
-assumed (run_hmg_w.py).  `deflection` selects which reading is applied.
+the optical metric returns; gamma_e = +1 gives w = 1.  That gradient is the
+space-like part of the acceleration alone.  The field used here is the
+effective acceleration g_dyn, which adds the time-like part, and its response
+is measured rather than assumed (run_hmg_w.py).  `deflection` selects which reading is applied.
 """
 
 from __future__ import annotations

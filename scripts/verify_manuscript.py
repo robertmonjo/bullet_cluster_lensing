@@ -257,8 +257,15 @@ def build_claims():
                          if r["bin"] == b)
                   > max(float(r["add_over_obs"]) for r in b1))
     a(("KiDS bins exceeding bin 1", "one", float(n_above), 1.0, "equal"))
-    a(("KiDS, all four bins at those radii", "202",
-       max(float(r["add_over_obs"]) for r in kf), 202.0, "equal"))
+    # the space-like part exceeds the signal at every radius of every bin
+    a(("KiDS, space-like part over the signal, every point",
+       "more than an order of magnitude",
+       min(float(r["add_over_obs"]) for r in kf), 10.0, "above"))
+    # the projective term over the Newtonian one, all four bins at those radii
+    a(("KiDS, projective over Newtonian, lowest", "6\\times10^2",
+       min(float(r["proj_over_aN"]) for r in kf), 6e2, "sig1"))
+    a(("KiDS, projective over Newtonian, highest", "4\\times10^4",
+       max(float(r["proj_over_aN"]) for r in kf), 4e4, "sig1"))
     # "within" is the largest departure either way, not the largest excess
     a(("KiDS, g_dyn within", "13\\%",
        100 * max(abs(float(r["dyn_over_obs"]) - 1) for r in b1), 13.0, "equal"))
@@ -303,6 +310,14 @@ def check(claims, tex):
         elif mode == "round":
             ok = round(got) == round(want)
             note = f"{got:.3g} rounds to {round(got)}"
+        elif mode == "sig1":
+            # quoted to one significant figure, as m\times10^k
+            ok = float(f"{got:.0e}") == want
+            note = f"{got:.4g} -> {float(f'{got:.0e}'):g} vs {want:g}"
+        elif mode == "above":
+            # a qualitative bound: the smallest value must clear it
+            ok = got > want
+            note = f"{got:.4g} > {want:g}"
         else:
             # the manuscript quotes a rounded value; it must round to the same
             m = re.match(r"^\d+\.(\d+)", literal)

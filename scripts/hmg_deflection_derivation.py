@@ -19,9 +19,9 @@ metric,
 
 but never writes the spatial components.  Four steps below:
 
-  (1) Phi is fixed by hhat_tt, and its gradient is the free-fall anomaly
-      a_proj = (c/t_0) q of their Eq. (Pioneer0).  ADDITIVE, not the
-      rotation-curve field.
+  (1) Phi is fixed by hhat_tt, and its gradient is the space-like part of the
+      acceleration, a_N + (c/t_0) q, their Eq. (Pioneer0).  The effective
+      acceleration g_dyn also carries the time-like part.
   (2) The rdot' term, which the paper drops for orbits and which is O(1) for a
       photon, contributes nothing to a deflection: it is odd along the line of
       sight and integrates to zero.  The loophole is closed, and in the paper's
@@ -61,11 +61,15 @@ print(r"""
         -grad Phi = -( GM/r^2 + c/(gamma_0 t_0) ) rhat = a_N + (c/t_0) q ,
 
     since gamma_0 = gamma_s/cos gamma_s, i.e. 1/gamma_0 = q = cos gamma_s/gamma_s.
-    This is ADDITIVE.  It is not the rotation-curve field
-    g_dyn = sqrt(a_N^2 + 2 a_N (c/t_0) q), which comes from the separate
-    time-like centrifugal argument for circular orbits and is not a metric
-    gradient.  Lensing follows the metric, so a_N + w (c/t_0) q is the object to
-    integrate, not g_dyn.
+    This is the space-like part of the acceleration alone.  The centrifugal
+    acceleration of a circular orbit also has a time-like part, (c/t_0) q, and
+    the effective centripetal acceleration combines the two with the Lorentzian
+    signature,
+        g_dyn^2 = (a_N + (c/t_0) q)^2 - ((c/t_0) q)^2 = a_N^2 + 2 a_N (c/t_0) q ,
+    which equals the space-like part only where a_N >> (c/t_0) q.  The
+    weak-field deflection below is built from Phi and Psi and so carries the
+    space-like part alone; at the KiDS-1000 radii that part overshoots the
+    measured lensing signal and g_dyn does not (prediction_lensing_vs_dynamics.py).
 """)
 
 # ================================================================== step (2)

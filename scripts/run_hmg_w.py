@@ -3,17 +3,18 @@
 r"""
 Measure the HMG lensing response w from the Bullet Cluster.
 
-HMG has two candidate fields.  The metric gradient of the published hhat_tt is
-additive, a_N + (c/t_0) q, and is excluded outright: at the KiDS-1000 radii it
-overshoots the measured galaxy-galaxy lensing signal by factors of 60 to 200
-(prediction_lensing_vs_dynamics.py).  The field that both rotation curves and
-weak lensing follow is
+The acceleration of a body on a circular orbit in HMG has a space-like part,
+a_N + (c/t_0) q, the gradient of the projected hhat_tt, and a time-like part,
+(c/t_0) q.  The effective centripetal acceleration combines them with the
+Lorentzian signature (Monjo 2023),
 
     g_dyn = sqrt( a_N^2 + 2 a_N (c/t_0) q ) ,
 
-from the time-like centrifugal argument of Monjo (2023).  The open question is
-therefore not which field, but how strongly light responds to its excess over
-the Newtonian part.  Writing
+and it is the field that both rotation curves and weak lensing follow: the
+space-like part alone overshoots the KiDS-1000 galaxy-galaxy lensing signal by
+more than an order of magnitude (prediction_lensing_vs_dynamics.py).  The open
+question is how strongly light responds to the excess of g_dyn over the
+Newtonian part.  Writing
 
     g_lens = a_N + w ( g_dyn - a_N ) ,
 
