@@ -223,13 +223,13 @@
     },
     "s_kids_bins": {
       "value": [
-        0.344,
-        0.575,
-        0.585,
-        0.457
+        0.27,
+        0.5,
+        0.53,
+        0.43
       ],
       "unit": "1",
-      "source": "HMG vicinity amplitudes fitted to the KiDS-1000 isolated-galaxy sample of Brouwer et al. 2021, A&A 650, A113, one value per stellar-mass bin"
+      "source": "HMG vicinity amplitudes fitted to the KiDS-1000 isolated-galaxy sample of Brouwer et al. 2021, A&A 650, A113, with baryonic masses, one value per stellar-mass bin: Monjo & Ullah 2026, A&A (in press), Table 1, column s_best"
     },
     "radii_kids_compared": {
       "value": [

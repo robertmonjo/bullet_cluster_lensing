@@ -114,12 +114,12 @@ def build_claims():
     # `quoted` is the rounding the prose uses, or None where the prose gives a
     # range instead of this entry; the entry is then only in Table 2.
     for theory, budget, m, disj, quoted, cosm in (
-            ("MOND", "IGIMF constant Z", 6.66, 4.62, None, 1.96),
+            ("MOND", "IGIMF constant Z", 6.66, 4.62, 4.62, 1.96),
             ("MOND", "canonical IMF", 6.66, 5.68, 5.7, 1.96),
             ("MOND", "IGIMF enriched Z", 6.66, 3.31, 3.3, 1.96),
             ("HMG", "canonical IMF", 1.63, 1.39, 1.39, 0.48),
             ("HMG", "IGIMF constant Z", 2.47, 1.71, 1.71, 0.72),
-            ("HMG", "IGIMF enriched Z", 6.27, 3.11, None, 1.84)):
+            ("HMG", "IGIMF enriched Z", 6.27, 3.11, 3.11, 1.84)):
         tag = f"Table 2, {theory} {budget}"
         a((tag + " mass", f"{m}", velo(theory, budget, "M_req_1e14"), m, "equal"))
         if quoted is not None:
@@ -127,6 +127,21 @@ def build_claims():
                velo(theory, budget, "over_disjoint"), quoted, "equal"))
         a((tag + " /cosmic", f"{cosm}",
            velo(theory, budget, "over_cosmic"), cosm, "equal"))
+    # the note under Table 2 gives the Milgromian ratio for the other two budgets
+    for budget, lit in (("canonical IMF", 5.68), ("IGIMF enriched Z", 3.31)):
+        a((f"Table 2 note, MOND {budget} /disjoint", f"{lit}",
+           velo("MOND", budget, "over_disjoint"), lit, "equal"))
+
+    # --- the canonical subclump above the bound, Section 4
+    sv = OUT / "subclump_variants.csv"
+    a(("a0_eff bound at gamma_U", "5.48",
+       cell(sv, "a0_eff_bound_over_a0", variant="held to the bound"), 5.48, "equal"))
+    for variant, ae, m, d, cz in (("held to the bound", 4.61, 1.75, 1.49, 0.51),
+                                  ("subclump left out", 4.17, 1.93, 1.65, 0.57)):
+        for field, lit in (("a0_eff_over_a0", ae), ("M_req_1e14", m),
+                           ("over_disjoint", d), ("over_cosmic", cz)):
+            a((f"subclump {variant}, {field}", f"{lit}",
+               cell(sv, field, variant=variant), lit, "equal"))
 
     # --- the systematic carried through, Section 4
     for budget, lo_d, hi_d, lo_c, hi_c in (
@@ -186,6 +201,10 @@ def build_claims():
     for i, lit in enumerate((1.00, 1.06, 0.98, 1.07)):
         a((f"wide query, bin {i+1} median", f"{lit}",
            float(wb[i]["median"]), lit, "equal"))
+    # the spread of its lowest bin, set beside that of the sub-volume
+    for field, lit in (("pct16", 0.76), ("pct84", 1.19)):
+        a((f"wide query, lowest bin {field}", f"{lit}",
+           float(wb[0][field]), lit, "equal"))
     # --- the baryons counted once, Section 4
     for budget, disj, uni in (("canonical IMF", 1.17, 1.48),
                               ("IGIMF constant Z", 1.44, 1.75)):
@@ -210,22 +229,41 @@ def build_claims():
     # --- the KiDS comparison, Sections 3 and 6
     kf = rows(OUT / "kids_fields.csv")
     b1 = [r for r in kf if r["bin"] == "1"]
-    a(("KiDS bin 1, additive excess low", "43",
-       min(float(r["add_over_obs"]) for r in b1), 43.0, "equal"))
-    a(("KiDS bin 1, additive excess high", "202",
-       max(float(r["add_over_obs"]) for r in b1), 202.0, "equal"))
+    b1.sort(key=lambda r: float(r["R_Mpc"]))
+    # Section 3, point by point at 0.30, 0.56, 1.04 and 1.92 Mpc
+    for r, add, obs, exc, dyn in zip(b1, (0.38, 0.38, 0.36, 0.30),
+                                     (0.013, 0.009, 0.004, 0.002),
+                                     (29, 43, 83, 166), (10, 13, 7, 11)):
+        R = float(r["R_Mpc"])
+        a((f"KiDS bin 1 at {R:.2f} Mpc, additive", f"{add:.2f}",
+           float(r["a_add_over_a0"]), add, "equal"))
+        a((f"KiDS bin 1 at {R:.2f} Mpc, measured", f"{obs:.3f}",
+           float(r["g_obs_over_a0"]), obs, "equal"))
+        a((f"KiDS bin 1 at {R:.2f} Mpc, excess", f"{exc}",
+           float(r["add_over_obs"]), float(exc), "equal"))
+        a((f"KiDS bin 1 at {R:.2f} Mpc, g_dyn off by", f"{dyn}",
+           100 * abs(float(r["dyn_over_obs"]) - 1), float(dyn), "equal"))
+    # the full gradient d(rq)/dr at 0.3, 1.0 and 1.9 Mpc
+    for r, full in zip((b1[0], b1[2], b1[3]), (0.38, 0.31, 0.12)):
+        a((f"KiDS bin 1 at {float(r['R_Mpc']):.2f} Mpc, full gradient", f"{full:.2f}",
+           float(r["a_full_over_a0"]), full, "equal"))
+    a(("KiDS bin 1, additive excess low", "29",
+       min(float(r["add_over_obs"]) for r in b1), 29.0, "equal"))
+    a(("KiDS bin 1, additive excess high", "166",
+       max(float(r["add_over_obs"]) for r in b1), 166.0, "equal"))
     others = [r for r in kf if r["bin"] != "1"]
     n_above = sum(1 for b in ("2", "3", "4")
                   if max(float(r["add_over_obs"]) for r in others
                          if r["bin"] == b)
                   > max(float(r["add_over_obs"]) for r in b1))
     a(("KiDS bins exceeding bin 1", "one", float(n_above), 1.0, "equal"))
-    a(("KiDS, all four bins at those radii", "214",
-       max(float(r["add_over_obs"]) for r in kf), 214.0, "equal"))
-    a(("KiDS, g_dyn within", "33\\%",
-       100 * (max(float(r["dyn_over_obs"]) for r in b1) - 1), 33.0, "equal"))
-    a(("KiDS, g_dyn whole sample within", "40\\%",
-       100 * (max(float(r["dyn_over_obs"]) for r in kf) - 1), 40.0, "equal"))
+    a(("KiDS, all four bins at those radii", "202",
+       max(float(r["add_over_obs"]) for r in kf), 202.0, "equal"))
+    # "within" is the largest departure either way, not the largest excess
+    a(("KiDS, g_dyn within", "13\\%",
+       100 * max(abs(float(r["dyn_over_obs"]) - 1) for r in b1), 13.0, "equal"))
+    a(("KiDS, g_dyn whole sample within", "36\\%",
+       100 * max(abs(float(r["dyn_over_obs"]) - 1) for r in kf), 36.0, "equal"))
     return c
 
 

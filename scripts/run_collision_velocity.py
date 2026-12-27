@@ -32,8 +32,14 @@ measured impact parameter, the radial equation gains L^2/r^3 and the speed at th
 quoted separation gains a tangential part.  Both are evaluated rather than assumed
 negligible; see the final block of output.
 
+The canonical subclump.  With the projective floor at gamma_U the scale cannot
+exceed 2 (c/t_0) cos(gamma_U)/gamma_U, and the canonical subclump value lies above
+that bound.  Two readings are tabulated besides the mean: every core held to the
+bound, and the subclump left out.
+
 Outputs
   outputs/collision_velocity.csv
+  outputs/subclump_variants.csv
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ from scipy.optimize import brentq
 
 from parameters import G, KPC_OVER_KMS_TO_GYR, KPC_PER_MPC, par
 from mond_lensing import A0
+from hmg_lensing import C_OVER_T0, q_projective
 from run_hmg_w import fit_baryon_plummer, read_csv
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -295,6 +302,30 @@ def main():
                      "over_disjoint": Mreq / M_DISJ[label],
                      "over_union": Mreq / M_UNION[label],
                      "over_cosmic": fb / F_B_COSMIC})
+
+    # ------------------------------ the canonical subclump above the bound
+    bound = 2.0 * C_OVER_T0 * float(q_projective(0.0)) / A0
+    label = "canonical IMF"
+    south, north, sub = a0eff[label]
+    print(f"\nThe canonical subclump against the bound a0_eff <= {bound:.2f} a0")
+    print(f"{'reading':<22}{'a0_eff':>8}{'M_req':>8}{'/disj':>7}{'/cosmic':>9}")
+    variants = []
+    for name, cores in (("held to the bound", (south, north, min(sub, bound))),
+                        ("subclump left out", (south, north))):
+        ae = float(np.mean(cores))
+        Mreq = solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)))
+        variants.append({"variant": name, "a0_eff_bound_over_a0": bound,
+                         "a0_eff_over_a0": ae, "M_req_1e14": Mreq / 1e14,
+                         "over_disjoint": Mreq / M_DISJ[label],
+                         "over_cosmic": Mreq / M_LCDM / F_B_COSMIC})
+        print(f"{name:<22}{ae:>8.2f}{Mreq / 1e14:>8.2f}{Mreq / M_DISJ[label]:>7.2f}"
+              f"{Mreq / M_LCDM / F_B_COSMIC:>9.2f}")
+    OUT.mkdir(exist_ok=True)
+    with open(OUT / "subclump_variants.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(variants[0]))
+        w.writeheader()
+        w.writerows(variants)
+    print(f"written: {OUT / 'subclump_variants.csv'}")
 
     # ---------------------------------- the systematic the calibration implies
     lo, hi = read_systematic()
