@@ -10,6 +10,13 @@ main.bbl
 main.blg
 main.pdf
 *.synctex.gz
+
+# The A&A class and its line-numbering styles are EDP Sciences' and are not
+# redistributed here; they are kept locally only so main.tex compiles.
+aa.cls
+lineno.sty
+linenoaa.sty
+
 .DS_Store
 .venv/
 .ipynb_checkpoints/
