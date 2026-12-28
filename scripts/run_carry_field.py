@@ -3,9 +3,9 @@
 r"""
 Which field carries the pairs, and what choosing the wrong one is worth.
 
-run_pair_abundance.py carries every selected halo pair from its own separation in
-to the radius at which the collision speed of the Bullet Cluster is quoted, under
-Newtonian gravity.  This script repeats that carry under the Milgromian and the
+run_pair_abundance.py extrapolates every selected halo pair from its own separation
+inward to the radius at which the collision speed of the Bullet Cluster is quoted, under
+Newtonian gravity.  This script repeats that extrapolation under the Milgromian and the
 hyperconical field and reports what each one returns.
 
 For a radial two-body orbit of constant total mass, energy conservation gives
@@ -23,12 +23,12 @@ run_collision_velocity.py:
     g_HMG  = sqrt( g_N^2 + g_N a_0_eff )
 
 The acceleration scale of the hyperconical field is not universal: it is the one
-the lensing analysis measures.  The carry is therefore repeated at both ends of
+the lensing analysis measures.  The extrapolation is therefore repeated at both ends of
 the range that a0eff.csv spans over the two baryonic budgets the paper retains,
 the canonical initial mass function and the constant-metallicity IGIMF.
 
 The positions and velocities of these pairs are those of a LCDM lightcone, whose
-haloes assembled under Newtonian gravity.  Carrying them under either modified
+haloes assembled under Newtonian gravity.  Extrapolating them under either modified
 field applies the acceleration of one theory to the kinematics of another, so the
 rows below measure the size of that inconsistency and are not bounds on anything.
 This is why the abundance bound is carried Newtonian and is stated as a result
@@ -88,7 +88,7 @@ def a0eff_span():
 
 
 def carry(v_out, m_tot, r_out, gfunc):
-    """Carry each speed in to R_QUOTE under gfunc by quadrature."""
+    """Extrapolate each speed inward to R_QUOTE under gfunc by quadrature."""
     out = np.empty_like(v_out)
     for i, (v0, m, r0) in enumerate(zip(v_out, m_tot, r_out)):
         work, _ = quad(gfunc, R_QUOTE, r0, args=(m,), limit=200)
@@ -97,7 +97,7 @@ def carry(v_out, m_tot, r_out, gfunc):
 
 
 def carry_newtonian_closed(v_out, m_tot, r_out):
-    """The same carry under Newtonian gravity, in closed form."""
+    """The same extrapolation under Newtonian gravity, in closed form."""
     return np.sqrt(v_out**2 + 2.0 * G * m_tot * (1.0 / R_QUOTE - 1.0 / r_out))
 
 

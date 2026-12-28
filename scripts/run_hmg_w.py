@@ -11,7 +11,7 @@ Lorentzian signature (Monjo 2023),
     g_dyn = sqrt( a_N^2 + 2 a_N (c/t_0) q ) ,
 
 and it is the field that both rotation curves and weak lensing follow: the
-space-like part alone overshoots the KiDS-1000 galaxy-galaxy lensing signal by
+space-like part alone exceeds the KiDS-1000 galaxy-galaxy lensing signal by
 more than an order of magnitude (prediction_lensing_vs_dynamics.py).  The open
 question is how strongly light responds to the excess of g_dyn over the
 Newtonian part.  Writing

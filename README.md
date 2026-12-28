@@ -37,7 +37,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `prediction_lensing_vs_dynamics.py` | the two candidate HMG fields, and the full projective gradient, against the KiDS-1000 isolated-galaxy signal |
 | `run_three_way.py` | lensing masses required by general relativity, Milgromian dynamics and HMG, per core and aperture |
 | `run_phantom_3d.py` | three-dimensional phantom density of the three cores on a 320<sup>3</sup> grid |
-| `run_a0eff.py` | the effective acceleration scale each core and baryonic budget demands |
+| `run_a0eff.py` | the effective acceleration scale each core and baryonic budget requires |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
 | `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |
 | `run_baryon_reference.py` | the baryons measured around the three cores, counted once: the published apertures overlap |

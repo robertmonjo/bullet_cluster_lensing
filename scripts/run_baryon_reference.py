@@ -17,8 +17,8 @@ Three references are tabulated instead.
 
     sum        the plain sum of the three outer apertures, as published
     disjoint   the larger main-clump aperture plus the subclump, whose discs do
-               not meet; a mass contained in one region, hence a lower bound on
-               the total that assumes nothing
+               not overlap; a mass contained in one region, hence a
+               model-independent lower bound on the total
     union      the mass of the union of the three discs, which needs a model of
                how the main clump is distributed between its two centres
 
@@ -27,8 +27,8 @@ one on each brightest cluster galaxy, whose summed surface density reproduces th
 measured aperture profile.  Each component is a projected Plummer sphere, for
 which the mass inside a radius of its own centre and the mass it places inside a
 disc at the measured separation are both elementary.  The fraction of the summed
-pair that survives the union is then applied to the measured sum.  The subclump
-disc meets neither of the other two and enters all three references unchanged.
+pair that remains in the union is then applied to the measured sum.  The subclump
+disc overlaps neither of the other two and enters all three references unchanged.
 
 Outputs
   outputs/baryon_reference.csv

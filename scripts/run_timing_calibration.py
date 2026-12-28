@@ -7,7 +7,7 @@ can be tested directly.  For each catalogued pair the same calculation used for
 the Bullet returns an approach speed, and the catalogue also reports one; the
 ratio of the two measures the bias of the argument.
 
-The comparison is made like for like.  The argument predicts the rate of change
+Both speeds are evaluated in the same way.  The argument predicts the rate of change
 of the proper separation, which carries the Hubble term as well as the peculiar
 motion, and it is evaluated at each pair's own separation rather than at a fixed
 radius.  Pairs closer than the halo exclusion limit R200m(1) + R200m(2) cannot

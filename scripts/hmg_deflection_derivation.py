@@ -29,7 +29,7 @@ but never writes the spatial components.  Four steps below:
   (3) Read as a coordinate change, the projection gives gamma_PPN = -1 for the
       projective sector, which then cancels out of the deflection.  But the
       paper states the projection to be non-isometric, so this does not bind.
-  (4) What survives: HMG light bending is governed by exactly one free number.
+  (4) Result: HMG light bending is governed by exactly one free number.
 
 Units: c = 1.
 """
@@ -68,7 +68,7 @@ print(r"""
         g_dyn^2 = (a_N + (c/t_0) q)^2 - ((c/t_0) q)^2 = a_N^2 + 2 a_N (c/t_0) q ,
     which equals the space-like part only where a_N >> (c/t_0) q.  The
     weak-field deflection below is built from Phi and Psi and so carries the
-    space-like part alone; at the KiDS-1000 radii that part overshoots the
+    space-like part alone; at the KiDS-1000 radii that part exceeds the
     measured lensing signal and g_dyn does not (prediction_lensing_vs_dynamics.py).
 """)
 
@@ -136,7 +136,7 @@ print("""
 Phi_M, Phi_e = -mu / 2, eps
 Psi_M, Psi_e = -mu / 2, gam_e * eps          # gamma_PPN = 1 in the mass sector (Cassini)
 kernel = sp.expand(Phi_M + Psi_M + Phi_e + Psi_e)
-print(f"""(4) WHAT SURVIVES
+print(f"""(4) RESULT
 
     Solar-System timing forces gamma_PPN = 1 in the mass sector.  Write gamma_e
     for the projective one, Psi_e = gamma_e Phi_e.  Then

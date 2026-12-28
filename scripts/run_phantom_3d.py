@@ -12,8 +12,8 @@ divergence of the modified field,
 with g_N the Newtonian field of the baryons alone.  The phantom part,
 rho_ph = rho_tot - rho_bar, is what plays the role of dark matter.  Projecting
 rho_tot along the line of sight and integrating in circular apertures gives
-exactly the quantity the strong-lensing analyses report, so the comparison with
-M_GR_lens is like for like.
+exactly the quantity the strong-lensing analyses report, so it is directly
+comparable with M_GR_lens.
 
 Nothing here is spherically symmetric and nothing is isolated: the three cores
 sit at their measured separations and their fields add before nu is applied,
@@ -24,7 +24,7 @@ Geometry (projected separations):
     southern and northern BCGs of the main clump   200 kpc   [Cha et al. 2025]
     main clump to subclump                         720 kpc   [Clowe et al. 2006]
 
-Interpolating functions, both fed the same g_N:
+Interpolating functions, both evaluated with the same g_N:
     MOND   nu = 1/2 + sqrt(1/4 + a_0/g_N)                 simple
     HMG    nu = sqrt(1 + a_0^eff/g_N),  a_0^eff = 2(c/t_0) q(s),  s = 1/s_SPARC
 

@@ -9,7 +9,7 @@ enough to measure the error of the production setting against it.
 
 The two fields are not equally smooth.  The Milgromian interpolating function is
 analytic in g_N, whereas the HMG field carries the vicinity construction,
-whose clip at [r_grav, r_vic] puts a kink in the integrand; that is why the two
+whose clip at [r_grav, r_vic] makes the integrand non-differentiable there; that is why the two
 converge at different rates.
 
 The HMG field is therefore exercised at the vicinity parameters the fits

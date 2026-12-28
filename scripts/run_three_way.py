@@ -4,8 +4,8 @@ r"""
 General relativity, Milgromian dynamics and HMG on the same footing.
 
 The three theories are compared the only way that does not privilege one of them:
-each is handed the SAME measured baryons, asked what deflection it predicts, and
-scored against the SAME observed deflection.  No mass is fitted.
+each receives the SAME measured baryons, and the deflection it predicts is
+compared with the SAME observed deflection.  No mass is fitted.
 
     ratio(b) = gbar_obs(b) / gbar_theory(b)
 
@@ -17,7 +17,7 @@ gbar_obs comes from the general-relativistic lensing masses of Zhang et al.
 (2026), Table 1; gbar_theory integrates the theory's field over the line of sight
 through a Plummer sphere fitted to the measured projected baryonic profile.
 
-Fields, all fed the same M(<r):
+Fields, all evaluated with the same M(<r):
     GR      g_N
     MOND    g_N/2 + sqrt((g_N/2)^2 + g_N a_0)            simple interpolating function
     HMG     sqrt(g_N^2 + 2 g_N (c/t_0) q)                w = 1, i.e. gamma_PPN = 1

@@ -18,7 +18,7 @@ signature, so that the squares of the projective term cancel:
 
 The space-like part equals g_dyn only where a_N >> (c/t_0) q.  At the KiDS-1000
 radii the projective term is hundreds to tens of thousands of times a_N
-(column proj_over_aN), the space-like part overshoots the measured signal by more
+(column proj_over_aN), the space-like part exceeds the measured signal by more
 than an order of magnitude, and g_dyn matches the same points to tens of percent.
 
 The KiDS measurement is a lensing measurement: an excess surface density is

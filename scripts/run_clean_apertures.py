@@ -13,7 +13,7 @@ cent.
 
 The question is whether the central result -- that the enriched IGIMF budget
 places the vicinity amplitude inside the range fitted to SPARC rotation
-curves, and a canonical initial mass function does not -- survives when only the
+curves, and a canonical initial mass function does not -- still holds when only the
 clean apertures are used.  Three subsets are compared:
 
     all          the twelve apertures used in the main text
