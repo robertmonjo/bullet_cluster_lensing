@@ -10,7 +10,7 @@ ratio of the two measures the bias of the argument.
 The comparison is made like for like.  The argument predicts the rate of change
 of the proper separation, which carries the Hubble term as well as the peculiar
 motion, and it is evaluated at each pair's own separation rather than at a fixed
-radius.  Pairs closer than the halo exclusion floor R200m(1) + R200m(2) cannot
+radius.  Pairs closer than the halo exclusion limit R200m(1) + R200m(2) cannot
 appear in a friends-of-friends catalogue and are absent by construction, not by
 choice.
 
@@ -20,8 +20,8 @@ tau is the shortest single-turnaround orbit the pair's mass and separation
 allow, divided by the age of the universe at its redshift.  Placing turnaround
 at the observed separation gives that shortest orbit, since a pair observed
 there cannot have turned around earlier.  The same quantity is computed for the
-Bullet in run_tau_floor.py and for the exclusion floor, so the Bullet, the
-floor and the bins below all sit on one scale.
+Bullet in run_tau_floor.py and for the exclusion limit, so the Bullet, the
+limit and the bins below all sit on one scale.
 
 Outputs
   outputs/timing_calibration_pairs.csv
@@ -97,7 +97,7 @@ def predicted_speed(r_kpc, m_total, z):
 
 
 def select_pairs(df):
-    """Every approaching pair above the exclusion floor, in proper separation."""
+    """Every approaching pair above the exclusion limit, in proper separation."""
     pos = df[["xhalo", "yhalo", "zhalo"]].to_numpy() / H_MICE     # comoving Mpc
     vel = df[["vxhalo", "vyhalo", "vzhalo"]].to_numpy()
     z = df["z_cgal"].to_numpy()

@@ -179,7 +179,7 @@
     "gamma_min_over_pi": {
       "value": 0.3333333333333333,
       "unit": "1",
-      "source": "Monjo & Banik 2025, ApJ 992, 35: floor of the projective angle, gamma_min = gamma_U = pi/3, for which eps_H^2(0) = 1/6"
+      "source": "Monjo & Banik 2025, ApJ 992, 35: saturation angle of the interpolation, gamma_min = gamma_U = pi/3, for which eps^2(0) = 1/6"
     },
     "r_grav": {
       "value": 50.0,
@@ -204,7 +204,7 @@
     "gamma_min_floor_over_pi": {
       "value": 0.2234,
       "unit": "1",
-      "source": "Monjo 2023, CQG 40, 235002: lower end of the physical domain of the projective floor, below which the hyperconical embedding is not defined"
+      "source": "Monjo 2023, CQG 40, 235002: lower end of the physical domain of the saturation angle, below which the hyperconical embedding is not defined"
     },
     "s_bullet_alternative": {
       "value": 0.86,

@@ -46,7 +46,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
 | `run_carry_field.py` | the same pairs carried under the Milgromian and hyperconical fields, which is what makes the Newtonian carry the consistent one |
 | `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale |
-| `run_tau_floor.py` | the orbital time-scale of the Bullet, and the floor halo exclusion puts on it |
+| `run_tau_floor.py` | the orbital time-scale of the Bullet, and the lower limit halo exclusion puts on it |
 | `make_figures.py` | the convergence map of the paper, and an aperture-ratio comparison |
 | `verify_manuscript.py` | every number quoted in the prose of `main.tex`, against the output field that produces it |
 
@@ -58,7 +58,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 `data/raw/mice_bullet_like_pairs.csv` holds the Bullet-like halo pairs drawn from the MICE Grand Challenge lightcone of Fosalba et al. (2015), MNRAS 448, 2987, and Crocce et al. (2015), MNRAS 453, 1513, between z = 0.2 and z = 1.0: their masses, proper separation, mean redshift, halo exclusion floor and approach speed. Carried speeds are not stored, because `run_pair_abundance.py` computes them. That script also runs on the halo catalogue itself through `--catalogue`, a `.parquet` or `.csv` of friends-of-friends haloes as distributed by CosmoHub, which reselects the pairs from scratch; the parquet path needs `pyarrow`.
 
-`data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion floor, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion floor and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration.
+`data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion limit, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion floor and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration.
 
 `data/raw/mice_ratio_by_tau.csv` is the same calibration over the wider query spanning z = 0.2 to 1.0, which needs the full catalogue: public at CosmoHub, too large to ship here. The systematic quoted in the paper is taken from it.
 

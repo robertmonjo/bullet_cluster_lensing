@@ -45,7 +45,7 @@ from mond_lensing import A0, plummer_M3d
 T0 = par("hmg.t0")                      # kpc / (km/s)   ( = 13.797 Gyr )
 SIN2_GU = np.sin(np.pi / 3) ** 2        # cosmological domain angle, = 3/4
 SIN2_GCEN = 1.0                         # central limit, gamma = pi/2
-GAMMA_MIN = par("hmg.gamma_min_over_pi") * np.pi   # floor of the interpolation
+GAMMA_MIN = par("hmg.gamma_min_over_pi") * np.pi   # saturation angle of the interpolation
 
 
 def eps_H2_0(gamma_min=GAMMA_MIN):

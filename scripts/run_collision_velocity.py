@@ -32,7 +32,7 @@ measured impact parameter, the radial equation gains L^2/r^3 and the speed at th
 quoted separation gains a tangential part.  Both are evaluated rather than assumed
 negligible; see the final block of output.
 
-The canonical subclump.  With the projective floor at gamma_U the scale cannot
+The canonical subclump.  With the saturation angle at gamma_U the scale cannot
 exceed 2 (c/t_0) cos(gamma_U)/gamma_U, and the canonical subclump value lies above
 that bound.  Two readings are tabulated besides the mean: every core held to the
 bound, and the subclump left out.
