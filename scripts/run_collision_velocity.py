@@ -214,8 +214,8 @@ def main():
     t_age = age_gyr(Z_OBS)
     t_budget = t_age - T_POST
     M_COSMIC = F_B_COSMIC * M_LCDM
-    print(f"age at z = {Z_OBS}: {t_age:.2f} Gyr; orbit budget {t_budget:.2f} Gyr")
-    print(f"cosmic baryon budget of a system of this size: "
+    print(f"age at z = {Z_OBS}: {t_age:.2f} Gyr; time available for the orbit {t_budget:.2f} Gyr")
+    print(f"cosmic baryonic mass of a system of this size: "
           f"{M_COSMIC/1e14:.2f}e14 Msun (f_b = {F_B_COSMIC})\n")
 
     print("Why the Plummer asymptote cannot supply the total mass")
@@ -378,7 +378,7 @@ def main():
     # speed() integrates the radial equation, so v1 is the radial component
     # alone; the quantity to compare against the head-on v0 is the total speed.
     v1_tot = float(np.hypot(v1, v_tan))
-    print(f"  Re-solving the orbit at fixed mass and time budget with that angular "
+    print(f"  Re-solving the orbit at fixed mass and available time with that angular "
           f"momentum gives a radial {v1:.0f} km/s, and with the tangential part a "
           f"total {v1_tot:.0f} km/s against {v0:.0f} ({v1_tot/v0-1:+.1%}).")
     print("  Smaller than the spread between baryonic budgets, and neglected below.")
