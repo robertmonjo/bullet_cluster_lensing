@@ -1,6 +1,6 @@
 # The Bullet Cluster without dark matter? Lensing and collision velocity in hyperconical gravity
 
-Code and data behind *The Bullet Cluster without dark matter? Lensing and collision velocity in hyperconical gravity* (R. Monjo and R. Ullah). The Bullet Cluster is tested against hyperconical modified gravity (HMG) through two observables at once: the strong-lensing deflections around its three core regions, and the collision velocity that a constrained reconstruction of the merger requires at a separation of 2.5 Mpc. The acceleration scale is fixed by the lensing and then held fixed, so the velocity is a prediction and not a second fit. Milgromian dynamics and a cold dark matter halo are put through the same treatment for comparison.
+Code and data behind *The Bullet Cluster without dark matter? Lensing and collision velocity in hyperconical gravity* (R. Monjo and R. Ullah). The Bullet Cluster is tested against hyperconical modified gravity (HMG) through two observables at once: the strong-lensing deflections around its three core regions, and the collision velocity that a constrained reconstruction of the merger requires at a separation of 2.5 Mpc. The acceleration scale is fixed by the lensing and then held fixed, so the velocity is a prediction and not a second fit. MOND and a cold dark matter halo are put through the same treatment for comparison.
 
 Every observational value, model parameter and numerical setting is declared in [`parameters.json`](parameters.json) with its unit and the reference it comes from. Nothing else is written into the code except universal constants and unit conversions.
 
@@ -12,7 +12,7 @@ python verify_results.py
 python scripts/verify_manuscript.py
 ```
 
-The first runs the steps in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second carries a curated list of the numbers written in the prose of `main.tex`, each paired with the field of the output file that produces it, and checks that the two agree and that the literal string is present in the text. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
+The first runs the steps in dependency order into `outputs/` and checks every file against its counterpart in `tables/`, which is what the paper quotes. The second holds a curated list of the numbers written in the prose of `main.tex`, each paired with the field of the output file that produces it, and checks that the two agree and that the literal string is present in the text. Both return a non-zero status on failure. `python verify_results.py --list` prints the order without running anything, and `verify_manuscript.py --list` the claims with their sources. Individual steps run from inside `scripts/`:
 
 ```bash
 cd scripts
@@ -35,7 +35,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `hmg_deflection_derivation.py` | symbolic reduction of the perturbed hyperconical metric to its deflection law |
 | `run_hmg_w.py` | measures how strongly light responds to the excess of the HMG field over the Newtonian part |
 | `prediction_lensing_vs_dynamics.py` | the two candidate HMG fields, and the full projective gradient, against the KiDS-1000 isolated-galaxy signal |
-| `run_three_way.py` | lensing masses required by general relativity, Milgromian dynamics and HMG, per core and aperture |
+| `run_three_way.py` | lensing masses required by general relativity, MOND and HMG, per core and aperture |
 | `run_phantom_3d.py` | three-dimensional phantom density of the three cores on a 320<sup>3</sup> grid |
 | `run_a0eff.py` | the effective acceleration scale each core and baryonic budget requires |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
@@ -44,7 +44,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, and the impact-parameter correction |
 | `run_vicinity_sensitivity.py` | what holding the acceleration scale fixed along the orbit costs, against the scale left radial |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
-| `run_carry_field.py` | the same pairs carried under the Milgromian and hyperconical fields, which is what makes the Newtonian carry the consistent one |
+| `run_carry_field.py` | the same pairs extrapolated under the Milgromian and hyperconical fields, which shows that the Newtonian extrapolation is the consistent one |
 | `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale |
 | `run_tau_floor.py` | the orbital time-scale of the Bullet, and the lower limit halo exclusion puts on it |
 | `make_figures.py` | the convergence map of the paper, and an aperture-ratio comparison |
@@ -56,9 +56,9 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 `data/raw/kids_isolated_brouwer2021.csv` is the isolated-galaxy weak-lensing measurement of Brouwer et al. (2021), A&A 650, A113, in four stellar-mass bins, with the baryonic mass of each bin.
 
-`data/raw/mice_bullet_like_pairs.csv` holds the Bullet-like halo pairs drawn from the MICE Grand Challenge lightcone of Fosalba et al. (2015), MNRAS 448, 2987, and Crocce et al. (2015), MNRAS 453, 1513, between z = 0.2 and z = 1.0: their masses, proper separation, mean redshift, halo exclusion floor and approach speed. Carried speeds are not stored, because `run_pair_abundance.py` computes them. That script also runs on the halo catalogue itself through `--catalogue`, a `.parquet` or `.csv` of friends-of-friends haloes as distributed by CosmoHub, which reselects the pairs from scratch; the parquet path needs `pyarrow`.
+`data/raw/mice_bullet_like_pairs.csv` holds the Bullet-like halo pairs drawn from the MICE Grand Challenge lightcone of Fosalba et al. (2015), MNRAS 448, 2987, and Crocce et al. (2015), MNRAS 453, 1513, between z = 0.2 and z = 1.0: their masses, proper separation, mean redshift, halo exclusion limit and approach speed. Extrapolated speeds are not stored, because `run_pair_abundance.py` computes them. That script also runs on the halo catalogue itself through `--catalogue`, a `.parquet` or `.csv` of friends-of-friends haloes as distributed by CosmoHub, which reselects the pairs from scratch; the parquet path needs `pyarrow`.
 
-`data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion limit, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion floor and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration.
+`data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion limit, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion limit and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration.
 
 `data/raw/mice_ratio_by_tau.csv` is the same calibration over the wider query spanning z = 0.2 to 1.0, which needs the full catalogue: public at CosmoHub, too large to ship here. The systematic quoted in the paper is taken from it.
 

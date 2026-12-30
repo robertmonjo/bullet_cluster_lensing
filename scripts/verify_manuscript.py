@@ -127,7 +127,7 @@ def build_claims():
                velo(theory, budget, "over_disjoint"), quoted, "equal"))
         a((tag + " /cosmic", f"{cosm}",
            velo(theory, budget, "over_cosmic"), cosm, "equal"))
-    # Table 2 gives the Milgromian ratio for every budget, at two decimals
+    # Table 2 gives the MOND ratio for every budget, at two decimals
     for budget, lit in (("canonical IMF", 5.68), ("IGIMF enriched Z", 3.31)):
         a((f"Table 2, MOND {budget} /disjoint, as tabulated", f"{lit}",
            velo("MOND", budget, "over_disjoint"), lit, "equal"))
