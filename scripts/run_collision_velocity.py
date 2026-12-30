@@ -6,15 +6,19 @@ The collision velocity, and the baryonic mass each theory needs to reach it.
 The lensing apertures reach 250 kpc while the timing argument needs the mass of
 the whole clump, so the data do not supply it.  Extrapolating the fitted Plummer
 spheres to infinity does not supply it either: the gas profile rises as r_p^1.5,
-the fitted scale radius lands beyond 500 kpc, and the asymptotic mass exceeds the
+the fitted scale radius lies beyond 500 kpc, and the asymptotic mass exceeds the
 250 kpc aperture mass by factors of three to six, implying baryon fractions of
 0.29 to 0.53 against a cosmic 0.157.  That is an artefact of extrapolating a
 profile past its data, and it is reported here rather than used.
 
-We therefore invert the question.  Each theory is asked what total baryonic mass
-it needs to reach the observed 2900 km/s, with its acceleration scale fixed by the
-lensing analysis and nothing else free, and the answer is compared with the cosmic
-baryon budget of a system of this size.  No baryon fraction is assumed anywhere.
+We therefore invert the question.  For each modified theory we compute the total
+baryonic mass required to reach the observed 2900 km/s, with its acceleration
+scale fixed by the lensing analysis and nothing else free, and compare it with the
+cosmic baryonic mass of a system of this size; no baryon fraction is assumed.  In
+LCDM the collision is driven by the dark halo, so the same timing argument under
+Newtonian gravity gives the total mass required, and its baryonic share is taken
+as the cosmic fraction f_b of that total.  Each requirement is then tabulated
+against the baryons measured under each of the three budgets.
 
 Timing argument (Kahn & Woltjer 1959).  A bound pair separates from zero at t = 0,
 decouples from the Hubble flow, turns around at r_max and falls back:
@@ -232,17 +236,19 @@ def main():
     print("  Masses in 1e14 Msun. The fitted scale radius lies beyond the data, so the")
     print("  asymptote is an extrapolation artefact, not a measurement. Hence the inversion.\n")
 
-    def solve_Mbar(make_g, v_target=V_REQ):
-        """Total baryonic mass for which v(2.5 Mpc) equals the observed value.
+    def solve_Mbar(make_g, v_target=V_REQ, m_lo=5e13, m_hi=5e15):
+        """Total mass for which v(2.5 Mpc) equals the observed value.
 
         Below some mass the pair cannot have fallen from rest to 720 kpc within
         the age of the universe at all, and no turnaround radius exists; the grid
-        scan locates the bracket rather than assuming one.
+        scan locates the bracket rather than assuming one.  The mass is baryonic
+        for the modified theories and total (dark halo included) for LCDM, which
+        needs the wider grid.
         """
         def miss(M):
             return v_at(make_g(M), t_budget)[0] - v_target
 
-        grid = np.geomspace(5e13, 5e15, 40)
+        grid = np.geomspace(m_lo, m_hi, 40)
         vals = []
         for M in grid:
             try:
@@ -265,22 +271,45 @@ def main():
     print(f"{'LCDM, its own total mass':<34}{'-':>9}{M_LCDM/1e14:>9.2f}{'-':>8}"
           f"{'':>6}gives {v_lcdm:.0f} km/s ({v_lcdm/V_REQ-1:+.0%})")
     rows.append({"theory": "LCDM", "budget": "with dark matter", "a0_eff_over_a0": "",
-                 "M_req_1e14": M_LCDM / 1e14, "f_b_req": "", "v_2500_kms": v_lcdm,
+                 "M_req_1e14": M_LCDM / 1e14, "M_total_req_1e14": M_LCDM / 1e14,
+                 "f_b_req": "", "v_2500_kms": v_lcdm,
                  "over_measured": "", "over_disjoint": "", "over_union": "",
                  "over_cosmic": ""})
+
+    # LCDM under the same timing argument: the total mass the collision needs,
+    # whose baryonic share is the cosmic fraction.  Like the Milgromian one, the
+    # requirement is the same under every budget; only the measured baryons it is
+    # compared against change.
+    M_tot = solve_Mbar(lambda M: (lambda r: g_lcdm(r, M)), m_lo=5e14, m_hi=5e16)
+    Mreq = F_B_COSMIC * M_tot
+    fb = Mreq / M_LCDM
+    key = "IGIMF constant Z"
+    print(f"{'LCDM, total mass required':<34}{'-':>9}{M_tot/1e14:>9.2f}"
+          f"{'':>23}{'':>8}{M_tot/M_LCDM:>8.2f}x its own mass")
+    print(f"{'LCDM, baryonic share f_b M_tot':<34}{'-':>9}{Mreq/1e14:>9.2f}"
+          f"{Mreq/M_SEEN[key]:>8.2f}{Mreq/M_DISJ[key]:>7.2f}{Mreq/M_UNION[key]:>8.2f}"
+          f"{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
+    for label in BUDGET_COL:
+        rows.append({"theory": "LCDM", "budget": label, "a0_eff_over_a0": "",
+                     "M_req_1e14": Mreq / 1e14, "M_total_req_1e14": M_tot / 1e14,
+                     "f_b_req": fb, "v_2500_kms": V_REQ,
+                     "over_measured": Mreq / M_SEEN[label],
+                     "over_disjoint": Mreq / M_DISJ[label],
+                     "over_union": Mreq / M_UNION[label],
+                     "over_cosmic": fb / F_B_COSMIC})
 
     # a_0 is universal, so Milgromian dynamics needs the same mass under every
     # budget; what differs is the measured baryons it is compared against, so
     # the ratio is tabulated once per budget as the manuscript quotes it.
     Mreq = solve_Mbar(lambda M: (lambda r: g_mond(r, M)))
     fb = Mreq / M_LCDM
-    key = "IGIMF constant Z"
     print(f"{'MOND (a_0 universal)':<34}{1.00:>9.2f}{Mreq/1e14:>9.2f}"
           f"{Mreq/M_SEEN[key]:>8.2f}{Mreq/M_DISJ[key]:>7.2f}{Mreq/M_UNION[key]:>8.2f}"
           f"{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
     for label in BUDGET_COL:
         rows.append({"theory": "MOND", "budget": label, "a0_eff_over_a0": 1.0,
-                     "M_req_1e14": Mreq / 1e14, "f_b_req": fb,
+                     "M_req_1e14": Mreq / 1e14, "M_total_req_1e14": Mreq / 1e14,
+                     "f_b_req": fb,
                      "v_2500_kms": V_REQ,
                      "over_measured": Mreq / M_SEEN[label],
                      "over_disjoint": Mreq / M_DISJ[label],
@@ -296,7 +325,8 @@ def main():
               f"{Mreq/M_SEEN[label]:>8.2f}{Mreq/M_DISJ[label]:>7.2f}"
               f"{Mreq/M_UNION[label]:>8.2f}{fb:>8.3f}{fb/F_B_COSMIC:>8.2f}x")
         rows.append({"theory": "HMG", "budget": label, "a0_eff_over_a0": ae,
-                     "M_req_1e14": Mreq / 1e14, "f_b_req": fb,
+                     "M_req_1e14": Mreq / 1e14, "M_total_req_1e14": Mreq / 1e14,
+                     "f_b_req": fb,
                      "v_2500_kms": V_REQ,
                      "over_measured": Mreq / M_SEEN[label],
                      "over_disjoint": Mreq / M_DISJ[label],
@@ -333,6 +363,25 @@ def main():
           f"{lo - 1:+.0%} to {hi - 1:+.0%} on each speed")
     print(f"{'theory, budget':<30}{'M_req/1e14':>20}{'/M_meas':>16}{'/M_cosmic':>16}")
     spans = []
+    # LCDM: total mass at each end of the systematic, its baryonic share f_b of it
+    ends = [F_B_COSMIC * solve_Mbar(lambda M: (lambda r: g_lcdm(r, M)),
+                                    v_target=V_REQ / f, m_lo=5e14, m_hi=5e16)
+            for f in (hi, lo)]
+    m_lo, m_hi = min(ends), max(ends)
+    for label in BUDGET_COL:
+        print(f"{'LCDM, ' + label:<30}{m_lo / 1e14:>10.2f}{m_hi / 1e14:>10.2f}"
+              f"{m_lo / M_SEEN[label]:>8.2f}{m_hi / M_SEEN[label]:>8.2f}"
+              f"{m_lo / M_LCDM / F_B_COSMIC:>8.2f}{m_hi / M_LCDM / F_B_COSMIC:>8.2f}")
+        spans.append({"theory": "LCDM", "budget": label, "ratio_lo": lo, "ratio_hi": hi,
+                      "M_req_lo_1e14": m_lo / 1e14, "M_req_hi_1e14": m_hi / 1e14,
+                      "over_measured_lo": m_lo / M_SEEN[label],
+                      "over_measured_hi": m_hi / M_SEEN[label],
+                      "over_disjoint_lo": m_lo / M_DISJ[label],
+                      "over_disjoint_hi": m_hi / M_DISJ[label],
+                      "over_union_lo": m_lo / M_UNION[label],
+                      "over_union_hi": m_hi / M_UNION[label],
+                      "over_cosmic_lo": m_lo / M_LCDM / F_B_COSMIC,
+                      "over_cosmic_hi": m_hi / M_LCDM / F_B_COSMIC})
     for label in BUDGET_COL:
         ae = float(np.mean(a0eff[label]))
         ends = [solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)),

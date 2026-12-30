@@ -127,10 +127,29 @@ def build_claims():
                velo(theory, budget, "over_disjoint"), quoted, "equal"))
         a((tag + " /cosmic", f"{cosm}",
            velo(theory, budget, "over_cosmic"), cosm, "equal"))
-    # the note under Table 2 gives the Milgromian ratio for the other two budgets
+    # Table 2 gives the Milgromian ratio for every budget, at two decimals
     for budget, lit in (("canonical IMF", 5.68), ("IGIMF enriched Z", 3.31)):
-        a((f"Table 2 note, MOND {budget} /disjoint", f"{lit}",
+        a((f"Table 2, MOND {budget} /disjoint, as tabulated", f"{lit}",
            velo("MOND", budget, "over_disjoint"), lit, "equal"))
+    # LCDM in Table 2: the baryonic share f_b of the total mass the timing
+    # argument requires, the same under every budget
+    for budget, disj in (("canonical IMF", "5.00"), ("IGIMF constant Z", "4.07"),
+                         ("IGIMF enriched Z", "2.91")):
+        tag = f"Table 2, LCDM {budget}"
+        a((tag + " mass", "5.86", velo("LCDM", budget, "M_req_1e14"), 5.86, "equal"))
+        a((tag + " /disjoint", disj, velo("LCDM", budget, "over_disjoint"),
+           float(disj), "equal"))
+        a((tag + " /cosmic", "1.72", velo("LCDM", budget, "over_cosmic"), 1.72, "equal"))
+    a(("LCDM total mass required", "3.73\\times10^{15}",
+       velo("LCDM", "canonical IMF", "M_total_req_1e14") / 10, 3.73, "equal"))
+    for field, lit in (("over_cosmic_lo", "1.28"), ("over_cosmic_hi", "2.80")):
+        a((f"LCDM systematic, {field}", lit,
+           cell(OUT / "systematic_spans.csv", field, theory="LCDM",
+                budget="canonical IMF"), float(lit), "equal"))
+    # the measured baryons heading each block of Table 2
+    a(("Table 2 block, enriched measured baryons", "2.01\\times10^{14}",
+       cell(OUT / "baryon_reference.csv", "M_disjoint_1e14", budget="IGIMF enriched Z"),
+       2.01, "equal"))
 
     # --- the canonical subclump above the bound, Section 4
     sv = OUT / "subclump_variants.csv"
