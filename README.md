@@ -60,7 +60,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 `data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion limit, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion limit and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration.
 
-`data/raw/mice_ratio_by_tau.csv` is the same calibration over the wider query spanning z = 0.2 to 1.0, which needs the full catalogue: public at CosmoHub, too large to ship here. The systematic quoted in the paper is taken from it.
+`data/raw/mice_ratio_by_tau.csv` summarises the same calibration over the wider query of Table 1, z = 0.2 to 1.0, whose pairs are closer than 6 comoving Mpc and approach in peculiar velocity. It is an input: the catalogue it was drawn from is public at CosmoHub and is not redistributed here. The systematic quoted in the paper is taken from the sub-volume; the wider query checks that its spread holds at the redshift of the Bullet.
 
 ## Outputs
 
