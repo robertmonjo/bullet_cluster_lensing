@@ -275,6 +275,14 @@
       "unit": "1",
       "source": "upper edge of the MICE lightcone shell queried for Bullet-like pairs"
     },
+    "calibration_subvolume_z": {
+      "value": [
+        0.35,
+        0.55
+      ],
+      "unit": "1",
+      "source": "redshift range of the sub-volume of the timing calibration, the one redistributed with this package (CosmoHub request: z_cgal BETWEEN 0.35 AND 0.55)"
+    },
     "catalogue_volume": {
       "value": 14.65,
       "unit": "(Gpc/h)^3",

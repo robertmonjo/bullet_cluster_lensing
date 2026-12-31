@@ -23,9 +23,19 @@ there cannot have turned around earlier.  The same quantity is computed for the
 Bullet in run_tau_floor.py and for the exclusion limit, so the Bullet, the
 limit and the bins below all sit on one scale.
 
+Samples
+-------
+subvolume  z = 0.35 to 0.55, the selection redistributed as
+           data/raw/mice_timing_pairs.csv; its lowest bin sets the systematic.
+wide       z = 0.2 to 1.0, the whole lightcone shell of the Bullet-like search,
+           redistributed as data/raw/mice_timing_pairs_wide.csv; it covers the
+           redshift of the Bullet, which the sub-volume does not.
+Both use the same cuts.  One CosmoHub catalogue spanning z = 0.2 to 1.0 rebuilds
+both, since --catalogue keeps only the haloes inside the sample's range.
+
 Outputs
-  outputs/timing_calibration_pairs.csv
-  outputs/timing_calibration_bins.csv
+  outputs/timing_calibration_pairs.csv, outputs/timing_calibration_bins.csv
+  outputs/timing_calibration_wide_pairs.csv, outputs/timing_calibration_wide_bins.csv
 """
 from __future__ import annotations
 
@@ -46,7 +56,7 @@ from run_pair_abundance import r200m
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
-PAIRS = ROOT / "data" / "raw" / "mice_timing_pairs.csv"
+RAW = ROOT / "data" / "raw"
 
 H_MICE = par("cosmology.h_mice")
 OM = par("cosmology.Omega_m_mice")
@@ -56,6 +66,25 @@ A_BG = par("cosmology.a_background")
 
 SEP_MAX = max(par("pair_selection.separation_bins"))      # proper Mpc
 N_BINS = par("pair_selection.calibration_bins")
+
+SAMPLES = {
+    "subvolume": dict(z=tuple(par("pair_selection.calibration_subvolume_z")),
+                      pairs=RAW / "mice_timing_pairs.csv", tag=""),
+    "wide": dict(z=(par("pair_selection.z_min"), par("pair_selection.z_max")),
+                 pairs=RAW / "mice_timing_pairs_wide.csv", tag="_wide"),
+}
+
+SELECTION_HEADER = """\
+# Halo pairs used to calibrate the timing argument, Eq. (8).
+# Selected from the MICE Grand Challenge lightcone (Fosalba et al. 2015, MNRAS 448, 2987;
+# Crocce et al. 2015, MNRAS 453, 1513), cluster haloes above 1e14 Msun/h between
+# z = {z0:g} and z = {z1:g}, obtained through CosmoHub (Tallada et al. 2020; Carretero et al. 2017).
+# Every approaching pair whose proper separation exceeds the halo exclusion floor
+# R200m(1) + R200m(2) and is below the outermost separation bin of parameters.json.
+# This is the selection, not the catalogue: MICE catalogues are distributed through
+# CosmoHub only, and run_timing_calibration.py --catalogue rebuilds this file from one.
+# Masses in Msun, separations in proper Mpc, speeds in km/s.
+"""
 
 
 def background(r_kpc):
@@ -147,23 +176,38 @@ def median_interval(values, draws=20000, seed=20261226):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--sample", choices=sorted(SAMPLES), default="subvolume",
+                    help="which redshift range to calibrate on (default: subvolume)")
     src = ap.add_mutually_exclusive_group()
-    src.add_argument("--pairs", type=Path, default=PAIRS,
-                     help="the selected pairs, as shipped (default)")
+    src.add_argument("--pairs", type=Path,
+                     help="the selected pairs (default: the sample's file, as shipped)")
     src.add_argument("--catalogue", type=Path,
                      help="a halo catalogue from CosmoHub, to reselect from scratch")
+    ap.add_argument("--save-selection", action="store_true",
+                    help="with --catalogue, also rewrite the sample's file in data/raw/")
     args = ap.parse_args()
+    sample = SAMPLES[args.sample]
+    z0, z1 = sample["z"]
 
     print(__doc__)
+    print(f"sample: {args.sample}, z = {z0:g} to {z1:g}")
     if args.catalogue is not None:
         df = (pd.read_parquet(args.catalogue) if args.catalogue.suffix == ".parquet"
               else pd.read_csv(args.catalogue, comment="#"))
         z = df["z_cgal"].to_numpy()
-        print(f"{len(df):,} haloes, z = {z.min():.2f} to {z.max():.2f}")
+        print(f"{len(df):,} haloes in the catalogue, z = {z.min():.2f} to {z.max():.2f}")
+        df = df[(df["z_cgal"] >= z0) & (df["z_cgal"] <= z1)].reset_index(drop=True)
+        print(f"{len(df):,} haloes inside the sample's range")
         pairs = select_pairs(df)
+        if args.save_selection:
+            with open(sample["pairs"], "w", newline="", encoding="utf-8") as fh:
+                fh.write(SELECTION_HEADER.format(z0=z0, z1=z1))
+                pairs.to_csv(fh, index=False, lineterminator="\n")
+            print(f"written: {sample['pairs']}")
     else:
-        pairs = pd.read_csv(args.pairs, comment="#")
-        print(f"pairs read from {args.pairs.name}")
+        path = args.pairs or sample["pairs"]
+        pairs = pd.read_csv(path, comment="#")
+        print(f"pairs read from {path.name}")
 
     print(f"approaching pairs above the exclusion floor: {len(pairs):,}")
     print(f"  separations {pairs.sep_proper_Mpc.min():.2f} to "
@@ -226,14 +270,16 @@ def main():
           f"{low['median_hi']:.3f}, fixing the centre to {centre:.1%}")
 
     OUT.mkdir(exist_ok=True)
-    out.to_csv(OUT / "timing_calibration_pairs.csv", index=False)
-    with open(OUT / "timing_calibration_bins.csv", "w", newline="",
-              encoding="utf-8") as fh:
+    tag = sample["tag"]
+    f_pairs = OUT / f"timing_calibration{tag}_pairs.csv"
+    f_bins = OUT / f"timing_calibration{tag}_bins.csv"
+    out.to_csv(f_pairs, index=False)
+    with open(f_bins, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(bins[0]))
         w.writeheader()
         w.writerows(bins)
-    print(f"\nwritten: {OUT / 'timing_calibration_pairs.csv'}")
-    print(f"written: {OUT / 'timing_calibration_bins.csv'}")
+    print(f"\nwritten: {f_pairs}")
+    print(f"written: {f_bins}")
 
 
 if __name__ == "__main__":
