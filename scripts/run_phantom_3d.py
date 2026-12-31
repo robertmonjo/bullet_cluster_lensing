@@ -16,8 +16,8 @@ exactly the quantity the strong-lensing analyses report, so it is directly
 comparable with M_GR_lens.
 
 Nothing here is spherically symmetric and nothing is isolated: the three cores
-sit at their measured separations and their fields add before nu is applied,
-which is precisely what the one-dimensional treatment of Section 4 cannot do.
+lie at their measured separations and their fields add before nu is applied,
+which the spherical treatment of the deflection integral (Section 3) cannot do.
 No Poisson solve is needed, because g_N of a sum of Plummer spheres is analytic.
 
 Geometry (projected separations):

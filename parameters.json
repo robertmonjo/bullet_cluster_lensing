@@ -40,7 +40,7 @@
     "redshift": {
       "value": 0.296,
       "unit": "1",
-      "source": "Zhang et al. 2026, arXiv:2606.19454, Table 1"
+      "source": "Zhang et al. 2026, arXiv:2606.19454, Sect. I"
     },
     "separation_now": {
       "value": 720.0,
@@ -80,7 +80,7 @@
     "separation_bcg": {
       "value": 200.0,
       "unit": "kpc",
-      "source": "Zhang et al. 2026, arXiv:2606.19454, Sect. II: southern to northern brightest cluster galaxy"
+      "source": "Cha et al. 2025, ApJ 987, L15: the two mass peaks of the main clump, near its southern and northern brightest cluster galaxies"
     },
     "apertures": {
       "value": [
@@ -90,7 +90,7 @@
         250.0
       ],
       "unit": "kpc",
-      "source": "Zhang et al. 2026, Phys. Rev. D 114, 023001 (arXiv:2606.19454), Tables 1, 2, A1, A2: projected radii of the lensing masses"
+      "source": "Zhang et al. 2026, Phys. Rev. D 114, 023001 (arXiv:2606.19454), Tables I to IV: projected radii of the lensing masses"
     },
     "apertures_disjoint": {
       "value": [
@@ -167,7 +167,7 @@
     "a0": {
       "value": 1.2e-10,
       "unit": "m s^-2",
-      "source": "Zhang et al. 2026, arXiv:2606.19454, Eq. (8), with the simple interpolating function of Famaey & Binney 2005, MNRAS 363, 603"
+      "source": "Zhang et al. 2026, arXiv:2606.19454, Eq. (7), with the simple interpolating function of Famaey & Binney 2005, MNRAS 363, 603"
     }
   },
   "hmg": {
@@ -303,7 +303,7 @@
     "deflection_tail": {
       "value": 10000.0,
       "unit": "impact parameters",
-      "source": "outer limit of the line-of-sight integral of Eq. (1)"
+      "source": "outer limit of the line-of-sight integral in its radial form, Zhang et al. 2026, arXiv:2606.19454, Eq. (6) and the text that follows Eq. (7)"
     },
     "deflection_nodes": {
       "value": 4000,
@@ -313,12 +313,12 @@
     "grid_cells": {
       "value": 320,
       "unit": "1",
-      "source": "cells per side of the phantom-density box"
+      "source": "cells per side of the box on which the three-dimensional MOND density is computed"
     },
     "grid_half_size": {
       "value": 2000.0,
       "unit": "kpc",
-      "source": "half-side of the phantom-density box"
+      "source": "half-side of the box on which the three-dimensional MOND density is computed"
     }
   }
 }

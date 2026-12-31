@@ -34,9 +34,9 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_numerics_convergence.py` | accuracy of the deflection integral at the node count used |
 | `hmg_deflection_derivation.py` | symbolic reduction of the perturbed hyperconical metric to its deflection law |
 | `run_hmg_w.py` | measures how strongly light responds to the excess of the HMG field over the Newtonian part |
-| `prediction_lensing_vs_dynamics.py` | the two candidate HMG fields, and the full projective gradient, against the KiDS-1000 isolated-galaxy signal |
+| `prediction_lensing_vs_dynamics.py` | the space-like part of the HMG acceleration, the effective acceleration g<sub>dyn</sub> and the full projective gradient, against the KiDS-1000 isolated-galaxy signal |
 | `run_three_way.py` | lensing masses required by general relativity, MOND and HMG, per core and aperture |
-| `run_phantom_3d.py` | three-dimensional phantom density of the three cores on a 320<sup>3</sup> grid |
+| `run_phantom_3d.py` | total MOND density of the three cores at their measured separations, on a 320<sup>3</sup> grid, and its projection in Fig. 1 |
 | `run_a0eff.py` | the effective acceleration scale each core and baryonic budget requires |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
 | `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |
@@ -47,12 +47,12 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_carry_field.py` | the same pairs extrapolated under the Milgromian and hyperconical fields, which shows that the Newtonian extrapolation is the consistent one |
 | `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale |
 | `run_tau_floor.py` | the orbital time-scale of the Bullet, and the lower limit halo exclusion puts on it |
-| `make_figures.py` | the convergence map of the paper, and an aperture-ratio comparison |
+| `make_figures.py` | Fig. 1 of the paper, the total surface density of the three cores in MOND |
 | `verify_manuscript.py` | every number quoted in the prose of `main.tex`, against the output field that produces it |
 
 ## Data
 
-`data/raw/baryonic_budget_zhang2026.csv`, `data/raw/gr_lensing_masses_cha2025.csv` and `data/raw/mond_lensing_masses_zhang2026.csv` are Tables 1, 2, A1 and A2 of Zhang et al. (2026), Phys. Rev. D 114, 023001, arXiv:2606.19454, with the general-relativistic masses at 250 kpc from Cha et al. (2025), ApJ 987, L15. Masses are in units of 10<sup>14</sup> M<sub>☉</sub> and radii in kpc. Each file carries its provenance in its header.
+`data/raw/baryonic_budget_zhang2026.csv`, `data/raw/gr_lensing_masses_cha2025.csv` and `data/raw/mond_lensing_masses_zhang2026.csv` are Tables I to IV of Zhang et al. (2026), Phys. Rev. D 114, 023001, arXiv:2606.19454, with the general-relativistic masses at 250 kpc from Cha et al. (2025), ApJ 987, L15. Masses are in units of 10<sup>14</sup> M<sub>☉</sub> and radii in kpc. Each file carries its provenance in its header.
 
 `data/raw/kids_isolated_brouwer2021.csv` is the isolated-galaxy weak-lensing measurement of Brouwer et al. (2021), A&A 650, A113, in four stellar-mass bins, with the baryonic mass of each bin.
 

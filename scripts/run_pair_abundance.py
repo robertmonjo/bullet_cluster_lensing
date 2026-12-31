@@ -194,7 +194,7 @@ def main() -> None:
                                               args.r_quote)
 
     print(f"separations     : {sep.min():.2f} to {sep.max():.2f} proper Mpc")
-    print(f"exclusion floors: {pairs.floor_Mpc.min():.2f} to "
+    print(f"exclusion limits: {pairs.floor_Mpc.min():.2f} to "
           f"{pairs.floor_Mpc.max():.2f} proper Mpc")
     print(f"total mass      : median {np.median(m_tot):.2e}, "
           f"range {m_tot.min():.2e} to {m_tot.max():.2e} Msun\n")

@@ -81,7 +81,7 @@ def build_claims():
     c = []
     a = c.append
 
-    # --- Section 2, the quadrature
+    # --- Section 3, the quadrature
     a(("quadrature, Milgromian", "10^{-15}",
        worst(OUT / "numerics_convergence.csv", "relative_error",
              field="Milgromian, Eq. (1)"), None, "below"))
@@ -89,30 +89,30 @@ def build_claims():
        worst(OUT / "numerics_convergence.csv", "relative_error",
              field="HMG, Eq. (4)"), None, "below"))
 
-    # --- Table 1, the acceleration scale
+    # --- Table 2, the acceleration scale
     for core, lit in (("south", 4.22), ("north", 4.12), ("sub", 6.49)):
-        a((f"Table 1, canonical {core}", f"{lit}",
+        a((f"Table 2, canonical {core}", f"{lit}",
            cell(OUT / "a0eff.csv", "a0_eff_over_a0",
                 baryons="canonical IMF", core=core), lit, "equal"))
     for core, lit in (("south", 2.70), ("north", 3.03), ("sub", 4.06)):
-        a((f"Table 1, constant-Z {core}", f"{lit}",
+        a((f"Table 2, constant-Z {core}", f"{lit}",
            cell(OUT / "a0eff.csv", "a0_eff_over_a0",
                 baryons="IGIMF constant Z", core=core), lit, "equal"))
     for core, lit in (("south", 0.61), ("north", 1.53), ("sub", 1.61)):
-        a((f"Table 1, enriched {core}", f"{lit}",
+        a((f"Table 2, enriched {core}", f"{lit}",
            cell(OUT / "a0eff.csv", "a0_eff_over_a0",
                 baryons="IGIMF enriched Z", core=core), lit, "equal"))
 
-    # --- Section 6, the vicinity radius each measured scale implies
+    # --- Sections 6 and 7, the vicinity radius each measured scale implies
     solved = [float(r["r_vic_kpc"]) for r in rows(OUT / "predict_s.csv")
               if r["has_solution"] == "1"]
     a(("vicinity radius, low", "362", min(solved), 362.0, "equal"))
     a(("vicinity radius, high", "1316", max(solved), 1316.0, "equal"))
     a(("combinations with a solution", "eight", float(len(solved)), 8.0, "equal"))
 
-    # --- Table 2, the required mass
+    # --- Table 3, the required mass
     # `quoted` is the rounding the prose uses, or None where the prose gives a
-    # range instead of this entry; the entry is then only in Table 2.
+    # range instead of this entry; the entry is then only in Table 3.
     for theory, budget, m, disj, quoted, cosm in (
             ("MOND", "IGIMF constant Z", 6.66, 4.62, 4.62, 1.96),
             ("MOND", "canonical IMF", 6.66, 5.68, 5.7, 1.96),
@@ -120,22 +120,22 @@ def build_claims():
             ("HMG", "canonical IMF", 1.63, 1.39, 1.39, 0.48),
             ("HMG", "IGIMF constant Z", 2.47, 1.71, 1.71, 0.72),
             ("HMG", "IGIMF enriched Z", 6.27, 3.11, 3.11, 1.84)):
-        tag = f"Table 2, {theory} {budget}"
+        tag = f"Table 3, {theory} {budget}"
         a((tag + " mass", f"{m}", velo(theory, budget, "M_req_1e14"), m, "equal"))
         if quoted is not None:
             a((tag + " /disjoint", f"{quoted}",
                velo(theory, budget, "over_disjoint"), quoted, "equal"))
         a((tag + " /cosmic", f"{cosm}",
            velo(theory, budget, "over_cosmic"), cosm, "equal"))
-    # Table 2 gives the MOND ratio for every budget, at two decimals
+    # Table 3 gives the MOND ratio for every budget, at two decimals
     for budget, lit in (("canonical IMF", 5.68), ("IGIMF enriched Z", 3.31)):
-        a((f"Table 2, MOND {budget} /disjoint, as tabulated", f"{lit}",
+        a((f"Table 3, MOND {budget} /disjoint, as tabulated", f"{lit}",
            velo("MOND", budget, "over_disjoint"), lit, "equal"))
-    # LCDM in Table 2: the baryonic share f_b of the total mass the timing
+    # LCDM in Table 3: the baryonic share f_b of the total mass the timing
     # argument requires, the same under every budget
     for budget, disj in (("canonical IMF", "5.00"), ("IGIMF constant Z", "4.07"),
                          ("IGIMF enriched Z", "2.91")):
-        tag = f"Table 2, LCDM {budget}"
+        tag = f"Table 3, LCDM {budget}"
         a((tag + " mass", "5.86", velo("LCDM", budget, "M_req_1e14"), 5.86, "equal"))
         a((tag + " /disjoint", disj, velo("LCDM", budget, "over_disjoint"),
            float(disj), "equal"))
@@ -146,12 +146,12 @@ def build_claims():
         a((f"LCDM systematic, {field}", lit,
            cell(OUT / "systematic_spans.csv", field, theory="LCDM",
                 budget="canonical IMF"), float(lit), "equal"))
-    # the measured baryons heading each block of Table 2
-    a(("Table 2 block, enriched measured baryons", "2.01\\times10^{14}",
+    # the measured baryons heading each block of Table 3
+    a(("Table 3 block, enriched measured baryons", "2.01\\times10^{14}",
        cell(OUT / "baryon_reference.csv", "M_disjoint_1e14", budget="IGIMF enriched Z"),
        2.01, "equal"))
 
-    # --- the canonical subclump above the bound, Section 4
+    # --- the canonical subclump above the bound, Section 5
     sv = OUT / "subclump_variants.csv"
     a(("a0_eff bound at gamma_U", "5.48",
        cell(sv, "a0_eff_bound_over_a0", variant="held to the bound"), 5.48, "equal"))
@@ -162,7 +162,7 @@ def build_claims():
             a((f"subclump {variant}, {field}", f"{lit}",
                cell(sv, field, variant=variant), lit, "equal"))
 
-    # --- the systematic carried through, Section 4
+    # --- the systematic carried through, Section 6
     for budget, lo_d, hi_d, lo_c, hi_c in (
             ("canonical IMF", 0.86, 3.13, 0.29, 1.08),
             ("IGIMF constant Z", 1.05, 3.84, 0.45, 1.62)):
@@ -172,7 +172,7 @@ def build_claims():
                cell(OUT / "systematic_spans.csv", field,
                     theory="HMG", budget=budget), lit, "equal"))
 
-    # --- the impact parameter, Section 4
+    # --- the impact parameter, Section 6
     a(("impact parameter, tangential speed", "537",
        imp["v_tangential_at_quote_kms"], 537.0, "equal"))
     a(("impact parameter, kinetic fraction", "3.4\\%",
@@ -184,16 +184,16 @@ def build_claims():
     a(("angular momentum", "1.34\\times10^{6}",
        imp["angular_momentum_kpc_kms"] / 1e6, 1.34, "equal"))
 
-    # --- tau, Section 4
+    # --- tau, Section 6 and Appendix A
     a(("Bullet tau", "0.022", tau["Bullet Cluster"], 0.022, "equal"))
     floors = [float(r["tau"]) for r in rows(OUT / "tau_floor.csv")
-              if r["case"] == "exclusion floor"]
-    a(("exclusion floor, low", "0.36", min(floors), 0.36, "equal"))
-    a(("exclusion floor, high", "0.40", max(floors), 0.40, "equal"))
-    a(("Bullet below the floor by", "seventeen",
+              if r["case"] == "exclusion limit"]
+    a(("exclusion limit, low", "0.36", min(floors), 0.36, "equal"))
+    a(("exclusion limit, high", "0.40", max(floors), 0.40, "equal"))
+    a(("Bullet below the exclusion limit by", "seventeen",
        min(floors) / tau["Bullet Cluster"], 17.0, "round"))
 
-    # --- the sub-sample calibration, Section 4
+    # --- the sub-sample calibration, Appendix A
     import numpy as np
     from scipy.stats import spearmanr
     pr = rows(OUT / "timing_calibration_pairs.csv")
@@ -215,7 +215,7 @@ def build_claims():
     a(("sub-sample below 0.73, Spearman", "0.13", float(rho), 0.13, "equal"))
     a(("sub-sample below 0.73, p", "0.07", float(p), 0.07, "equal"))
 
-    # --- the wide query, Section 4
+    # --- the wider query, Appendix A
     wb = rows(RAW / "mice_ratio_by_tau.csv")
     for i, lit in enumerate((1.00, 1.06, 0.98, 1.07)):
         a((f"wide query, bin {i+1} median", f"{lit}",
@@ -224,14 +224,14 @@ def build_claims():
     for field, lit in (("pct16", 0.76), ("pct84", 1.19)):
         a((f"wide query, lowest bin {field}", f"{lit}",
            float(wb[0][field]), lit, "equal"))
-    # --- the baryons counted once, Section 4
+    # --- the baryons counted once, Section 6
     for budget, disj, uni in (("canonical IMF", 1.17, 1.48),
                               ("IGIMF constant Z", 1.44, 1.75)):
         for field, lit in (("M_disjoint_1e14", disj), ("M_union_1e14", uni)):
             a((f"baryon reference, {budget}, {field}", f"{lit}",
                cell(OUT / "baryon_reference.csv", field, budget=budget), lit, "equal"))
 
-    # --- holding the acceleration scale fixed along the orbit, Section 4
+    # --- holding the acceleration scale fixed along the orbit, Section 6
     vic = [r for r in rows(OUT / "vicinity_sensitivity.csv")
            if r["r_vic_kpc"] in ("inf", "8000.0", "16000.0")]
     gains = [100 * (float(r["over_constant"]) - 1) for r in vic]
@@ -245,11 +245,11 @@ def build_claims():
        cell(OUT / "systematic_spans.csv", "ratio_hi", theory="HMG",
             budget="canonical IMF"), 1.19, "equal"))
 
-    # --- the KiDS comparison, Sections 3 and 6
+    # --- the KiDS comparison, Section 4 and the abstract
     kf = rows(OUT / "kids_fields.csv")
     b1 = [r for r in kf if r["bin"] == "1"]
     b1.sort(key=lambda r: float(r["R_Mpc"]))
-    # Section 3, point by point at 0.30, 0.56, 1.04 and 1.92 Mpc
+    # Section 4, point by point at 0.30, 0.56, 1.04 and 1.92 Mpc
     for r, add, obs, exc, dyn in zip(b1, (0.38, 0.38, 0.36, 0.30),
                                      (0.013, 0.009, 0.004, 0.002),
                                      (29, 43, 83, 166), (10, 13, 7, 11)):

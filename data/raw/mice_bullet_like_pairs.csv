@@ -4,7 +4,7 @@
 # Selection: both masses within 0.25 dex of the Bullet Cluster components and a mass
 # ratio above three, following pair_selection in parameters.json; every pair approaching.
 # Masses in Msun; separations in proper Mpc; velocities in km/s, negative radial
-# velocity meaning approach.  floor_Mpc is the halo exclusion floor, R200m(1)+R200m(2).
+# velocity meaning approach.  floor_Mpc is the halo exclusion limit, R200m(1)+R200m(2).
 # Produced by run_pair_abundance.py --catalogue over the MICECAT halo catalogue.
 M1_Msun,M2_Msun,mass_ratio,sep_proper_Mpc,z_mean,floor_Mpc,v_rel_3d_kms,v_rad_pec_kms,v_approach_kms
 1327705400000000.0,184842700000000.0,7.1828938,5.549215608017796,0.49401,3.657580264268372,1140.170654296875,-1102.412841796875,613.5763091088845

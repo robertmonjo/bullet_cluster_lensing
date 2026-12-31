@@ -64,7 +64,7 @@ def a0_eff(r, M, s3, r_vic):
 
 
 def s3_from(target_over_a0, M, r_fit):
-    """s^3 reproducing a measured a_0^eff, on the branch x^2 > 1 the fit lands on."""
+    """s^3 reproducing a measured a_0^eff, on the branch x^2 > 1 selected by the fit."""
     A = 2.0 * G * M * T0 ** 2 / r_fit ** 3
     peak = A / (A - 1.0 / 6.0)          # x^2 = 1, where a_0^eff is largest
     f = lambda s3: a0_eff(r_fit, M, s3, np.inf) / A0 - target_over_a0

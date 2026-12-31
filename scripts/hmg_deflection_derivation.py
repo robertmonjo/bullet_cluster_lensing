@@ -20,7 +20,7 @@ metric,
 but never writes the spatial components.  Four steps below:
 
   (1) Phi is fixed by hhat_tt, and its gradient is the space-like part of the
-      acceleration, a_N + (c/t_0) q, their Eq. (Pioneer0).  The effective
+      acceleration, a_N + (c/t_0) q (Monjo 2023).  The effective
       acceleration g_dyn also carries the time-like part.
   (2) The rdot' term, which the paper drops for orbits and which is O(1) for a
       photon, contributes nothing to a deflection: it is odd along the line of
@@ -56,7 +56,7 @@ print(r"""
 (1) WHAT hhat_tt DETERMINES
 
     g_tt = 1 + 2 Phi/c^2  with  hhat_tt = 2 eps - mu  gives  Phi/c^2 = eps - mu/2,
-    whose gradient is their Eq. (Pioneer0),
+    whose gradient is the space-like acceleration of Monjo (2023),
 
         -grad Phi = -( GM/r^2 + c/(gamma_0 t_0) ) rhat = a_N + (c/t_0) q ,
 
@@ -87,10 +87,10 @@ print(f"    parity check: kernel(-l) + kernel(l) = "
       f"{sp.simplify(kernel_rdot.subs(l, -l) + kernel_rdot)}")
 print("""
     The term is odd in l and its line-of-sight integral vanishes identically.
-    It is largest where it cannot act (rdot' -> +-c far from the lens) and
-    vanishes where the deflection is generated (rdot' = 0 at closest approach).
-    Dropping it, as the paper does for orbits, is therefore exact for lensing:
-    the rdot' loophole cannot rescue or alter HMG light bending.
+    It peaks far from the lens, where rdot' -> +-c and no deflection is
+    generated, and it vanishes at closest approach (rdot' = 0), where the
+    deflection is generated.  Dropping it, as Monjo (2023) does for orbits, is
+    therefore exact for lensing: the rdot' term leaves HMG light bending unchanged.
 """)
 
 # ================================================================== step (3)

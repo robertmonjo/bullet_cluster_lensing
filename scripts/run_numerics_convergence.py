@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 r"""How accurate the line-of-sight integral is at the node count used.
 
-The deflection integral of Eq. (1) is evaluated by Simpson's rule on a uniform
-grid in the hyperbolic angle.  Simpson's error falls as N^-4 for a smooth
+The deflection integral in its radial form, Eq. (6) of Zhang et al. (2026), is
+evaluated by Simpson's rule on a uniform grid in the hyperbolic angle.  Simpson's error falls as N^-4 for a smooth
 integrand, so the value at four times the nodes is an estimate of the truth good
 enough to measure the error of the production setting against it.
 

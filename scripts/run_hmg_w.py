@@ -27,11 +27,13 @@ Because the averaged deflection is LINEAR in w,
     gbar(b) = gbar_N(b) + w [ gbar_dyn(b) - gbar_N(b) ] ,
 
 and because the baryons of the three core regions are measured, each aperture
-determines w outright.  The baryons are taken from the IGIMF budget of Zhang et
+determines w.  The baryons are taken from the IGIMF budget of Zhang et
 al. (2026), whose two metallicity models bracket the answer, and from the
 canonical IMF.  A Plummer sphere is fitted to each measured projected profile, so
 the three-dimensional distribution needed by the nonlinear field is inherited
-from the data rather than from the fit to the lensing.
+from the data rather than from the fit to the lensing.  Gas alone is left out:
+its projected profile rises as r_p^1.5, which a Plummer sphere reproduces only
+in the limit of infinite scale radius, where the fit has no unique solution.
 
 Outputs
   outputs/hmg_w_measurement.csv
@@ -115,7 +117,6 @@ def main():
         "IGIMF enriched (upper)": lambda c, r: bary[(c, r)][5],
         "IGIMF constant (lower)": lambda c, r: bary[(c, r)][4],
         "canonical IMF": lambda c, r: bary[(c, r)][2],
-        "X-ray gas only": lambda c, r: bary[(c, r)][0],
     }
     s_alt = par("hmg.s_bullet_alternative")
     r_wide, r_narrow = par("hmg.r_vic_wide"), par("hmg.r_vic_narrow")
@@ -179,8 +180,6 @@ def main():
     print(f"\n{'=' * 78}\nJOINT FIT: w shared by the three cores, (s, r_vic) free per core"
           f"\n{'=' * 78}")
     for mname, getter in models.items():
-        if mname == "X-ray gas only":
-            continue                     # no usable Plummer representation, see below
         prof = {c: {r: getter(c, r) * 1e14 for r in APERTURES} for c in CORES}
         bar = {c: fit_baryon_plummer(prof[c])[:2] for c in CORES}
         gN = {(c, b): g_bar(b, *bar[c], g_newton_plummer) for c in CORES for b in APERTURES}
@@ -212,12 +211,6 @@ def main():
         print(f"  {mname:<24} w = {sol.x[0]:.3f}   "
               f"chi2/dof = {chi2 / (n_points - n_free):.2f}")
         print(f"  {'':<24} {pars}")
-
-    print("""
-  A Plummer sphere cannot represent the rising gas-only profile except in its
-  a -> inf limit, where the projected mass goes as r^2 and the implied three-
-  dimensional density stays flat to absurd radii.  The gas-only rows are
-  therefore indicative of the floor, not of a physical model.""")
 
 
 if __name__ == "__main__":

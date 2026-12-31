@@ -4,7 +4,7 @@
 Single source of the inputs of the analysis.
 
 Every observational value, model parameter and numerical setting used by the
-scripts lives in ``parameters.json`` at the root of the repository, each with
+scripts is stored in ``parameters.json`` at the root of the repository, each with
 its unit and the reference it comes from.  Only universal constants and unit
 conversions are written in the code.
 

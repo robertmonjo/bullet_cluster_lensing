@@ -30,12 +30,12 @@ N_THETA = par("numerics.deflection_nodes")  # nodes of the theta grid
 # ----------------------------------------------------------- Plummer sphere
 
 def plummer_M3d(r, M, a):
-    """Mass within 3D radius r (Eq. 5 of the paper)."""
+    """Mass within 3D radius r, Eq. (4) of Zhang et al. (2026)."""
     return M * r**3 / (r**2 + a**2) ** 1.5
 
 
 def plummer_Mp(rp, M, a):
-    """Mass within projected radius rp (Eq. 6 of the paper)."""
+    """Mass within projected radius rp, Eq. (5) of Zhang et al. (2026)."""
     return M * rp**2 / (rp**2 + a**2)
 
 
@@ -123,9 +123,9 @@ def solve_plummer(b_in, gbar_in, b_out, gbar_out, guess=None, gfunc=g_mond):
 
     The paper uses a two-dimensional Newton-Raphson iteration.  That iteration
     becomes ill-conditioned when the solution is close to a point mass, because
-    gbar then stops responding to `a`.  Instead we nest two one-dimensional
-    root finds: the inner aperture fixes M(a) exactly, and the outer aperture is
-    then a single monotonic equation for `a`.  The solution is identical, and the
+    gbar then stops responding to `a`.  Two nested one-dimensional root
+    searches replace it: the inner aperture fixes M(a) exactly, and the outer
+    aperture is then a single monotonic equation for `a`.  The solution is identical, and the
     bracketing makes it unconditionally convergent.
     """
     def outer(loga):
@@ -198,7 +198,7 @@ def mond_lensing_masses(b_in, M_gr_in, sig_in, b_out, M_gr_out, sig_out):
 
     Sigma_obs = np.diag([sig_in**2, sig_out**2])
     Sigma_p = J @ Sigma_obs @ J.T                       # covariance of Mp
-    C_p = np.linalg.inv(Sigma_p)                        # cost matrix, Eq. (14)
+    C_p = np.linalg.inv(Sigma_p)                        # cost matrix, Eq. (13)
     C_p = 0.5 * (C_p + C_p.T)
 
     sigma = np.sqrt(np.diag(Sigma_p))

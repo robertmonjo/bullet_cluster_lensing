@@ -25,7 +25,12 @@ OUT = ROOT / "outputs"
 TABLES = ROOT / "tables"
 PAIRS = ROOT / "data" / "raw" / "mice_bullet_like_pairs.csv"
 
-TOLERANCE = 1e-9
+# Relative agreement required between a recomputed value and the published one.
+# The manuscript quotes at most four significant figures.  Quadrature and
+# least-squares stopping rules differ between releases of NumPy and SciPy, and
+# the flattest direction of a fit (the scale radius of the main-clump component
+# in run_baryon_reference.py) moves by up to 3e-5 between them.
+TOLERANCE = 1e-4
 
 # (script, arguments, tables it writes)
 STEPS = [

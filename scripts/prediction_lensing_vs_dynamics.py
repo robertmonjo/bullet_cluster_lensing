@@ -6,8 +6,7 @@ against the KiDS-1000 galaxy-galaxy lensing signal.
 
 The acceleration of a body on a circular orbit in Monjo (2023) has two parts:
 
-    space-like   a_add = a_N + (c/t_0) q     the gradient of the projected hhat_tt,
-                                             their Eq. (Pioneer0)
+    space-like   a_add = a_N + (c/t_0) q     the gradient of the projected hhat_tt
     time-like    (c/t_0) q                   the time-like contribution to the
                                              centrifugal acceleration
 

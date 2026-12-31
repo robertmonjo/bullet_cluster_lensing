@@ -21,7 +21,7 @@ allow, divided by the age of the universe at its redshift.  Placing turnaround
 at the observed separation gives that shortest orbit, since a pair observed
 there cannot have turned around earlier.  The same quantity is computed for the
 Bullet in run_tau_floor.py and for the exclusion limit, so the Bullet, the
-limit and the bins below all sit on one scale.
+limit and the bins below all lie on one scale.
 
 Samples
 -------
@@ -79,7 +79,7 @@ SELECTION_HEADER = """\
 # Selected from the MICE Grand Challenge lightcone (Fosalba et al. 2015, MNRAS 448, 2987;
 # Crocce et al. 2015, MNRAS 453, 1513), cluster haloes above 1e14 Msun/h between
 # z = {z0:g} and z = {z1:g}, obtained through CosmoHub (Tallada et al. 2020; Carretero et al. 2017).
-# Every approaching pair whose proper separation exceeds the halo exclusion floor
+# Every approaching pair whose proper separation exceeds the halo exclusion limit
 # R200m(1) + R200m(2) and is below the outermost separation bin of parameters.json.
 # This is the selection, not the catalogue: MICE catalogues are distributed through
 # CosmoHub only, and run_timing_calibration.py --catalogue rebuilds this file from one.
@@ -209,7 +209,7 @@ def main():
         pairs = pd.read_csv(path, comment="#")
         print(f"pairs read from {path.name}")
 
-    print(f"approaching pairs above the exclusion floor: {len(pairs):,}")
+    print(f"approaching pairs above the exclusion limit: {len(pairs):,}")
     print(f"  separations {pairs.sep_proper_Mpc.min():.2f} to "
           f"{pairs.sep_proper_Mpc.max():.2f} proper Mpc")
     print(f"  mean redshifts {pairs.z_mean.min():.2f} to {pairs.z_mean.max():.2f}")

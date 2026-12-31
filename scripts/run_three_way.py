@@ -9,12 +9,12 @@ compared with the SAME observed deflection.  No mass is fitted.
 
     ratio(b) = gbar_obs(b) / gbar_theory(b)
 
-    ratio > 1  the theory falls short and needs unseen mass
+    ratio > 1  the theory under-predicts and needs unseen mass
     ratio = 1  the observed baryons suffice
     ratio < 1  the theory over-predicts
 
 gbar_obs comes from the general-relativistic lensing masses of Zhang et al.
-(2026), Table 1; gbar_theory integrates the theory's field over the line of sight
+(2026), Table I; gbar_theory integrates the theory's field over the line of sight
 through a Plummer sphere fitted to the measured projected baryonic profile.
 
 Fields, all evaluated with the same M(<r):

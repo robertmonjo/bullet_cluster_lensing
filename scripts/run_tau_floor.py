@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-r"""Where the Bullet sits in tau, and why a halo catalogue cannot reach it.
+r"""Where the Bullet lies in tau, and why a halo catalogue cannot reach it.
 
 tau is the shortest single-turnaround orbit a pair's mass and separation allow,
 divided by the age of the universe at its redshift.  The orbit is the one of
 Eq. (8), background term included, so tau is measured on the same scale as the
-binned ratio of Section 5; it is computed with the same solver, by placing
+binned ratio of Appendix A; it is computed with the same solver, by placing
 turnaround at the observed separation, which is the earliest a pair observed
 there can have turned around.
 
@@ -15,9 +15,9 @@ the same construction without the background term, and the ratio between the two
 is computed here rather than assumed, so their categories can be placed on this
 scale.
 
-The exclusion floor follows.  A friends-of-friends catalogue cannot hold a pair
+The exclusion limit follows.  A friends-of-friends catalogue cannot hold a pair
 closer than R200m(1) + R200m(2); since R200m scales as M^(1/3), r^3 is
-proportional to M, the mass cancels out of the Keplerian time, and the floor is
+proportional to M, the mass cancels out of the Keplerian time, and the limit is
 a function of redshift alone.  No choice of masses lets such a catalogue sample
 a pair at the Bullet's tau.
 
@@ -64,7 +64,7 @@ def tau(r_kpc, m_msun, z):
 
 
 def floor_separation_kpc(m_total, ratio, z):
-    """Halo exclusion floor R200m(1) + R200m(2), in proper kpc."""
+    """Halo exclusion limit R200m(1) + R200m(2), in proper kpc."""
     m1 = m_total * ratio / (1.0 + ratio)
     m2 = m_total / (1.0 + ratio)
     return (r200m(m1, z, OM_MICE, H_MICE)
@@ -106,9 +106,9 @@ def main():
     print(f"fixed to within {100 * (max(ratios) / min(ratios) - 1):.0f}% over that "
           f"range, at {np.mean(ratios):.2f}\n")
 
-    # ---------------------------------------------------------------- the floor
-    print("The exclusion floor of a friends-of-friends catalogue")
-    print(f"{'z':>6}{'r_floor/Mpc':>14}{'tau':>10}   "
+    # ------------------------------------------------------- the exclusion limit
+    print("The exclusion limit of a friends-of-friends catalogue")
+    print(f"{'z':>6}{'r_limit/Mpc':>14}{'tau':>10}   "
           f"(total mass 1e15, mass ratio {RATIO_MIN:g})")
     floors = []
     for z in np.linspace(Z_MIN, Z_MAX, 5):
@@ -116,23 +116,23 @@ def main():
         t_f = tau(r_f, 1.0e15, z)
         floors.append(t_f)
         print(f"{z:>6.2f}{r_f / KPC_PER_MPC:>14.2f}{t_f:>10.3f}")
-        rows.append({"case": "exclusion floor", "z": z,
+        rows.append({"case": "exclusion limit", "z": z,
                      "separation_kpc": r_f, "M_total_Msun": 1.0e15,
                      "t_turnaround_Gyr": t_turnaround_gyr(r_f, 1.0e15),
                      "t_freefall_Gyr": t_freefall_gyr(r_f, 1.0e15),
                      "age_Gyr": age_gyr(z), "tau": t_f})
 
-    print(f"\nfloor spans tau = {min(floors):.2f} to {max(floors):.2f} over "
+    print(f"\nthe limit spans tau = {min(floors):.2f} to {max(floors):.2f} over "
           f"z = {Z_MIN} to {Z_MAX}")
 
     spread = [tau(floor_separation_kpc(m, q, 0.5), m, 0.5)
               for m in (1.0e14, 1.0e15, 1.0e16) for q in (1.0, 3.0, 10.0)]
     print(f"over masses 1e14 to 1e16 and mass ratios 1 to 10 at z = 0.5 it moves "
           f"only between {min(spread):.2f} and {max(spread):.2f}: the mass cancels")
-    print(f"the Bullet lies a factor {min(floors) / tau_b:.0f} below the floor, so "
+    print(f"the Bullet lies a factor {min(floors) / tau_b:.0f} below the limit, so "
           f"no catalogue of this kind samples it")
 
-    # -------------------------------------- the systematic the masses inherit
+    # ---------------------------------------- the lowest bin of the wider query
     path = ROOT / "data" / "raw" / "mice_ratio_by_tau.csv"
     with open(path, encoding="utf-8") as fh:
         bins = list(csv.DictReader(ln for ln in fh if not ln.startswith("#")))
@@ -143,8 +143,10 @@ def main():
           f"occupancy, from tau = {lowest['tau_from']} to {bins[-1]['tau_to']}")
     print("  medians: " + ", ".join(b["median"] for b in bins))
     print(f"  lowest well-populated bin, 16 to 84 per cent: {lo} to {hi}")
-    print(f"  systematic carried to the Bullet: {lo - 1:+.0%} and {hi - 1:+.0%}")
-    rows.append({"case": "systematic from the lowest bin", "z": float(lowest["mean_z"]),
+    z0, z1 = par("pair_selection.calibration_subvolume_z")
+    print(f"  set beside the sub-volume of run_timing_calibration.py, which covers "
+          f"z = {z0:g} to {z1:g} and not the redshift of the Bullet")
+    rows.append({"case": "wider query, lowest bin", "z": float(lowest["mean_z"]),
                  "separation_kpc": "", "M_total_Msun": "",
                  "t_turnaround_Gyr": "", "t_freefall_Gyr": "", "age_Gyr": "",
                  "tau": f"{lo} to {hi}"})

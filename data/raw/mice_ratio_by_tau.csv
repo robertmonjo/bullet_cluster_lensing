@@ -12,7 +12,7 @@
 # Columns: pairs is the occupancy of the bin; median the ratio's median; pct16 and
 # pct84 its 16th and 84th percentiles, the pair-to-pair spread, from which the
 # systematic quoted in the text is taken; median_68_range the 68 per cent interval
-# on the median itself, which is narrower by roughly the square root of pairs and
+# on the median itself, which is narrower by approximately the square root of pairs and
 # is reported so the spread of the population is not read as the uncertainty of
 # its centre. No script in this package writes this file.
 tau_from,tau_to,pairs,median,median_68_range,pct16,pct84,mean_z
