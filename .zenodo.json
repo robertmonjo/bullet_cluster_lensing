@@ -24,5 +24,23 @@
     "hyperconical gravity",
     "Milgromian dynamics",
     "dark matter"
+  ],
+  "references": [
+    "Angus & McGaugh 2008, MNRAS 383, 417, https://doi.org/10.1111/j.1365-2966.2007.12403.x",
+    "Brouwer et al. 2021, A&A 650, A113, https://doi.org/10.1051/0004-6361/202040108",
+    "Carretero et al. 2017, PoS EPS-HEP2017, 488, https://doi.org/10.22323/1.314.0488",
+    "Cha et al. 2025, ApJL 987, L15, https://doi.org/10.3847/2041-8213/add2f0",
+    "Crocce et al. 2015, MNRAS 453, 1513, https://doi.org/10.1093/mnras/stv1708",
+    "Fosalba et al. 2015, MNRAS 448, 2987, https://doi.org/10.1093/mnras/stv138",
+    "Hartl & Strigari 2022, MNRAS 511, 6193, https://doi.org/10.1093/mnras/stac413",
+    "Kahn & Woltjer 1959, ApJ 130, 705, https://doi.org/10.1086/146762",
+    "Lage & Farrar 2014, ApJ 787, 144, https://doi.org/10.1088/0004-637X/787/2/144",
+    "Li & White 2008, MNRAS 384, 1459, https://doi.org/10.1111/j.1365-2966.2007.12748.x",
+    "Monjo 2023, Class. Quantum Grav. 40, 235002, https://doi.org/10.1088/1361-6382/ad0422",
+    "Monjo 2025, ApJ 982, 70, https://doi.org/10.3847/1538-4357/adb8d7",
+    "Monjo & Ullah 2026, A&A 716, A64, https://doi.org/10.1051/0004-6361/202662683",
+    "Planck Collaboration 2020, A&A 641, A6, https://doi.org/10.1051/0004-6361/201833910",
+    "Tallada et al. 2020, Astronomy and Computing 32, 100391, https://doi.org/10.1016/j.ascom.2020.100391",
+    "Zhang et al. 2026, Phys. Rev. D 114, 023001, https://doi.org/10.1103/6zrp-q7c4"
   ]
 }
