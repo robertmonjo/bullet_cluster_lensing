@@ -127,7 +127,9 @@ def predicted_speed(r_kpc, m_total, z):
         return None                     # tau > 1: too slow even turning around at r
     if elapsed(hi) < budget:
         return None
-    r_max = brentq(lambda R: elapsed(R) - budget, lo, hi, xtol=1.0)
+    # near tau = 1 turnaround lies within a kpc of r, so the tolerance must be far
+    # finer than that or the root returns r itself and a zero speed
+    r_max = brentq(lambda R: elapsed(R) - budget, lo, hi, xtol=1e-6)
     return float(CV.speed(r_kpc, r_max, g, 0.0, background))
 
 
@@ -225,13 +227,14 @@ def main():
           f"{pairs.sep_proper_Mpc.max():.2f} proper Mpc")
     print(f"  mean redshifts {pairs.z_mean.min():.2f} to {pairs.z_mean.max():.2f}")
 
-    rows, no_orbit = [], 0
+    rows, no_orbit, tau_no_orbit = [], 0, []
     for rec in pairs.itertuples():
         m_tot = rec.M1_Msun + rec.M2_Msun
         r_kpc = rec.sep_proper_Mpc * KPC_PER_MPC
         v_pred = predicted_speed(r_kpc, m_tot, rec.z_mean)
         if v_pred is None or v_pred <= 0.0:
             no_orbit += 1
+            tau_no_orbit.append(tau(r_kpc, m_tot, rec.z_mean))
             continue
         rows.append({"M_total_Msun": m_tot, "mass_ratio": rec.M1_Msun / rec.M2_Msun,
                      "sep_proper_Mpc": rec.sep_proper_Mpc, "z_mean": rec.z_mean,
@@ -243,7 +246,8 @@ def main():
 
     out = pd.DataFrame(rows)
     print(f"  admitting a single-turnaround orbit within the age: {len(out):,}")
-    print(f"  without one: {no_orbit}")
+    print(f"  without one: {no_orbit}"
+          + (f", all with tau above {min(tau_no_orbit):.4f}" if tau_no_orbit else ""))
     print(f"\nratio of measured to predicted, over all {len(out):,}: "
           f"median {out.ratio.median():.2f}, "
           f"16-84% {out.ratio.quantile(0.16):.2f} to {out.ratio.quantile(0.84):.2f}")
@@ -291,7 +295,9 @@ def main():
           f"{half.ratio.median():.2f}, Spearman coefficient {rho_h:.2f} at p = {p_h:.2g}")
     print(f"Spearman coefficient of ratio against total mass: {rho_m:.2f} at p = {p_m:.2g}")
     summary = [("pairs_approaching", len(pairs)), ("pairs_with_orbit", len(out)),
-               ("pairs_without_orbit", no_orbit), ("median", out.ratio.median()),
+               ("pairs_without_orbit", no_orbit),
+               ("pairs_without_orbit_tau_min", min(tau_no_orbit) if tau_no_orbit else ""),
+               ("median", out.ratio.median()),
                ("tau_min", out.tau.min()), ("tau_max", out.tau.max()),
                ("spearman_tau", rho), ("p_tau", p_value),
                ("lower_half_tau_to", tau_half), ("lower_half_pairs", len(half)),
@@ -301,6 +307,17 @@ def main():
                ("lowest_bin_lo_over_median", low["pct16"] / low["median"]),
                ("lowest_bin_hi_over_median", low["pct84"] / low["median"]),
                ("lowest_bin_centre", centre)]
+    # how far the background term moves the orbit from the Keplerian crossing time
+    # (pi/2) sqrt(r^3 / 2GM) of Kroeker & Carlberg (1991), over these pairs
+    r_kpc_all = out.sep_proper_Mpc.to_numpy() * KPC_PER_MPC
+    t_ff = ((np.pi / 2.0) * np.sqrt(r_kpc_all**3 / (2.0 * G * out.M_total_Msun.to_numpy()))
+            * KPC_OVER_KMS_TO_GYR)
+    t_turn = out.tau.to_numpy() * np.array([age_gyr(z) for z in out.z_mean])
+    dev = 100.0 * np.abs(t_turn / t_ff - 1.0)
+    print(f"orbit of Eq. (8) against the Keplerian crossing time: {np.median(dev):.1f}% "
+          f"at the median, {dev.max():.1f}% at most")
+    summary += [("turnaround_vs_freefall_median_pct", float(np.median(dev))),
+                ("turnaround_vs_freefall_max_pct", float(dev.max()))]
     z_split = out.z_mean.median()
     print(f"split at the median redshift, {z_split:.3f}, each half in three ranges of "
           f"tau of equal occupancy:")

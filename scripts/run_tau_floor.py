@@ -10,7 +10,7 @@ turnaround at the observed separation, which is the earliest a pair observed
 there can have turned around.
 
 Kroeker & Carlberg (1991) instead sort their pairs by the free-fall crossing
-time (pi/2) sqrt(r^3 / 2GM), the Keplerian quarter-period to apoapsis.  That is
+time (pi/2) sqrt(r^3 / 2GM), the Keplerian half-period to apoapsis.  That is
 the same construction without the background term, and the ratio between the two
 is computed here rather than assumed, so their categories can be placed on this
 scale.
@@ -64,7 +64,7 @@ def t_turnaround_gyr(r_kpc, m_msun):
 
 
 def t_freefall_gyr(r_kpc, m_msun):
-    """Keplerian quarter-period to apoapsis, the Kroeker & Carlberg scale."""
+    """Keplerian half-period to apoapsis, the Kroeker & Carlberg scale."""
     return (np.pi / 2.0) * np.sqrt(r_kpc**3 / (2.0 * G * m_msun)) * KPC_OVER_KMS_TO_GYR
 
 
@@ -98,7 +98,7 @@ def main():
     print(f"  tau                                         {tau_b:.3f}")
     print(f"  ratio of the two time-scales                {t_turn / t_ff:.3f}\n")
     rows.append({"case": "Bullet Cluster", "z": Z_BULLET,
-                 "separation_kpc": R_BULLET, "M_total_Msun": M_BULLET,
+                 "separation_kpc": R_BULLET, "M_total_Msun": M_BULLET, "mass_ratio": "",
                  "t_turnaround_Gyr": t_turn, "t_freefall_Gyr": t_ff,
                  "age_Gyr": age_b, "tau": tau_b})
 
@@ -126,7 +126,7 @@ def main():
         floors.append(t_f)
         print(f"{z:>6.2f}{r_f / KPC_PER_MPC:>14.2f}{t_f:>10.3f}")
         rows.append({"case": "exclusion limit", "z": z,
-                     "separation_kpc": r_f, "M_total_Msun": 1.0e15,
+                     "separation_kpc": r_f, "M_total_Msun": 1.0e15, "mass_ratio": RATIO_MIN,
                      "t_turnaround_Gyr": t_turnaround_gyr(r_f, 1.0e15),
                      "t_freefall_Gyr": t_freefall_gyr(r_f, 1.0e15),
                      "age_Gyr": age_gyr(z), "tau": t_f})
@@ -134,11 +134,22 @@ def main():
     print(f"\nthe limit spans tau = {min(floors):.2f} to {max(floors):.2f} over "
           f"z = {Z_MIN} to {Z_MAX}")
 
-    spread = [tau(floor_separation_kpc(m, q, 0.5), m, 0.5)
-              for m in (1.0e14, 1.0e15, 1.0e16) for q in (1.0, 3.0, 10.0)]
-    print(f"over masses 1e14 to 1e16 and mass ratios 1 to 10 at z = 0.5 it moves "
-          f"only between {min(spread):.2f} and {max(spread):.2f}: the mass cancels")
-    print(f"the Bullet lies a factor {min(floors) / tau_b:.0f} below the limit, so "
+    # the whole grid: total masses 1e14 to 1e16, mass ratios 1 to 10, the sampled z
+    grid = []
+    for m in (1.0e14, 1.0e15, 1.0e16):
+        for q in (1.0, 3.0, 10.0):
+            for z in np.linspace(Z_MIN, Z_MAX, 5):
+                r_f = floor_separation_kpc(m, q, z)
+                t_f = tau(r_f, m, z)
+                grid.append(t_f)
+                rows.append({"case": "exclusion grid", "z": z, "separation_kpc": r_f,
+                             "M_total_Msun": m, "mass_ratio": q,
+                             "t_turnaround_Gyr": t_f * age_gyr(z),
+                             "t_freefall_Gyr": t_freefall_gyr(r_f, m),
+                             "age_Gyr": age_gyr(z), "tau": t_f})
+    print(f"over total masses 1e14 to 1e16, mass ratios 1 to 10 and z = {Z_MIN} to "
+          f"{Z_MAX} it lies between {min(grid):.2f} and {max(grid):.2f}")
+    print(f"the Bullet lies a factor {min(grid) / tau_b:.0f} below the lowest limit, so "
           f"no catalogue of this kind samples it")
 
     # ---------------------------------------- the lowest bin of the wider query
@@ -157,7 +168,7 @@ def main():
     print(f"  set beside the sub-volume of run_timing_calibration.py, which covers "
           f"z = {z0:g} to {z1:g} and not the redshift of the Bullet")
     rows.append({"case": "wider query, lowest bin", "z": float(lowest["mean_z"]),
-                 "separation_kpc": "", "M_total_Msun": "",
+                 "separation_kpc": "", "M_total_Msun": "", "mass_ratio": "",
                  "t_turnaround_Gyr": "", "t_freefall_Gyr": "", "age_Gyr": "",
                  "tau": f"{lo:.2f} to {hi:.2f}"})
 

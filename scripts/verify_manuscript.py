@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "main.tex"
 OUT = ROOT / "outputs"
@@ -165,7 +167,7 @@ def build_claims():
     # --- the systematic carried through, Section 6
     for budget, lo_d, hi_d, lo_c, hi_c in (
             ("canonical IMF", 0.83, 3.42, 0.29, 1.18),
-            ("IGIMF constant Z", 1.03, 4.20, 0.43, 1.77)):
+            ("IGIMF constant Z", 1.03, 4.20, 0.43, 1.78)):
         for field, lit in (("over_disjoint_lo", lo_d), ("over_disjoint_hi", hi_d),
                            ("over_cosmic_lo", lo_c), ("over_cosmic_hi", hi_c)):
             a((f"systematic, {budget}, {field}", f"{lit}",
@@ -186,24 +188,34 @@ def build_claims():
 
     # --- tau, Section 6 and Appendix A
     a(("Bullet tau", "0.022", tau["Bullet Cluster"], 0.022, "equal"))
-    floors = [float(r["tau"]) for r in rows(OUT / "tau_floor.csv")
-              if r["case"] == "exclusion limit"]
-    a(("exclusion limit, low", "0.36", min(floors), 0.36, "equal"))
-    a(("exclusion limit, high", "0.40", max(floors), 0.40, "equal"))
-    a(("Bullet below the exclusion limit by", "seventeen",
-       min(floors) / tau["Bullet Cluster"], 17.0, "round"))
+    # the floor over the whole grid of total mass, mass ratio and redshift
+    grid = [r for r in rows(OUT / "tau_floor.csv") if r["case"] == "exclusion grid"]
+    floors = [float(r["tau"]) for r in grid]
+    masses = [float(r["M_total_Msun"]) for r in grid]
+    ratios = [float(r["mass_ratio"]) for r in grid]
+    a(("exclusion limit, low", "0.32", min(floors), 0.32, "equal"))
+    a(("exclusion limit, high", "0.42", max(floors), 0.42, "equal"))
+    a(("exclusion grid, lightest total mass", "10^{14}", np.log10(min(masses)), 14, "equal"))
+    a(("exclusion grid, heaviest total mass", "10^{16}", np.log10(max(masses)), 16, "equal"))
+    a(("exclusion grid, lowest mass ratio", "mass ratios of $1$ to $10$", min(ratios), 1, "round"))
+    a(("exclusion grid, highest mass ratio", "mass ratios of $1$ to $10$", max(ratios), 10, "round"))
+    a(("Bullet below the exclusion limit by", "fifteen",
+       min(floors) / tau["Bullet Cluster"], 15.0, "round"))
 
     # --- the sub-volume calibration, Appendix A
     ss = keyed(OUT / "timing_calibration_summary.csv")
     bins = rows(OUT / "timing_calibration_bins.csv")
-    for q, lit in (("pairs_approaching", "632"), ("pairs_with_orbit", "440"),
-                   ("median", "1.24"), ("tau_min", "0.37"), ("tau_max", "0.99"),
-                   ("spearman_tau", "0.51"), ("lower_half_tau_to", "0.74"),
-                   ("lower_half_median", "1.07"), ("lower_half_spearman_tau", "0.16"),
-                   ("lower_half_p_tau", "0.015")):
+    for q, lit in (("pairs_approaching", "632"), ("pairs_with_orbit", "444"),
+                   ("median", "1.25"), ("tau_min", "0.37"),
+                   ("spearman_tau", "0.53"), ("lower_half_tau_to", "0.74"),
+                   ("lower_half_median", "1.07"), ("lower_half_spearman_tau", "0.17"),
+                   ("lower_half_p_tau", "0.01"), ("spearman_mass", "0.12"),
+                   ("p_mass", "0.01")):
         a((f"sub-volume, {q}", lit, ss[q], float(lit), "equal"))
+    # "to the limit": the longest orbit found is within 0.001 of tau = 1
+    a(("sub-volume, tau_max", "the limit", ss["tau_max"], 0.999, "above"))
     a(("sub-volume, lowest bin", "1.03", float(bins[0]["median"]), 1.03, "equal"))
-    a(("sub-volume, highest bin", "3.35", float(bins[-1]["median"]), 3.35, "equal"))
+    a(("sub-volume, highest bin", "3.96", float(bins[-1]["median"]), 3.96, "equal"))
     # the spread of its lowest bin about its own median, carried as the systematic
     a(("sub-volume, lowest bin 16% over median", "0.73",
        ss["lowest_bin_lo_over_median"], 0.73, "equal"))
@@ -219,37 +231,51 @@ def build_claims():
     # --- the wider query, Table 1, Section 6 and Appendix A
     ws = keyed(OUT / "timing_calibration_wide_summary.csv")
     wb = rows(OUT / "timing_calibration_wide_bins.csv")
-    for q, lit in (("pairs_approaching", "2025"), ("pairs_with_orbit", "1295"),
-                   ("pairs_without_orbit", "730"), ("median", "1.29"),
-                   ("tau_min", "0.36"), ("tau_max", "0.99"),
+    for q, lit in (("pairs_approaching", "2025"), ("pairs_with_orbit", "1304"),
+                   ("pairs_without_orbit", "721"), ("median", "1.30"),
+                   ("tau_min", "0.36"), ("tau_max", "1.00"),
                    ("lower_half_tau_to", "0.74"), ("lower_half_spearman_tau", "0.19"),
-                   ("spearman_mass", "0.04"), ("p_mass", "0.13"),
+                   ("spearman_mass", "0.05"), ("p_mass", "0.08"),
                    ("low_z_z_from", "0.2"), ("low_z_z_to", "0.55"),
-                   ("low_z_third_1_median", "1.04"), ("low_z_third_2_median", "1.18"),
-                   ("low_z_third_3_median", "1.88"), ("high_z_third_1_median", "1.08"),
-                   ("high_z_third_2_median", "1.35"), ("high_z_third_3_median", "2.82")):
+                   ("low_z_third_1_median", "1.04"), ("low_z_third_2_median", "1.20"),
+                   ("low_z_third_3_median", "2.03"), ("high_z_third_1_median", "1.08"),
+                   ("high_z_third_2_median", "1.37"), ("high_z_third_3_median", "2.86"),
+                   ("turnaround_vs_freefall_median_pct", "1.4"),
+                   ("turnaround_vs_freefall_max_pct", "4.4")):
         a((f"wider query, {q}", lit, ws[q], float(lit), "equal"))
-    a(("wider query, lower-half p", "7\\times10^{-7}",
-       ws["lower_half_p_tau"], 7e-7, "sig1"))
-    for i, lit in enumerate(("1.04", "1.13", "1.18", "1.42", "1.79", "3.91")):
+    # the pairs without a single-turnaround orbit all lie beyond tau = 1
+    a(("wider query, no orbit only beyond", "\\tau>1",
+       ws["pairs_without_orbit_tau_min"], 1.0, "above"))
+    a(("wider query, lower-half p", "6\\times10^{-7}",
+       ws["lower_half_p_tau"], 6e-7, "sig1"))
+    for i, lit in enumerate(("1.04", "1.13", "1.18", "1.42", "1.79", "4.25")):
         a((f"wider query, bin {i + 1} median", lit,
            float(wb[i]["median"]), float(lit), "equal"))
-    for field, lit in (("pct16", "0.78"), ("pct84", "1.22")):
+    for field, lit in (("pct16", "0.77"), ("pct84", "1.22")):
         a((f"wider query, lowest bin {field} over median", lit,
            float(wb[0][field]) / float(wb[0]["median"]), float(lit), "equal"))
-    a(("wider query, lowest range across redshift", "4\\%",
-       100 * (ws["high_z_third_1_median"] / ws["low_z_third_1_median"] - 1), 4.0, "equal"))
+    for k, lit in ((1, "4\\%"), (2, "14\\%"), (3, "41\\%")):
+        a((f"wider query, range {k} across redshift", lit,
+           100 * (ws[f"high_z_third_{k}_median"] / ws[f"low_z_third_{k}_median"] - 1),
+           float(lit.split("\\")[0]), "equal"))
 
     # --- the lower-half trend carried to the Bullet, Section 7
     ex = [float(r["ratio_at_bullet"]) for r in rows(OUT / "tau_extrapolation.csv")]
-    a(("straight line at the Bullet, lowest", "0.50", min(ex), 0.50, "equal"))
-    a(("straight line at the Bullet, highest", "0.89", max(ex), 0.89, "equal"))
+    a(("straight line at the Bullet, lowest", "0.48", min(ex), 0.48, "equal"))
+    a(("straight line at the Bullet, highest", "0.88", max(ex), 0.88, "equal"))
+    a(("straight lines fitted", "eight lines", len(ex), 8, "round"))
     # the systematic ends above the canonical threshold only "near" it: 0.73 against 0.77
     ct = OUT / "cosmic_threshold.csv"
     a(("cosmic budget reached, canonical", "0.77",
        cell(ct, "ratio_at_cosmic", budget="canonical IMF"), 0.77, "equal"))
     a(("cosmic budget reached, constant Z", "0.89",
        cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z"), 0.89, "equal"))
+    th_can = cell(ct, "ratio_at_cosmic", budget="canonical IMF")
+    th_z = cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z")
+    a(("lines below the canonical threshold", "five of the eight",
+       sum(x < th_can for x in ex), 5, "round"))
+    a(("lines below the constant-Z threshold", "all eight",
+       sum(x < th_z for x in ex), 8, "round"))
     # --- the Bullet-like pairs, Table 1 and Appendix B
     pab = keyed(OUT / "pair_abundance_summary.csv")
     for q, lit in (("z_from", "0.07"), ("z_to", "1.40"), ("volume_Gpch3", "14.65"),
