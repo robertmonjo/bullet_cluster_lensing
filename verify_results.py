@@ -53,7 +53,7 @@ STEPS = [
     ("run_phantom_3d.py", [], ["phantom_3d.csv"]),
     ("run_pair_abundance.py",
      ["--pairs", str(PAIRS), "--out-prefix", str(OUT / "pair_abundance")],
-     ["pair_abundance_pairs.csv", "pair_abundance_bins.csv"]),
+     ["pair_abundance_pairs.csv", "pair_abundance_bins.csv", "pair_abundance_summary.csv"]),
     ("run_carry_field.py", [], ["carry_field.csv"]),
     ("run_tau_floor.py", [], ["tau_floor.csv"]),
     ("make_figures.py", [], []),

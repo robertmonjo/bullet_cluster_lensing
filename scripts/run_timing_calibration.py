@@ -27,11 +27,12 @@ Samples
 -------
 subvolume  z = 0.35 to 0.55, the selection redistributed as
            data/raw/mice_timing_pairs.csv; its lowest bin sets the systematic.
-wide       z = 0.2 to 1.0, the whole lightcone shell of the Bullet-like search,
-           redistributed as data/raw/mice_timing_pairs_wide.csv; it covers the
-           redshift of the Bullet, which the sub-volume does not.
-Both use the same cuts.  One CosmoHub catalogue spanning z = 0.2 to 1.0 rebuilds
-both, since --catalogue keeps only the haloes inside the sample's range.
+wide       z = 0.2 to 1.0, the wider query, redistributed as
+           data/raw/mice_timing_pairs_wide.csv; it covers the redshift of the
+           Bullet, which the sub-volume does not.
+Both use the same cuts.  One CosmoHub catalogue of the whole lightcone rebuilds
+both, since --catalogue keeps only the haloes inside the sample's redshift range
+and above the cluster mass cut.
 
 Outputs
   outputs/timing_calibration_pairs.csv, outputs/timing_calibration_bins.csv
@@ -196,8 +197,10 @@ def main():
               else pd.read_csv(args.catalogue, comment="#"))
         z = df["z_cgal"].to_numpy()
         print(f"{len(df):,} haloes in the catalogue, z = {z.min():.2f} to {z.max():.2f}")
-        df = df[(df["z_cgal"] >= z0) & (df["z_cgal"] <= z1)].reset_index(drop=True)
-        print(f"{len(df):,} haloes inside the sample's range")
+        lm_min = par("pair_selection.halo_log_mass_min")
+        df = df[(df["z_cgal"] >= z0) & (df["z_cgal"] <= z1)
+                & (df["lmhalo"] > lm_min)].reset_index(drop=True)
+        print(f"{len(df):,} haloes inside the sample's range, above 10^{lm_min:g} Msun/h")
         pairs = select_pairs(df)
         if args.save_selection:
             with open(sample["pairs"], "w", newline="", encoding="utf-8") as fh:

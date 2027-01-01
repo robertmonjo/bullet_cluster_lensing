@@ -25,7 +25,7 @@ quoting radius and why the speeds have to be carried there.
 
 Usage
 -----
-    python run_pair_abundance.py --catalogue CATALOGUE.parquet
+    python run_pair_abundance.py --catalogue CATALOGUE.parquet [--save-selection]
     python run_pair_abundance.py --pairs ../data/raw/mice_bullet_like_pairs.csv
 
 CATALOGUE is a .parquet or .csv with
@@ -35,12 +35,18 @@ CATALOGUE is a .parquet or .csv with
     z_cgal                   redshift
 
 --pairs reads an already selected pair table with the columns this script
-writes, and recomputes every derived quantity from it.
+writes, and recomputes every derived quantity from it.  --save-selection, with
+--catalogue, rewrites data/raw/mice_bullet_like_pairs.csv, the selection that is
+redistributed.
+
+The volume of the bound is the comoving volume of the lightcone over the
+redshift range of the catalogue, one octant of the sky in MICE.
 
 Outputs
 -------
-    outputs/pair_abundance_pairs.csv   every selected pair, with the carried speeds
-    outputs/pair_abundance_bins.csv    the speed distribution per separation bin
+    outputs/pair_abundance_pairs.csv     every selected pair, with the carried speeds
+    outputs/pair_abundance_bins.csv      the speed distribution per separation bin
+    outputs/pair_abundance_summary.csv   the volume, the counts and the speeds quoted
 
 --out-prefix replaces the directory and the stem of both.
 """
@@ -53,13 +59,30 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from parameters import G, KPC_PER_MPC, RHO_CRIT0, par
+from parameters import C_KMS, G, KPC_PER_MPC, RHO_CRIT0, par
 
-OUT = Path(__file__).resolve().parent.parent / "outputs"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "outputs"
+SELECTION = ROOT / "data" / "raw" / "mice_bullet_like_pairs.csv"
 
 DEFAULT_STEM = "pair_abundance"
 PAIRS_FILE = "pair_abundance_pairs.csv"
 BINS_FILE = "pair_abundance_bins.csv"
+SUMMARY_FILE = "pair_abundance_summary.csv"
+SELECTION_COLUMNS = ["M1_Msun", "M2_Msun", "mass_ratio", "sep_proper_Mpc", "z_mean",
+                     "floor_Mpc", "v_rel_3d_kms", "v_rad_pec_kms", "v_approach_kms"]
+
+SELECTION_HEADER = """\
+# Bullet-like halo pairs drawn from the MICE Grand Challenge lightcone.
+# Source: Fosalba et al. 2015, MNRAS 448, 2987 and Crocce et al. 2015, MNRAS 453, 1513,
+# friends-of-friends haloes between z = {z0:.2f} and z = {z1:.2f} over {volume:.2f} (Gpc/h)^3,
+# obtained through CosmoHub (Tallada et al. 2020; Carretero et al. 2017).
+# Selection: both masses within {tol:g} dex of the Bullet Cluster components and a mass
+# ratio above {ratio:g}, following pair_selection in parameters.json; every pair approaching.
+# Masses in Msun; separations in proper Mpc; velocities in km/s, negative radial
+# velocity meaning approach.  floor_Mpc is the halo exclusion limit, R200m(1)+R200m(2).
+# Produced by run_pair_abundance.py --catalogue --save-selection over the MICECAT halo catalogue.
+"""
 
 
 def named(prefix, default_name):
@@ -72,6 +95,17 @@ POISSON_95 = par("pair_selection.poisson_upper_95")
 
 def hubble(z, om):
     return H0_KMS_MPC * np.sqrt(om * (1 + z) ** 3 + (1 - om))
+
+
+def lightcone_volume(z0, z1, om, sky_fraction):
+    """Comoving volume of a flat lightcone between z0 and z1, (Gpc/h)^3."""
+    from scipy.integrate import quad
+
+    def distance(z):                                           # Gpc/h
+        return (C_KMS / 100.0) * quad(
+            lambda x: 1.0 / np.sqrt(om * (1 + x) ** 3 + 1 - om), 0.0, z)[0] / 1.0e3
+
+    return sky_fraction * 4.0 * np.pi / 3.0 * (distance(z1) ** 3 - distance(z0) ** 3)
 
 
 def r200m(M, z, om, h):
@@ -150,8 +184,8 @@ def main() -> None:
     ap.add_argument("--bullet-mtot", type=float,
                     default=par("bullet.mass_primary_lcdm") + par("bullet.mass_secondary_lcdm"),
                     help="total mass the pairs are rescaled to, Msun")
-    ap.add_argument("--volume", type=float, default=par("pair_selection.catalogue_volume"),
-                    help="catalogue volume, (Gpc/h)^3")
+    ap.add_argument("--save-selection", action="store_true",
+                    help="with --catalogue, also rewrite data/raw/mice_bullet_like_pairs.csv")
     ap.add_argument("--h", type=float, default=par("cosmology.h_mice"))
     ap.add_argument("--omega-m", type=float, default=par("cosmology.Omega_m_mice"),
                     help="the value of the simulation the pairs come from")
@@ -166,8 +200,15 @@ def main() -> None:
         missing = [c for c in need if c not in df.columns]
         if missing:
             raise SystemExit(f"catalogue is missing columns: {missing}")
+        z0, z1 = par("pair_selection.catalogue_z")
+        zc = df["z_cgal"]
+        if abs(zc.min() - z0) > 0.01 or abs(zc.max() - z1) > 0.01:
+            print(f"the catalogue spans z = {zc.min():.2f} to {zc.max():.2f}, not the range "
+                  f"{z0:g} to {z1:g} of parameters.json on which the volume is computed")
         pairs = select_pairs(df, args)
     else:
+        if args.save_selection:
+            raise SystemExit("--save-selection needs --catalogue")
         pairs = pd.read_csv(args.pairs, comment="#")
         need = ["M1_Msun", "M2_Msun", "sep_proper_Mpc", "z_mean",
                 "v_approach_kms", "floor_Mpc"]
@@ -175,11 +216,22 @@ def main() -> None:
         if missing:
             raise SystemExit(f"pair table is missing columns: {missing}")
 
+    z0, z1 = par("pair_selection.catalogue_z")
+    volume = lightcone_volume(z0, z1, args.omega_m, par("cosmology.sky_fraction_mice"))
+    print(f"lightcone volume between z = {z0:g} and {z1:g}: {volume:.2f} (Gpc/h)^3")
+
     n_all = len(pairs)
     pairs = pairs[pairs.v_approach_kms > 0].reset_index(drop=True)
     if pairs.empty:
         raise SystemExit("no approaching pairs in the selection")
     print(f"\npairs in range: {n_all}, approaching: {len(pairs)}")
+
+    if args.save_selection:
+        with open(SELECTION, "w", newline="", encoding="utf-8") as fh:
+            fh.write(SELECTION_HEADER.format(z0=z0, z1=z1, volume=volume,
+                                             tol=args.tol_dex, ratio=args.ratio_min))
+            pairs[SELECTION_COLUMNS].to_csv(fh, index=False, lineterminator="\n")
+        print(f"written: {SELECTION}")
 
     m_tot = pairs.M1_Msun + pairs.M2_Msun
     sep = pairs.sep_proper_Mpc
@@ -212,9 +264,10 @@ def main() -> None:
     fastest = pairs.v_carried.max()
     print(f"\nfastest analogue reaches {fastest / args.v_quote:.0%} of "
           f"{args.v_quote:.0f} km/s")
-    if (pairs.v_carried >= args.v_quote).sum() == 0:
-        print(f"none reaches it in {args.volume:g} (Gpc/h)^3: fewer than one per "
-              f"{args.volume / POISSON_95:.1f} (Gpc/h)^3 at 95% confidence")
+    reaching = int((pairs.v_carried >= args.v_quote).sum())
+    if reaching == 0:
+        print(f"none reaches it in {volume:.2f} (Gpc/h)^3: fewer than one per "
+              f"{volume / POISSON_95:.1f} (Gpc/h)^3 at 95% confidence")
 
     edges = [float(x) for x in args.sep_bins.split(",")]
     recs = []
@@ -231,11 +284,24 @@ def main() -> None:
         recs.append(dict(sep_lo=lo, sep_hi=hi, pairs=len(b), median=v.median(),
                          p16=v.quantile(.16), p84=v.quantile(.84), vmax=v.max()))
 
+    summary = [("volume_Gpch3", volume), ("z_from", z0), ("z_to", z1),
+               ("pairs_in_range", n_all), ("pairs_approaching", len(pairs)),
+               ("sep_min_Mpc", sep.min()), ("sep_max_Mpc", sep.max()),
+               ("v_own_max_kms", v_own.max()),
+               ("v_carried_median_kms", np.median(pairs.v_carried)),
+               ("v_carried_max_kms", pairs.v_carried.max()),
+               ("v_carried_peculiar_median_kms", np.median(pairs.v_carried_peculiar)),
+               ("v_carried_peculiar_max_kms", pairs.v_carried_peculiar.max()),
+               ("pairs_reaching_quote", reaching),
+               ("volume_per_system_95_Gpch3", volume / POISSON_95)]
+
     out_p = named(args.out_prefix, PAIRS_FILE)
     out_b = named(args.out_prefix, BINS_FILE)
+    out_s = named(args.out_prefix, SUMMARY_FILE)
     pairs.to_csv(out_p, index=False)
     pd.DataFrame(recs).to_csv(out_b, index=False)
-    print(f"\nwritten: {out_p}\nwritten: {out_b}")
+    pd.DataFrame(summary, columns=["quantity", "value"]).to_csv(out_s, index=False)
+    print(f"\nwritten: {out_p}\nwritten: {out_b}\nwritten: {out_s}")
 
 
 if __name__ == "__main__":

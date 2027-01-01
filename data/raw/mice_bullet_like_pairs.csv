@@ -1,11 +1,12 @@
 # Bullet-like halo pairs drawn from the MICE Grand Challenge lightcone.
 # Source: Fosalba et al. 2015, MNRAS 448, 2987 and Crocce et al. 2015, MNRAS 453, 1513,
-# friends-of-friends haloes between z = 0.2 and z = 1.0 over 14.65 (Gpc/h)^3.
+# friends-of-friends haloes between z = 0.07 and z = 1.40 over 14.65 (Gpc/h)^3,
+# obtained through CosmoHub (Tallada et al. 2020; Carretero et al. 2017).
 # Selection: both masses within 0.25 dex of the Bullet Cluster components and a mass
-# ratio above three, following pair_selection in parameters.json; every pair approaching.
+# ratio above 3, following pair_selection in parameters.json; every pair approaching.
 # Masses in Msun; separations in proper Mpc; velocities in km/s, negative radial
 # velocity meaning approach.  floor_Mpc is the halo exclusion limit, R200m(1)+R200m(2).
-# Produced by run_pair_abundance.py --catalogue over the MICECAT halo catalogue.
+# Produced by run_pair_abundance.py --catalogue --save-selection over the MICECAT halo catalogue.
 M1_Msun,M2_Msun,mass_ratio,sep_proper_Mpc,z_mean,floor_Mpc,v_rel_3d_kms,v_rad_pec_kms,v_approach_kms
 1327705400000000.0,184842700000000.0,7.1828938,5.549215608017796,0.49401,3.657580264268372,1140.170654296875,-1102.412841796875,613.5763091088845
 1496931300000000.0,444735980000000.0,3.3658874,6.549162167786281,0.536535,4.064660560604224,1019.2713012695312,-1017.0995483398438,426.98799568678817

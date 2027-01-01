@@ -1,0 +1,15 @@
+quantity,value
+volume_Gpch3,14.653384811249136
+z_from,0.07
+z_to,1.4
+pairs_in_range,22.0
+pairs_approaching,22.0
+sep_min_Mpc,4.996780363736264
+sep_max_Mpc,7.749785247626436
+v_own_max_kms,855.4828088547351
+v_carried_median_kms,1838.7112806837063
+v_carried_max_kms,2234.8938706706945
+v_carried_peculiar_median_kms,2046.4450608099755
+v_carried_peculiar_max_kms,2445.7212030730766
+pairs_reaching_quote,0.0
+volume_per_system_95_Gpch3,4.884461603749712

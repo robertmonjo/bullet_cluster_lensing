@@ -224,6 +224,19 @@ def build_claims():
     for field, lit in (("pct16", 0.76), ("pct84", 1.19)):
         a((f"wide query, lowest bin {field}", f"{lit}",
            float(wb[0][field]), lit, "equal"))
+    # --- the Bullet-like pairs, Table 1 and Appendix B
+    pab = keyed(OUT / "pair_abundance_summary.csv")
+    for q, lit in (("z_from", "0.07"), ("z_to", "1.40"), ("volume_Gpch3", "14.65"),
+                   ("pairs_approaching", "22"), ("sep_min_Mpc", "5.0"),
+                   ("sep_max_Mpc", "7.7"), ("v_own_max_kms", "855"),
+                   ("v_carried_median_kms", "1839"), ("v_carried_max_kms", "2235"),
+                   ("v_carried_peculiar_median_kms", "2046"),
+                   ("v_carried_peculiar_max_kms", "2446"),
+                   ("volume_per_system_95_Gpch3", "4.9")):
+        a((f"Bullet-like pairs, {q}", lit, pab[q], float(lit), "equal"))
+    a(("Bullet-like pairs reaching the reference", "None attains",
+       pab["pairs_reaching_quote"], 0.0, "equal"))
+
     # --- the baryons counted once, Section 6
     for budget, disj, uni in (("canonical IMF", 1.17, 1.48),
                               ("IGIMF constant Z", 1.44, 1.75)):
