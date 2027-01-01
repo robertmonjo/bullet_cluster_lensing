@@ -44,7 +44,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `timing_orbit.py` | the orbit of the timing argument, integrated from the Hubble flow along the expanding background, and the free-fall crossing time used to sort pairs |
 | `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, the same at the speed ratios the calibration leaves open, and the impact-parameter correction |
 | `run_vicinity_sensitivity.py` | what holding the acceleration scale fixed along the orbit costs, against the scale left radial |
-| `run_orbit_sensitivity.py` | the same orbits started at other redshifts, and with masses that grow along the orbit, on the halo pairs and at the Bullet |
+| `run_orbit_sensitivity.py` | the same orbits started at other redshifts, ended at the pericentre, and with masses that grow along the orbit, on the halo pairs and at the Bullet |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
 | `run_carry_field.py` | the same pairs extrapolated under the Milgromian and hyperconical fields, which shows that the Newtonian extrapolation is the consistent one |
 | `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the free-fall crossing time over the age of the universe; `--sample wide` repeats it over the wider query, and `--sample outside` over the pairs of the wider query that are not in the sub-volume |

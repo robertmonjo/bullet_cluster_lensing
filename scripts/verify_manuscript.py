@@ -243,7 +243,7 @@ def build_claims():
         for q, lit in quoted:
             a((f"{name}, {q}", lit, table[q], float(lit), "equal"))
     a(("wider query, lowest range against redshift, margin of the change",
-       "changes by less than $1\\%$ with redshift",
+       "two halves agree to within $1\\%$",
        1.0 - 100 * abs(ws["high_z_third_1_median"] / ws["low_z_third_1_median"] - 1),
        0.0, "above"))
     a(("wider query, no orbit only beyond", "\\tau>1.1",
@@ -260,15 +260,13 @@ def build_claims():
                             ("outside the sub-volume", ob, "0.72", "1.11")):
         a((f"{name}, lowest bin 16%", lo, float(b[0]["pct16"]), float(lo), "equal"))
         a((f"{name}, lowest bin 84%", hi, float(b[0]["pct84"]), float(hi), "equal"))
-    a(("sub-volume, centre of the lowest bin within", "4\\%",
+    a(("sub-volume, centre of the lowest bin within", "$4\\%$ ($1\\sigma$)",
        100 * ss["lowest_bin_centre"], 4.0, "round"))
     offsets = [100 * (1 - float(b[0]["median"])) for b in (bins, ob)]
     a(("measured below predicted at the lowest tau, least", "$8$ to $10\\%$",
        min(offsets), 8.0, "round"))
     a(("measured below predicted at the lowest tau, most", "$8$ to $10\\%$",
        max(offsets), 10.0, "round"))
-    a(("measured below predicted in the sub-volume", "$8\\%$ below the predicted",
-       offsets[0], 8.0, "round"))
     a(("trend toward short orbits, smaller p of the two subsets", "not significant",
        min(ss["lower_half_p_tau"], os_["lower_half_p_tau"]), 0.05, "above"))
     for q in ("pairs_approaching", "pairs_with_orbit"):
@@ -289,6 +287,11 @@ def build_claims():
     a(("starting redshift, margin of the change", "less than $0.2\\%$",
        0.2 - max(abs(x) for v in osn if v.startswith("start") for x in moved(v)),
        0.0, "above"))
+    a(("end at pericentre, margin of the change", "less than $0.4\\%$",
+       0.4 - max(abs(x) for x in moved("end at pericentre")), 0.0, "above"))
+    a(("end at pericentre, separations", "$260\\ \\kpc$",
+       par("bullet.impact_parameter"), 260.0, "round"))
+    a(("present separation", "$720\\ \\kpc$", par("bullet.separation_now"), 720.0, "round"))
     a(("constant mass, lowest sixth", "0.91", float(base["range_1_median"]), 0.91, "equal"))
     for alpha, lit in (("0.5", "1.38"), ("1.5", "2.75")):
         a((f"growing mass, alpha = {alpha}, lowest sixth", lit,
@@ -296,9 +299,14 @@ def build_claims():
     a(("constant mass, lower-half trend", "0.08", float(base["spearman_tau"]), 0.08, "equal"))
     a(("growing mass, lower-half trend", "0.59",
        float(osn["growth, alpha = 0.5"]["spearman_tau"]), 0.59, "equal"))
-    for alpha, lit in (("0.5", 10), ("1.5", 23)):
-        a((f"growing mass, alpha = {alpha}, speed at the Bullet", "$10$ to $23\\%$",
-           -moved(f"growth, alpha = {alpha}")[0], lit, "round"))
+    for alpha, pick, lit in (("0.5", max, 10), ("1.5", min, 24)):
+        a((f"growing mass, alpha = {alpha}, speed at the Bullet", "$10$ to $24\\%$",
+           -pick(moved(f"growth, alpha = {alpha}")), lit, "round"))
+    a(("Bullet below the fourth category of Kroeker and Carlberg", "$\\tau=1/8$",
+       1 / 8 - tau["Bullet Cluster"], 0.0, "above"))
+    a(("enriched IGIMF above the cosmic baryonic mass", "exceeds it over the whole range",
+       cell(OUT / "systematic_spans.csv", "over_cosmic_lo", theory="HMG",
+            budget="IGIMF enriched Z"), 1.0, "above"))
 
     # --- the requirements at the ratios the calibration leaves open, Sections 6 and 7
     ex = [float(r["ratio_at_bullet"]) for r in rows(OUT / "tau_extrapolation.csv")]
