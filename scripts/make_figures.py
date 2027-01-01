@@ -3,7 +3,7 @@
 """
 Figure 1 of the manuscript.
 
-  fig2_convergence.pdf  Total surface density of the three cores at their
+  fig1_convergence.pdf  Total surface density of the three cores at their
                         measured separations, projected along the line of sight
                         in QUMOND for the enriched IGIMF budget, with the 250 and
                         100 kpc apertures drawn.
@@ -77,9 +77,9 @@ def fig_convergence():
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     for ext in ("pdf", "png"):
-        fig.savefig(FIG / f"fig2_convergence.{ext}")
+        fig.savefig(FIG / f"fig1_convergence.{ext}")
     plt.close(fig)
-    print(f"written: {FIG / 'fig2_convergence.pdf'}")
+    print(f"written: {FIG / 'fig1_convergence.pdf'}")
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 `main.tex` is the source of the paper. Its bibliography is `refs.bib`, and `aa.bst` is the Astronomy and Astrophysics
 style it is set in, so `pdflatex main`, `bibtex main`, `pdflatex main` twice rebuilds the document. The figure it
-prints is `figures/fig2_convergence.pdf`.
+prints is `figures/fig1_convergence.pdf`.
 
 ## Licence
 
