@@ -5,11 +5,12 @@ The collision velocity, and the baryonic mass each theory needs to reach it.
 
 The lensing apertures reach 250 kpc while the timing argument needs the mass of
 the whole clump, so the data do not supply it.  Extrapolating the fitted Plummer
-spheres to infinity does not supply it either: the gas profile rises nearly as r_p^2,
-most of the fitted scale radii lie beyond the 250 kpc of the data, and the asymptotic mass exceeds the
-250 kpc aperture mass by factors of three to six, implying baryon fractions of
-0.29 to 0.53 against a cosmic 0.157.  That is an artefact of extrapolating a
-profile past its data, and it is reported here rather than used.
+spheres to infinity does not supply it either: the gas profile rises nearly as
+r_p^2, most of the fitted scale radii lie beyond the 250 kpc of the data, and the
+asymptotic mass exceeds the 250 kpc aperture mass by factors of three to six,
+implying baryon fractions of 0.29 to 0.53 against a cosmic 0.157.  That is an
+artefact of extrapolating a profile past its data, and it is reported here rather
+than used.
 
 We therefore invert the question.  For each modified theory we compute the total
 baryonic mass required to reach the observed 2900 km/s, with its acceleration
