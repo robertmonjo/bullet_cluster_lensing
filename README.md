@@ -21,7 +21,7 @@ python run_pair_abundance.py --pairs ../data/raw/mice_bullet_like_pairs.csv \
        --out-prefix ../outputs/pair_abundance
 ```
 
-Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv` and `timing_calibration_bins.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
+Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv` and `timing_calibration_bins.csv`, `run_tau_floor.py` reads the pairs and bins of both calibration samples, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
 
 ## What each script does
 
@@ -45,8 +45,8 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_vicinity_sensitivity.py` | what holding the acceleration scale fixed along the orbit costs, against the scale left radial |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
 | `run_carry_field.py` | the same pairs extrapolated under the Milgromian and hyperconical fields, which shows that the Newtonian extrapolation is the consistent one |
-| `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale |
-| `run_tau_floor.py` | the orbital time-scale of the Bullet, and the lower limit halo exclusion puts on it |
+| `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale; `--sample wide` repeats it over the wider query |
+| `run_tau_floor.py` | the orbital time-scale of the Bullet, the lower limit halo exclusion puts on it, and where a straight line through the lower half of each calibration sample would put the ratio at the Bullet |
 | `make_figures.py` | Fig. 1 of the paper, the total surface density of the three cores in MOND |
 | `verify_manuscript.py` | every number quoted in the prose of `main.tex`, against the output field that produces it |
 
@@ -58,7 +58,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 
 `data/raw/mice_bullet_like_pairs.csv` holds the Bullet-like halo pairs drawn from the MICE Grand Challenge lightcone of Fosalba et al. (2015), MNRAS 448, 2987, and Crocce et al. (2015), MNRAS 453, 1513, over the whole halo catalogue, z = 0.07 to 1.40: their masses, proper separation, mean redshift, halo exclusion limit and approach speed. Extrapolated speeds are not stored, because `run_pair_abundance.py` computes them. That script also runs on the halo catalogue itself through `--catalogue`, a `.parquet` or `.csv` of friends-of-friends haloes as distributed by CosmoHub, which reselects the pairs from scratch and, with `--save-selection`, rewrites this file; the parquet path needs `pyarrow`.
 
-`data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion limit, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion limit and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration. One query of the MICECAT v2.0 catalogue serves both selections, since each script keeps the redshift range and masses it needs:
+`data/raw/mice_timing_pairs.csv` holds the 632 approaching halo pairs, above the exclusion limit, selected from the MICE lightcone between z = 0.35 and z = 0.55 for the calibration of the timing argument: masses, proper separation, mean redshift, exclusion limit and measured approach speed. `run_timing_calibration.py` reads it by default and rebuilds the selection from a halo catalogue with `--catalogue`. `data/raw/mice_timing_pairs_wide.csv` holds the 2025 pairs of the wider query of Table 1, z = 0.2 to 1.0, selected with the same cuts; `--sample wide` reads it. The catalogues themselves are not here: MICE distributes them through CosmoHub, where they are obtained by registration. One query of the MICECAT v2.0 catalogue serves all three selections, since each script keeps the redshift range and masses it needs:
 
 ```sql
 SELECT unique_halo_id, lmhalo, xhalo, yhalo, zhalo, vxhalo, vyhalo, vzhalo, z_cgal
@@ -68,10 +68,11 @@ WHERE flag_central = 0 AND lmhalo > 14.0
 
 ```
 python scripts/run_timing_calibration.py --catalogue CATALOGUE.parquet --save-selection
+python scripts/run_timing_calibration.py --sample wide --catalogue CATALOGUE.parquet --save-selection
 python scripts/run_pair_abundance.py --catalogue CATALOGUE.parquet --save-selection
 ```
 
-`data/raw/mice_ratio_by_tau.csv` summarises the same calibration over the wider query of Table 1, z = 0.2 to 1.0, whose pairs are closer than 6 comoving Mpc and approach in peculiar velocity. It is an input: the catalogue it was drawn from is public at CosmoHub and is not redistributed here. The systematic quoted in the paper is taken from the sub-volume; the wider query checks that its spread holds at the redshift of the Bullet.
+The systematic quoted in the paper is taken from the lowest bin of the sub-volume; the wider query covers the redshift of the Bullet and checks that spread there.
 
 ## Outputs
 

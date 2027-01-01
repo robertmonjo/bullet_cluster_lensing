@@ -44,6 +44,11 @@ bound, and the subclump left out.
 Outputs
   outputs/collision_velocity.csv
   outputs/subclump_variants.csv
+  outputs/systematic_spans.csv     the requirements at both ends of the calibration
+                                   systematic
+  outputs/cosmic_threshold.csv     the ratio of measured to predicted speed below
+                                   which HMG needs more than the cosmic baryonic mass
+  outputs/impact_parameter.csv
 """
 
 from __future__ import annotations
@@ -407,6 +412,30 @@ def main():
         w.writeheader()
         w.writerows(spans)
     print(f"written: {OUT / 'systematic_spans.csv'}")
+
+    # ------------------- the ratio at which the requirement reaches the cosmic budget
+    # The speed the isolated orbit must reach is V_REQ / ratio, so a ratio below one
+    # at the Bullet raises every requirement.  This is the ratio below which the
+    # hyperconical requirement exceeds the cosmic baryonic mass of the system.
+    print("\nRatio of measured to predicted speed at which HMG needs the cosmic "
+          "baryonic mass")
+    thresholds = []
+    for label in ("canonical IMF", "IGIMF constant Z"):
+        ae = float(np.mean(a0eff[label]))
+
+        def excess(f, e=ae):
+            m = solve_Mbar(lambda M: (lambda r: g_hmg(r, M, e * A0)),
+                           v_target=V_REQ / f)
+            return m / M_COSMIC - 1.0
+
+        f_c = brentq(excess, 0.6, 1.2, xtol=1e-4)
+        print(f"  {label:<20} {f_c:.3f}")
+        thresholds.append({"theory": "HMG", "budget": label, "ratio_at_cosmic": f_c})
+    with open(OUT / "cosmic_threshold.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(thresholds[0]))
+        w.writeheader()
+        w.writerows(thresholds)
+    print(f"written: {OUT / 'cosmic_threshold.csv'}")
 
     # ------------------------------------------------ the impact parameter
     print("\nEffect of the impact parameter")

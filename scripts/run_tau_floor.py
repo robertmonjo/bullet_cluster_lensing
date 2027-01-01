@@ -22,10 +22,14 @@ a function of redshift alone.  No choice of masses lets such a catalogue sample
 a pair at the Bullet's tau.
 
 The binned ratio of the wider query, outputs/timing_calibration_wide_bins.csv,
-is written by run_timing_calibration.py --sample wide, which runs first.
+is written by run_timing_calibration.py --sample wide, which runs first, as are
+the pairs of both samples.  The ratio rises with tau over the lower half of each
+sample too, so a straight line through that half is extended to the Bullet's tau,
+fitted four ways, to show where such a trend would put the ratio there.
 
 Outputs
   outputs/tau_floor.csv
+  outputs/tau_extrapolation.csv
 """
 from __future__ import annotations
 
@@ -33,6 +37,8 @@ import csv
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
+from scipy.stats import theilslopes
 
 from parameters import G, KPC_OVER_KMS_TO_GYR, KPC_PER_MPC, par
 from run_collision_velocity import age_gyr, g_lcdm, travel_time
@@ -155,12 +161,48 @@ def main():
                  "t_turnaround_Gyr": "", "t_freefall_Gyr": "", "age_Gyr": "",
                  "tau": f"{lo:.2f} to {hi:.2f}"})
 
+    # ------------------------------ the lower-half trend, extended to the Bullet
+    # Not a measurement: the nearest pair lies a factor of about seventeen above the
+    # Bullet in tau.  It shows what a ratio that kept falling toward short orbits
+    # would do there, and how much that depends on the way the line is drawn.
+    print(f"\nA straight line through the lower half in tau, extended to tau = {tau_b:.3f}")
+    print(f"{'sample':<12}{'fit':<34}{'slope':>8}{'ratio there':>13}")
+    extrap = []
+    for sample, tag in (("sub-volume", ""), ("wider query", "_wide")):
+        pr = pd.read_csv(OUT / f"timing_calibration{tag}_pairs.csv")
+        bn = pd.read_csv(OUT / f"timing_calibration{tag}_bins.csv")
+        half = pr[pr.tau < pr.tau.median()]
+        low3 = bn.iloc[: len(bn) // 2]
+        centres = [pr.tau[(pr.tau >= b.tau_from) & (pr.tau < b.tau_to)].median()
+                   for b in low3.itertuples()]
+        fits = {
+            "least squares, pairs": tuple(np.polyfit(half.tau, half.ratio, 1)),
+            "Theil-Sen, pairs": tuple(theilslopes(half.ratio, half.tau)[:2]),
+            "bin medians at bin midpoints": tuple(np.polyfit(
+                (low3.tau_from + low3.tau_to) / 2.0, low3["median"], 1)),
+            "bin medians at their median tau": tuple(np.polyfit(
+                centres, low3["median"], 1)),
+        }
+        for fit, (slope, icpt) in fits.items():
+            at_b = icpt + slope * tau_b
+            print(f"{sample:<12}{fit:<34}{slope:>8.3f}{at_b:>13.2f}")
+            extrap.append({"sample": sample, "fit": fit, "pairs": len(half),
+                           "tau_to": pr.tau.median(), "slope": slope,
+                           "intercept": icpt, "ratio_at_bullet": at_b})
+    r_at = [e["ratio_at_bullet"] for e in extrap]
+    print(f"over both samples and the four fits: {min(r_at):.2f} to {max(r_at):.2f}")
+
     OUT.mkdir(exist_ok=True)
     with open(OUT / "tau_floor.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     print(f"\nwritten: {OUT / 'tau_floor.csv'}")
+    with open(OUT / "tau_extrapolation.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(extrap[0]))
+        w.writeheader()
+        w.writerows(extrap)
+    print(f"written: {OUT / 'tau_extrapolation.csv'}")
 
 
 if __name__ == "__main__":

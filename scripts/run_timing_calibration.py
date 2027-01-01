@@ -35,8 +35,12 @@ both, since --catalogue keeps only the haloes inside the sample's redshift range
 and above the cluster mass cut.
 
 Outputs
-  outputs/timing_calibration_pairs.csv, outputs/timing_calibration_bins.csv
-  outputs/timing_calibration_wide_pairs.csv, outputs/timing_calibration_wide_bins.csv
+  outputs/timing_calibration_pairs.csv, outputs/timing_calibration_bins.csv,
+  outputs/timing_calibration_summary.csv
+  outputs/timing_calibration_wide_pairs.csv, outputs/timing_calibration_wide_bins.csv,
+  outputs/timing_calibration_wide_summary.csv
+  The summary holds the counts, the trend with tau over all pairs and over the
+  lower half, the correlation with mass, and the split at the median redshift.
 """
 from __future__ import annotations
 
@@ -276,17 +280,60 @@ def main():
     print(f"            its median itself lies between {low['median_lo']:.3f} and "
           f"{low['median_hi']:.3f}, fixing the centre to {centre:.1%}")
 
+    # ------------------------------------- the lower half, the mass and the redshift
+    # The lower half in tau is the end nearer the Bullet; a trend there is what an
+    # extrapolation to the Bullet would carry (run_tau_floor.py extends it).
+    tau_half = out.tau.median()
+    half = out[out.tau < tau_half]
+    rho_h, p_h = spearmanr(half.tau, half.ratio)
+    rho_m, p_m = spearmanr(out.M_total_Msun, out.ratio)
+    print(f"\nbelow the median tau, {tau_half:.2f}: {len(half)} pairs, median "
+          f"{half.ratio.median():.2f}, Spearman coefficient {rho_h:.2f} at p = {p_h:.2g}")
+    print(f"Spearman coefficient of ratio against total mass: {rho_m:.2f} at p = {p_m:.2g}")
+    summary = [("pairs_approaching", len(pairs)), ("pairs_with_orbit", len(out)),
+               ("pairs_without_orbit", no_orbit), ("median", out.ratio.median()),
+               ("tau_min", out.tau.min()), ("tau_max", out.tau.max()),
+               ("spearman_tau", rho), ("p_tau", p_value),
+               ("lower_half_tau_to", tau_half), ("lower_half_pairs", len(half)),
+               ("lower_half_median", half.ratio.median()),
+               ("lower_half_spearman_tau", rho_h), ("lower_half_p_tau", p_h),
+               ("spearman_mass", rho_m), ("p_mass", p_m),
+               ("lowest_bin_lo_over_median", low["pct16"] / low["median"]),
+               ("lowest_bin_hi_over_median", low["pct84"] / low["median"]),
+               ("lowest_bin_centre", centre)]
+    z_split = out.z_mean.median()
+    print(f"split at the median redshift, {z_split:.3f}, each half in three ranges of "
+          f"tau of equal occupancy:")
+    for name, part in (("low_z", out[out.z_mean < z_split]),
+                       ("high_z", out[out.z_mean >= z_split])):
+        e = np.quantile(part.tau, [0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0])
+        meds = [part.ratio[(part.tau >= e[k])
+                           & ((part.tau <= e[k + 1]) if k == 2 else (part.tau < e[k + 1]))
+                           ].median() for k in range(3)]
+        print(f"  z = {part.z_mean.min():.2f} to {part.z_mean.max():.2f}: "
+              + ", ".join(f"{m:.2f}" for m in meds))
+        summary += [(f"{name}_z_from", part.z_mean.min()),
+                    (f"{name}_z_to", part.z_mean.max())]
+        summary += [(f"{name}_third_{k + 1}_median", m) for k, m in enumerate(meds)]
+    summary.append(("z_split", z_split))
+
     OUT.mkdir(exist_ok=True)
     tag = sample["tag"]
     f_pairs = OUT / f"timing_calibration{tag}_pairs.csv"
     f_bins = OUT / f"timing_calibration{tag}_bins.csv"
+    f_summary = OUT / f"timing_calibration{tag}_summary.csv"
     out.to_csv(f_pairs, index=False)
     with open(f_bins, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(bins[0]))
         w.writeheader()
         w.writerows(bins)
+    with open(f_summary, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["quantity", "value"])
+        w.writerows(summary)
     print(f"\nwritten: {f_pairs}")
     print(f"written: {f_bins}")
+    print(f"written: {f_summary}")
 
 
 if __name__ == "__main__":
