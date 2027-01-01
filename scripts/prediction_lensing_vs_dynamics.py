@@ -133,6 +133,7 @@ def main():
                 "R_Mpc": f"{rmpc:.6f}", "g_obs_over_a0": f"{gobs:.8f}",
                 "g_dyn_over_a0": f"{gd:.8f}", "dyn_over_obs": f"{gd / gobs:.6f}",
                 "a_add_over_a0": f"{ga:.8f}", "add_over_obs": f"{ga / gobs:.6f}",
+                "a_half_over_a0": f"{float((aN + ga) / 2):.8f}",
                 "a_full_over_a0": f"{gf:.8f}", "full_over_obs": f"{gf / gobs:.6f}",
                 "aN_over_a0": f"{float(aN):.8e}", "proj_over_aN": f"{ratio:.6e}",
             })

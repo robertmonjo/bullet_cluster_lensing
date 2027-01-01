@@ -216,8 +216,8 @@ def main() -> None:
         if args.save_selection:
             raise SystemExit("--save-selection needs --catalogue")
         pairs = pd.read_csv(args.pairs, comment="#")
-        need = ["M1_Msun", "M2_Msun", "sep_proper_Mpc", "z_mean",
-                "v_approach_kms", "floor_Mpc"]
+        need = ["M1_Msun", "M2_Msun", "sep_proper_Mpc", "z_mean", "v_rel_3d_kms",
+                "v_rad_pec_kms", "v_approach_kms", "floor_Mpc"]
         missing = [c for c in need if c not in pairs.columns]
         if missing:
             raise SystemExit(f"pair table is missing columns: {missing}")
@@ -250,6 +250,9 @@ def main() -> None:
     pairs["v_carried_peculiar"] = carry(v_pec, m_tot, sep, args.r_quote)
     pairs["v_carried_at_bullet_mass"] = carry(v_own, args.bullet_mtot, sep,
                                               args.r_quote)
+    # the total speed, with the tangential velocity of the pair at its own separation
+    v_tan2 = pairs.v_rel_3d_kms ** 2 - pairs.v_rad_pec_kms ** 2
+    pairs["v_carried_total"] = np.sqrt(pairs.v_carried ** 2 + v_tan2)
 
     print(f"separations     : {sep.min():.2f} to {sep.max():.2f} proper Mpc")
     print(f"exclusion limits: {pairs.floor_Mpc.min():.2f} to "
@@ -263,7 +266,9 @@ def main() -> None:
                    (f"{args.r_quote:g} Mpc, carried, no Hubble term",
                     pairs.v_carried_peculiar),
                    (f"{args.r_quote:g} Mpc, carried, at the Bullet's mass",
-                    pairs.v_carried_at_bullet_mass)):
+                    pairs.v_carried_at_bullet_mass),
+                   (f"{args.r_quote:g} Mpc, carried, tangential part included",
+                    pairs.v_carried_total)):
         print(f"{lab:<46}{np.median(v):>8.0f}{v.max():>8.0f}"
               f"{int((v >= args.v_quote).sum()):>10}")
 
@@ -298,6 +303,8 @@ def main() -> None:
                ("v_carried_max_kms", pairs.v_carried.max()),
                ("v_carried_peculiar_median_kms", np.median(pairs.v_carried_peculiar)),
                ("v_carried_peculiar_max_kms", pairs.v_carried_peculiar.max()),
+               ("v_carried_total_median_kms", np.median(pairs.v_carried_total)),
+               ("v_carried_total_max_kms", pairs.v_carried_total.max()),
                ("pairs_reaching_quote", reaching),
                ("volume_per_system_95_Gpch3", volume / POISSON_95)]
 

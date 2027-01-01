@@ -8,8 +8,8 @@ masses constant, and the orbit of the Bullet ends at its present separation.  Th
 script changes each in turn:
 
     start    the redshift at which the orbit leaves the Hubble flow;
-    end      the return leg of the Bullet is followed to the impact parameter at
-             pericentre, with the same time available;
+    end      the return leg of the Bullet is followed to the pericentre found by
+             run_collision_velocity.py, with the same time available;
     growth   M(z) = M(z_obs) exp[-alpha (z - z_obs)], the mean assembly history of
              Wechsler et al. (2002, ApJ 568, 52) that Angus & McGaugh (2008, MNRAS
              383, 417) applied to the Bullet Cluster, with their floor of a fiftieth
@@ -21,7 +21,8 @@ theory requires under constant masses would return at the Bullet.  The simulated
 are left blank in the variant that changes only the orbit of the Bullet.
 
 Inputs
-  outputs/timing_calibration_wide_pairs.csv, outputs/collision_velocity.csv
+  outputs/timing_calibration_wide_pairs.csv, outputs/collision_velocity.csv,
+  outputs/impact_parameter.csv
 
 Output
   outputs/orbit_sensitivity.csv
@@ -37,8 +38,8 @@ from scipy.stats import spearmanr
 
 from mond_lensing import A0
 from parameters import G, KPC_PER_MPC, par
-from run_collision_velocity import (B_IMPACT, BACKGROUND, OUT, R_NOW, R_V, T_POST, Z_OBS,
-                                    age_gyr, g_hmg, g_lcdm, g_mond)
+from run_collision_velocity import (BACKGROUND, OUT, R_NOW, R_V, T_POST, Z_OBS, age_gyr,
+                                    g_hmg, g_lcdm, g_mond)
 from run_timing_calibration import BACKGROUND as MICE
 from timing_orbit import solve
 
@@ -71,11 +72,14 @@ def main():
                 (float(row["a0_eff_over_a0"]) * A0,) if row["theory"] == "HMG" else ())
                for row in required if row["theory"] == "HMG" or row["budget"] == first]
     t_b = age_gyr(Z_OBS) - T_POST
+    with open(OUT / "impact_parameter.csv", encoding="utf-8") as fh:
+        r_peri = next(float(row["value"]) for row in csv.DictReader(fh)
+                      if row["quantity"] == "pericentre_kpc")
 
     # name, options of the orbit, growth rate, separation at which the Bullet orbit ends
     variants = [("constant mass", {}, 0.0, R_NOW)]
     variants += [(f"start at z = {s:g}", {"z_start": s}, 0.0, R_NOW) for s in STARTS]
-    variants += [("end at pericentre", {}, 0.0, B_IMPACT)]
+    variants += [("end at pericentre", {}, 0.0, r_peri)]
     variants += [(f"growth, alpha = {al:g}", {}, al, R_NOW) for al in ALPHAS]
 
     print(f"{len(pairs)} pairs, tau = {pairs.tau.min():.2f} to {pairs.tau.max():.2f}")

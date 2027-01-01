@@ -50,22 +50,27 @@
     "separation_quote": {
       "value": 2500.0,
       "unit": "kpc",
-      "source": "Lage & Farrar 2014, ApJ 787, 144: separation at which the infall speed is quoted"
+      "source": "Lage & Farrar 2015, JCAP 02, 038, Table 1: separation to which the infall speeds are standardised"
     },
     "time_since_pericentre": {
       "value": 0.15,
       "unit": "Gyr",
-      "source": "Lage & Farrar 2014, ApJ 787, 144: bow-shock travel time"
+      "source": "Markevitch 2006, arXiv:astro-ph/0511345: time elapsed since the core passage"
     },
     "velocity_required": {
       "value": 2900.0,
       "unit": "km s^-1",
-      "source": "Lage & Farrar 2014, ApJ 787, 144: relative speed at 2.5 Mpc demanded by the bow shock"
+      "source": "Lage & Farrar 2015, JCAP 02, 038, abstract: infall speed at 2.5 Mpc of the reconstruction of Lage & Farrar 2014, ApJ 787, 144"
     },
     "impact_parameter": {
-      "value": 260.0,
+      "value": 256.0,
       "unit": "kpc",
-      "source": "Lage & Farrar 2014, ApJ 787, 144: impact parameter at pericentre"
+      "source": "Lage & Farrar 2014, ApJ 787, 144, Table 1: initial impact parameter of the two mass centroids, set when the virial radii make contact"
+    },
+    "separation_initial": {
+      "value": 2800.0,
+      "unit": "kpc",
+      "source": "Lage & Farrar 2015, JCAP 02, 038, Table 1: initial separation of the reconstruction of Lage & Farrar 2014"
     },
     "mass_primary_lcdm": {
       "value": 1910000000000000.0,

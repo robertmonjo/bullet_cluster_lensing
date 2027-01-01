@@ -32,7 +32,7 @@ al. (2026), whose two metallicity models bracket the answer, and from the
 canonical IMF.  A Plummer sphere is fitted to each measured projected profile, so
 the three-dimensional distribution needed by the nonlinear field is inherited
 from the data rather than from the fit to the lensing.  Gas alone is left out:
-its projected profile rises as r_p^1.5, which a Plummer sphere reproduces only
+its projected profile rises nearly as r_p^2, which a Plummer sphere reproduces only
 in the limit of infinite scale radius, where the fit has no unique solution.
 
 Outputs

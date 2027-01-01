@@ -21,7 +21,7 @@ python run_pair_abundance.py --pairs ../data/raw/mice_bullet_like_pairs.csv \
        --out-prefix ../outputs/pair_abundance
 ```
 
-Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv`, `timing_calibration_bins.csv` and the `tau_extrapolation.csv` of `run_tau_floor.py`, which reads the pairs and bins of the three calibration runs, `run_vicinity_sensitivity.py` and `run_orbit_sensitivity.py` read `collision_velocity.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
+Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv`, `timing_calibration_bins.csv` and the `tau_extrapolation.csv` of `run_tau_floor.py`, which reads the pairs and bins of the three calibration runs, `run_vicinity_sensitivity.py` and `run_orbit_sensitivity.py` read `collision_velocity.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, `run_phantom_3d.py` also reads `a0eff.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
 
 ## What each script does
 
@@ -36,7 +36,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_hmg_w.py` | measures how strongly light responds to the excess of the HMG field over the Newtonian part |
 | `prediction_lensing_vs_dynamics.py` | the space-like part of the HMG acceleration, the effective acceleration g<sub>dyn</sub> and the full projective gradient, against the KiDS-1000 isolated-galaxy signal |
 | `run_three_way.py` | lensing masses required by general relativity, MOND and HMG, per core and aperture |
-| `run_phantom_3d.py` | total MOND density of the three cores at their measured separations, on a 320<sup>3</sup> grid, and its projection in Fig. 1 |
+| `run_phantom_3d.py` | total MOND density of the three cores at their measured separations, on a 320<sup>3</sup> grid, its projection in Fig. 1, and the change that the other cores produce in each aperture under the three budgets |
 | `run_a0eff.py` | the effective acceleration scale each core and baryonic budget requires |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
 | `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |

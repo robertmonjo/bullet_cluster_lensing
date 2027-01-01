@@ -5,8 +5,8 @@ The collision velocity, and the baryonic mass each theory needs to reach it.
 
 The lensing apertures reach 250 kpc while the timing argument needs the mass of
 the whole clump, so the data do not supply it.  Extrapolating the fitted Plummer
-spheres to infinity does not supply it either: the gas profile rises as r_p^1.5,
-the fitted scale radius lies beyond 500 kpc, and the asymptotic mass exceeds the
+spheres to infinity does not supply it either: the gas profile rises nearly as r_p^2,
+most of the fitted scale radii lie beyond the 250 kpc of the data, and the asymptotic mass exceeds the
 250 kpc aperture mass by factors of three to six, implying baryon fractions of
 0.29 to 0.53 against a cosmic 0.157.  That is an artefact of extrapolating a
 profile past its data, and it is reported here rather than used.
@@ -28,10 +28,11 @@ fixes r_max, and the speed follows.  This is a prediction, not a bound: the boun
 what one gets by dropping the outward leg, which nearly doubles the time available
 and inflates every entry.
 
-Angular momentum.  The collision is not head-on.  With L = b v_peri for the
-measured impact parameter, the radial equation of the return leg gains L^2/r^3 and the
-speed at the quoted separation gains a tangential part.  Both are evaluated rather
-than assumed negligible; see the final block of output.
+Angular momentum.  The collision is not head-on.  With L = b v for the initial impact
+parameter b of the reconstruction and the speed v at its initial separation, the radial
+equation of the return leg gains L^2/r^3 and the speed at the quoted separation gains a
+tangential part.  Both are evaluated rather than assumed negligible; see the final block
+of output, which also gives the pericentre that angular momentum implies.
 
 The canonical subclump.  With the saturation angle at gamma_U the scale cannot
 exceed 2 (c/t_0) cos(gamma_U)/gamma_U, and the canonical subclump value lies above
@@ -59,6 +60,7 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import quad
 from scipy.interpolate import PchipInterpolator
+from scipy.optimize import brentq
 
 from parameters import G, par
 from mond_lensing import A0
@@ -77,7 +79,8 @@ R_NOW = par("bullet.separation_now")               # kpc
 R_V = par("bullet.separation_quote")               # kpc
 T_POST = par("bullet.time_since_pericentre")       # Gyr since pericentre
 V_REQ = par("bullet.velocity_required")            # km/s
-B_IMPACT = par("bullet.impact_parameter")          # kpc at pericentre
+B_IMPACT = par("bullet.impact_parameter")          # kpc, initial
+R_INITIAL = par("bullet.separation_initial")       # kpc, where that parameter is set
 
 M_LCDM = par("bullet.mass_primary_lcdm") + par("bullet.mass_secondary_lcdm")   # Msun
 F_B_COSMIC = par("cosmology.f_baryon_cosmic")
@@ -352,13 +355,14 @@ def main():
                       "over_union_hi": m_hi / M_UNION[label],
                       "over_cosmic_lo": m_lo / M_LCDM / F_B_COSMIC,
                       "over_cosmic_hi": m_hi / M_LCDM / F_B_COSMIC})
-    for label in BUDGET_COL:
-        ends = [hmg[label].mass(V_REQ / f) for f in (hi, lo)]
+    for theory, label in [(t, b) for t in ("MOND", "HMG") for b in BUDGET_COL]:
+        required = mond if theory == "MOND" else hmg[label]
+        ends = [required.mass(V_REQ / f) for f in (hi, lo)]
         m_lo, m_hi = min(ends), max(ends)
-        print(f"{'HMG, ' + label:<30}{m_lo / 1e14:>10.2f}{m_hi / 1e14:>10.2f}"
+        print(f"{theory + ', ' + label:<30}{m_lo / 1e14:>10.2f}{m_hi / 1e14:>10.2f}"
               f"{m_lo / M_SEEN[label]:>8.2f}{m_hi / M_SEEN[label]:>8.2f}"
               f"{m_lo / M_LCDM / F_B_COSMIC:>8.2f}{m_hi / M_LCDM / F_B_COSMIC:>8.2f}")
-        spans.append({"theory": "HMG", "budget": label, "ratio_lo": lo, "ratio_hi": hi,
+        spans.append({"theory": theory, "budget": label, "ratio_lo": lo, "ratio_hi": hi,
                       "M_req_lo_1e14": m_lo / 1e14, "M_req_hi_1e14": m_hi / 1e14,
                       "over_measured_lo": m_lo / M_SEEN[label],
                       "over_measured_hi": m_hi / M_SEEN[label],
@@ -426,14 +430,18 @@ def main():
     Mb = hmg["IGIMF constant Z"].mass()
     gf = lambda r: g_hmg(r, Mb, ae * A0)
     v0, _ = v_at(gf, t_budget)
-    # from R_NOW in to the impact parameter the fall is too short for the background
-    # to change, so the speed there follows from the work done by the field
-    work, _ = quad(gf, B_IMPACT, R_NOW)
-    L = B_IMPACT * np.sqrt(v_at(gf, t_budget, r=None)[0] ** 2 + 2.0 * work)
+    v_init, _ = v_at(gf, t_budget, r=R_INITIAL)
+    L = B_IMPACT * v_init
     v1, _ = v_at(gf, t_budget, L=L)
     v_tan = L / R_V
-    print(f"  b = {B_IMPACT:.0f} kpc gives L = {L:.3g} kpc km/s, hence a tangential "
-          f"{v_tan:.0f} km/s")
+    # from R_NOW inwards the fall is too short for the background to change, so the
+    # speed follows from the work done by the field; at pericentre it is all tangential
+    v_now, _ = v_at(gf, t_budget, r=None)
+    speed2 = lambda r: v_now ** 2 + 2.0 * quad(gf, r, R_NOW)[0]
+    r_peri = brentq(lambda r: (L / r) ** 2 - speed2(r), 10.0, R_NOW)
+    print(f"  b = {B_IMPACT:.0f} kpc at {R_INITIAL:.0f} kpc, where the speed is {v_init:.0f} "
+          f"km/s, gives L = {L:.3g} kpc km/s, hence a tangential {v_tan:.0f} km/s and a "
+          f"pericentre of {r_peri:.0f} kpc")
     print(f"  at 2.5 Mpc against a total {v0:.0f} km/s: {(v_tan/v0)**2:.1%} of the "
           f"kinetic energy.")
     v_rad = np.sqrt(V_REQ**2 - v_tan**2)
@@ -455,7 +463,9 @@ def main():
     print(f"\nwritten: {OUT / 'collision_velocity.csv'}")
 
     impact = [{"quantity": "impact_parameter_kpc", "value": B_IMPACT},
-              {"quantity": "v_pericentre_kms", "value": L / B_IMPACT},
+              {"quantity": "v_initial_kms", "value": v_init},
+              {"quantity": "pericentre_kpc", "value": r_peri},
+              {"quantity": "v_pericentre_kms", "value": L / r_peri},
               {"quantity": "angular_momentum_kpc_kms", "value": L},
               {"quantity": "v_tangential_at_quote_kms", "value": v_tan},
               {"quantity": "v_radial_resolved_kms", "value": v1},

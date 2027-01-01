@@ -62,7 +62,7 @@ STEPS = [
       "subclump_variants.csv", "cosmic_threshold.csv", "requirement_by_ratio.csv"]),
     ("run_vicinity_sensitivity.py", [], ["vicinity_sensitivity.csv"]),
     ("run_orbit_sensitivity.py", [], ["orbit_sensitivity.csv"]),
-    ("run_phantom_3d.py", [], ["phantom_3d.csv"]),
+    ("run_phantom_3d.py", [], ["phantom_3d.csv", "phantom_3d_budgets.csv"]),
     ("run_pair_abundance.py",
      ["--pairs", str(PAIRS), "--out-prefix", str(OUT / "pair_abundance")],
      ["pair_abundance_pairs.csv", "pair_abundance_bins.csv", "pair_abundance_summary.csv"]),

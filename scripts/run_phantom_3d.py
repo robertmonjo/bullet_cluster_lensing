@@ -7,9 +7,9 @@ calculation for the Bullet Cluster.
 In QUMOND the mass a general-relativistic observer infers from lensing is the
 divergence of the modified field,
 
-    rho_tot = (1 / 4 pi G) div [ nu(|g_N|/a_0) g_N ] ,
+    rho_tot = -(1 / 4 pi G) div [ nu(|g_N|/a_0) g_N ] ,
 
-with g_N the Newtonian field of the baryons alone.  The phantom part,
+with g_N the Newtonian field of the baryons alone, directed inwards.  The phantom part,
 rho_ph = rho_tot - rho_bar, is what plays the role of dark matter.  Projecting
 rho_tot along the line of sight and integrating in circular apertures gives
 exactly the quantity the strong-lensing analyses report, so it is directly
@@ -28,8 +28,15 @@ Interpolating functions, both evaluated with the same g_N:
     MOND   nu = 1/2 + sqrt(1/4 + a_0/g_N)                 simple
     HMG    nu = sqrt(1 + a_0^eff/g_N),  a_0^eff = 2(c/t_0) q(s),  s = 1/s_SPARC
 
+Budgets.  The same comparison is then made under the three baryonic budgets, at the
+Milgromian scale and at the mean scale each budget measures (run_a0eff.py).  The field of
+the other cores enters nu as well as the sum, so it also lowers the phantom mass of a core;
+the subclump is therefore computed once more alone in a uniform field equal to the one the
+main clump exerts at its centre, which separates that effect from the projected mass.
+
 Outputs
   outputs/phantom_3d.csv
+  outputs/phantom_3d_budgets.csv
 """
 
 from __future__ import annotations
@@ -55,12 +62,20 @@ BUDGET = "IGIMF enriched Z"
 APERTURE = par("bullet.apertures")[-1]       # the outer lensing aperture, kpc
 
 
-def read_baryons():
+def read_baryons(budget=BUDGET):
     """Plummer representations of the measured baryonic profiles, from run_three_way.py."""
     with open(OUT / "three_way_comparison.csv", encoding="utf-8") as fh:
-        rows = [r for r in csv.DictReader(fh) if r["baryons"] == BUDGET]
+        rows = [r for r in csv.DictReader(fh) if r["baryons"] == budget]
     return {r["core"]: (float(r["M_bar_plummer_1e14"]) * 1e14, float(r["a_bar_kpc"]))
             for r in rows}
+
+
+def read_scales():
+    """Mean acceleration scale of each budget over the three cores, in units of a_0."""
+    with open(OUT / "a0eff.csv", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    return {b: float(np.mean([float(r["a0_eff_over_a0"]) for r in rows if r["baryons"] == b]))
+            for b in dict.fromkeys(r["baryons"] for r in rows)}
 
 
 def read_gr_masses():
@@ -97,15 +112,13 @@ def nu_hmg(gN):
     return np.sqrt(1.0 + A0_HMG / np.maximum(gN, 1e-30))
 
 
-def newtonian_field(components):
-    """Analytic g_N of a set of Plummer spheres, on the grid. Returns gx, gy, gz."""
+def newtonian_field(components, baryons=BARYONS, uniform=(0.0, 0.0, 0.0)):
+    """Analytic g_N of a set of Plummer spheres plus a uniform field, on the grid."""
     ax = (np.arange(NGRID, dtype=np.float32) + 0.5) * CELL - HALF
     X, Y, Z = np.meshgrid(ax, ax, ax, indexing="ij")
-    gx = np.zeros_like(X)
-    gy = np.zeros_like(X)
-    gz = np.zeros_like(X)
+    gx, gy, gz = (np.full_like(X, u) for u in uniform)
     for name in components:
-        M, a = BARYONS[name]
+        M, a = baryons[name]
         cx, cy, cz = CENTRES[name]
         dx, dy, dz = X - cx, Y - cy, Z - cz
         r2 = dx * dx + dy * dy + dz * dz
@@ -117,9 +130,19 @@ def newtonian_field(components):
     return gx, gy, gz, ax
 
 
-def total_surface_density(components, nu):
+def field_at(point, components, baryons):
+    """g_N of the given cores at one point, kpc."""
+    total = np.zeros(3)
+    for name in components:
+        M, a = baryons[name]
+        d = np.subtract(point, CENTRES[name])
+        total -= G * M * d / (d @ d + a * a) ** 1.5
+    return total
+
+
+def total_surface_density(components, nu, baryons=BARYONS, uniform=(0.0, 0.0, 0.0)):
     """Sigma_tot(x, y) in Msun/kpc^2 from div[nu g_N], projected along z."""
-    gx, gy, gz, ax = newtonian_field(components)
+    gx, gy, gz, ax = newtonian_field(components, baryons, uniform)
     gmag = np.sqrt(gx * gx + gy * gy + gz * gz)
     f = nu(gmag).astype(np.float32)
     del gmag
@@ -137,6 +160,42 @@ def aperture_mass(sigma, ax, centre, radius):
     X, Y = np.meshgrid(ax, ax, indexing="ij")
     m = (X - centre[0]) ** 2 + (Y - centre[1]) ** 2 <= radius * radius
     return float(sigma[m].sum()) * CELL * CELL
+
+
+def by_budget():
+    """Change of each aperture mass when the other cores are present, under every budget."""
+    print(f"change of the aperture mass within {APERTURE:.0f} kpc on adding the other cores")
+    print(f"{'budget':<18}{'scale/a_0':>10}{'south':>9}{'north':>9}{'sub':>9}"
+          f"{'sub, uniform field only':>26}")
+    rows = []
+    for budget, measured in read_scales().items():
+        baryons = read_baryons(budget)
+        main_clump = [c for c in baryons if c != "sub"]
+        pull = field_at(CENTRES["sub"], main_clump, baryons)
+        for case, scale, nu in (
+                ("Milgromian scale", 1.0, nu_mond),
+                ("measured scale", measured,
+                 lambda g, s=measured: np.sqrt(1.0 + s * A0 / np.maximum(g, 1e-30)))):
+            full, ax = total_surface_density(list(baryons), nu, baryons)
+            change = {}
+            for core in baryons:
+                alone = aperture_mass(total_surface_density([core], nu, baryons)[0], ax,
+                                      CENTRES[core], APERTURE)
+                change[core] = aperture_mass(full, ax, CENTRES[core], APERTURE) / alone - 1.0
+            # the loop ends on the subclump, so `alone` is its isolated aperture mass
+            held = total_surface_density(["sub"], nu, baryons, tuple(pull))[0]
+            held = aperture_mass(held, ax, CENTRES["sub"], APERTURE) / alone - 1.0
+            print(f"{budget:<18}{scale:>10.2f}" + "".join(f"{change[c]:>+9.1%}" for c in change)
+                  + f"{held:>+26.1%}", flush=True)
+            rows.append({"baryons": budget, "case": case, "scale_over_a0": scale}
+                        | {f"change_{c}": x for c, x in change.items()}
+                        | {"uniform_field_over_a0": float(np.linalg.norm(pull)) / A0,
+                           "change_sub_uniform_field": held})
+    with open(OUT / "phantom_3d_budgets.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"written: {OUT / 'phantom_3d_budgets.csv'}")
 
 
 def main():
@@ -169,7 +228,8 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"written: {OUT / 'phantom_3d.csv'}")
+    print(f"written: {OUT / 'phantom_3d.csv'}\n")
+    by_budget()
 
 
 if __name__ == "__main__":

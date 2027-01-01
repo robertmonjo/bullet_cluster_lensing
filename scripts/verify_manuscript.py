@@ -183,17 +183,51 @@ def build_claims():
                cell(OUT / "systematic_spans.csv", field,
                     theory="HMG", budget=budget), float(lit), "equal"))
 
+    for field, lit in (("over_cosmic_lo", "1.33"), ("over_cosmic_hi", "5.46")):
+        a((f"MOND systematic, {field}", lit,
+           cell(OUT / "systematic_spans.csv", field, theory="MOND",
+                budget="canonical IMF"), float(lit), "equal"))
+
+    # --- the other cores in the aperture of each core, Section 5
+    ph = rows(OUT / "phantom_3d_budgets.csv")
+    def change(field, budget, case):
+        return 100 * cell(OUT / "phantom_3d_budgets.csv", field, baryons=budget, case=case)
+    a(("subclump with the other cores, enriched", "$1\\%$",
+       change("change_sub", "IGIMF enriched Z", "Milgromian scale"), 1.0, "round"))
+    a(("subclump with the other cores, canonical", "$10\\%$",
+       change("change_sub", "canonical IMF", "measured scale"), 10.0, "round"))
+    a(("subclump in the uniform field of the main clump", "$31\\%$",
+       -change("change_sub_uniform_field", "IGIMF enriched Z", "Milgromian scale"), 31.0, "round"))
+    main_clump = [100 * float(r[f"change_{c}"]) for r in ph for c in ("south", "north")]
+    a(("main-clump apertures, smallest change", "$31$ to $60\\%$", min(main_clump), 31.0, "round"))
+    a(("main-clump apertures, largest change", "$31$ to $60\\%$", max(main_clump), 60.0, "round"))
+
+    # --- the response of light under the canonical IMF at the disjoint apertures, Section 4
+    w1 = [float(r["w"]) for r in rows(OUT / "hmg_w_measurement.csv")
+          if r["baryons"] == "canonical IMF"
+          and float(r["r_p_kpc"]) in par("bullet.apertures_disjoint")]
+    a(("response at single apertures, lowest", "0.81", min(w1), 0.81, "equal"))
+    a(("response at single apertures, highest", "1.60", max(w1), 1.60, "equal"))
+    ae = next(r for r in rows(OUT / "a0eff.csv")
+              if r["baryons"] == "canonical IMF" and r["core"] == "sub")
+    a(("canonical subclump, lower 1 sigma limit", "4.91",
+       float(ae["a0_eff_lo"]), 4.91, "equal"))
+
     # --- the impact parameter, Section 6
-    a(("impact parameter, tangential speed", "524",
-       imp["v_tangential_at_quote_kms"], 524.0, "equal"))
-    a(("impact parameter, kinetic fraction", "3.3\\%",
-       100 * imp["kinetic_energy_fraction_tangential"], 3.3, "equal"))
-    a(("impact parameter, radial change", "1.7\\%",
-       -100 * imp["resolved_orbit_change_radial"], 1.7, "equal"))
+    a(("initial impact parameter", "$256\\ \\kpc$", imp["impact_parameter_kpc"], 256.0, "round"))
+    a(("initial separation", "$2800\\ \\kpc$", par("bullet.separation_initial"), 2800.0, "round"))
+    a(("impact parameter, pericentre", "pericentre of $118\\ \\kpc$",
+       imp["pericentre_kpc"], 118.0, "round"))
+    a(("impact parameter, tangential speed", "283",
+       imp["v_tangential_at_quote_kms"], 283.0, "equal"))
+    a(("impact parameter, kinetic fraction", "1.0\\%",
+       100 * imp["kinetic_energy_fraction_tangential"], 1.0, "equal"))
+    a(("impact parameter, radial change", "0.5\\%",
+       -100 * imp["resolved_orbit_change_radial"], 0.5, "equal"))
     a(("impact parameter, margin of the total change", "less than $0.1\\%$",
        0.1 - 100 * abs(imp["resolved_orbit_change"]), 0.0, "above"))
-    a(("angular momentum", "1.31",
-       imp["angular_momentum_kpc_kms"] / 1e6, 1.31, "equal"))
+    a(("angular momentum", "7.1\\times10^{5}",
+       imp["angular_momentum_kpc_kms"] / 1e5, 7.1, "equal"))
 
     # --- tau, Section 6 and Appendix A
     a(("Bullet tau", "0.022", tau["Bullet Cluster"], 0.022, "equal"))
@@ -287,10 +321,8 @@ def build_claims():
     a(("starting redshift, margin of the change", "less than $0.2\\%$",
        0.2 - max(abs(x) for v in osn if v.startswith("start") for x in moved(v)),
        0.0, "above"))
-    a(("end at pericentre, margin of the change", "less than $0.4\\%$",
-       0.4 - max(abs(x) for x in moved("end at pericentre")), 0.0, "above"))
-    a(("end at pericentre, separations", "$260\\ \\kpc$",
-       par("bullet.impact_parameter"), 260.0, "round"))
+    a(("end at pericentre, margin of the change", "less than $0.5\\%$",
+       0.5 - max(abs(x) for x in moved("end at pericentre")), 0.0, "above"))
     a(("present separation", "$720\\ \\kpc$", par("bullet.separation_now"), 720.0, "round"))
     a(("constant mass, lowest sixth", "0.91", float(base["range_1_median"]), 0.91, "equal"))
     for alpha, lit in (("0.5", "1.38"), ("1.5", "2.75")):
@@ -333,6 +365,7 @@ def build_claims():
                    ("pairs_approaching", "22"), ("sep_min_Mpc", "5.0"),
                    ("sep_max_Mpc", "7.7"), ("v_own_max_kms", "855"),
                    ("v_carried_median_kms", "1839"), ("v_carried_max_kms", "2235"),
+                   ("v_carried_total_max_kms", "2237"),
                    ("v_carried_peculiar_median_kms", "2046"),
                    ("v_carried_peculiar_max_kms", "2446"),
                    ("volume_per_system_95_Gpch3", "4.9")):
@@ -353,6 +386,10 @@ def build_claims():
     gains = [100 * (float(r["over_constant"]) - 1) for r in vic]
     a(("radial scale, lowest gain", "1.5", min(gains), 1.5, "equal"))
     a(("radial scale, highest gain", "5.2", max(gains), 5.2, "equal"))
+    near = [100 * (float(r["over_constant"]) - 1) for r in rows(OUT / "vicinity_sensitivity.csv")
+            if r["r_vic_kpc"] in ("4000.0", "8000.0")]
+    a(("vicinity of 4 to 8 Mpc, lowest change", "$-8$ to $+6\\%$", min(near), -8.0, "round"))
+    a(("vicinity of 4 to 8 Mpc, highest change", "$-8$ to $+6\\%$", max(near), 6.0, "round"))
 
     # --- the KiDS comparison, Section 4 and the abstract
     kf = rows(OUT / "kids_fields.csv")
@@ -375,16 +412,13 @@ def build_claims():
     for r, full in zip((b1[0], b1[2], b1[3]), (0.38, 0.31, 0.12)):
         a((f"KiDS bin 1 at {float(r['R_Mpc']):.2f} Mpc, full gradient", f"{full:.2f}",
            float(r["a_full_over_a0"]), full, "equal"))
+    for r, half in zip((b1[0], b1[2], b1[3]), (0.19, 0.18, 0.15)):
+        a((f"KiDS bin 1 at {float(r['R_Mpc']):.2f} Mpc, half the projective term", f"{half:.2f}",
+           float(r["a_half_over_a0"]), half, "equal"))
     a(("KiDS bin 1, additive excess low", "29",
        min(float(r["add_over_obs"]) for r in b1), 29.0, "equal"))
     a(("KiDS bin 1, additive excess high", "166",
        max(float(r["add_over_obs"]) for r in b1), 166.0, "equal"))
-    others = [r for r in kf if r["bin"] != "1"]
-    n_above = sum(1 for b in ("2", "3", "4")
-                  if max(float(r["add_over_obs"]) for r in others
-                         if r["bin"] == b)
-                  > max(float(r["add_over_obs"]) for r in b1))
-    a(("KiDS bins exceeding bin 1", "one", float(n_above), 1.0, "equal"))
     # the space-like part exceeds the signal at every radius of every bin
     a(("KiDS, space-like part over the signal, every point",
        "more than an order of magnitude",
