@@ -21,6 +21,9 @@ proportional to M, the mass cancels out of the Keplerian time, and the limit is
 a function of redshift alone.  No choice of masses lets such a catalogue sample
 a pair at the Bullet's tau.
 
+The binned ratio of the wider query, outputs/timing_calibration_wide_bins.csv,
+is written by run_timing_calibration.py --sample wide, which runs first.
+
 Outputs
   outputs/tau_floor.csv
 """
@@ -133,23 +136,24 @@ def main():
           f"no catalogue of this kind samples it")
 
     # ---------------------------------------- the lowest bin of the wider query
-    path = ROOT / "data" / "raw" / "mice_ratio_by_tau.csv"
+    path = OUT / "timing_calibration_wide_bins.csv"
     with open(path, encoding="utf-8") as fh:
-        bins = list(csv.DictReader(ln for ln in fh if not ln.startswith("#")))
+        bins = list(csv.DictReader(fh))
     n_pairs = sum(int(b["pairs"]) for b in bins)
     lowest = bins[0]
     lo, hi = float(lowest["pct16"]), float(lowest["pct84"])
-    print(f"\nThe binned ratio, over {n_pairs} pairs in {len(bins)} bins of equal "
-          f"occupancy, from tau = {lowest['tau_from']} to {bins[-1]['tau_to']}")
-    print("  medians: " + ", ".join(b["median"] for b in bins))
-    print(f"  lowest well-populated bin, 16 to 84 per cent: {lo} to {hi}")
+    print(f"\nThe binned ratio of the wider query, over {n_pairs} pairs in {len(bins)} "
+          f"bins of equal occupancy, from tau = {float(lowest['tau_from']):.2f} to "
+          f"{float(bins[-1]['tau_to']):.2f}")
+    print("  medians: " + ", ".join(f"{float(b['median']):.2f}" for b in bins))
+    print(f"  lowest bin, 16 to 84 per cent: {lo:.2f} to {hi:.2f}")
     z0, z1 = par("pair_selection.calibration_subvolume_z")
     print(f"  set beside the sub-volume of run_timing_calibration.py, which covers "
           f"z = {z0:g} to {z1:g} and not the redshift of the Bullet")
     rows.append({"case": "wider query, lowest bin", "z": float(lowest["mean_z"]),
                  "separation_kpc": "", "M_total_Msun": "",
                  "t_turnaround_Gyr": "", "t_freefall_Gyr": "", "age_Gyr": "",
-                 "tau": f"{lo} to {hi}"})
+                 "tau": f"{lo:.2f} to {hi:.2f}"})
 
     OUT.mkdir(exist_ok=True)
     with open(OUT / "tau_floor.csv", "w", newline="", encoding="utf-8") as fh:

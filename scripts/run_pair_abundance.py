@@ -200,11 +200,17 @@ def main() -> None:
         missing = [c for c in need if c not in df.columns]
         if missing:
             raise SystemExit(f"catalogue is missing columns: {missing}")
+        if "unique_halo_id" in df.columns:
+            # CosmoHub serves the rows in no fixed order; this makes the output independent of it
+            df = df.sort_values("unique_halo_id", kind="stable").reset_index(drop=True)
         z0, z1 = par("pair_selection.catalogue_z")
         zc = df["z_cgal"]
-        if abs(zc.min() - z0) > 0.01 or abs(zc.max() - z1) > 0.01:
-            print(f"the catalogue spans z = {zc.min():.2f} to {zc.max():.2f}, not the range "
-                  f"{z0:g} to {z1:g} of parameters.json on which the volume is computed")
+        print(f"{len(df):,} haloes in the catalogue, z = {zc.min():.3f} to {zc.max():.3f}")
+        if zc.min() > z0 + 0.01 or zc.max() < z1 - 0.01:
+            print(f"the catalogue does not cover z = {z0:g} to {z1:g}, the range of "
+                  f"parameters.json on which the volume is computed")
+        df = df[(zc >= z0) & (zc <= z1)].reset_index(drop=True)
+        print(f"{len(df):,} haloes between z = {z0:g} and {z1:g}")
         pairs = select_pairs(df, args)
     else:
         if args.save_selection:
@@ -298,6 +304,7 @@ def main() -> None:
     out_p = named(args.out_prefix, PAIRS_FILE)
     out_b = named(args.out_prefix, BINS_FILE)
     out_s = named(args.out_prefix, SUMMARY_FILE)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
     pairs.to_csv(out_p, index=False)
     pd.DataFrame(recs).to_csv(out_b, index=False)
     pd.DataFrame(summary, columns=["quantity", "value"]).to_csv(out_s, index=False)

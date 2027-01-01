@@ -31,6 +31,9 @@ PAIRS = ROOT / "data" / "raw" / "mice_bullet_like_pairs.csv"
 # the flattest direction of a fit (the scale radius of the main-clump component
 # in run_baryon_reference.py) moves by up to 3e-5 between them.
 TOLERANCE = 1e-4
+# Values at the level of rounding error, such as a quadrature error of 1e-16 that
+# one build returns as zero, are compared in absolute terms.
+ABS_TOLERANCE = 1e-12
 
 # (script, arguments, tables it writes)
 STEPS = [
@@ -46,6 +49,8 @@ STEPS = [
     ("run_baryon_reference.py", [], ["baryon_reference.csv"]),
     ("run_timing_calibration.py", [],
      ["timing_calibration_pairs.csv", "timing_calibration_bins.csv"]),
+    ("run_timing_calibration.py", ["--sample", "wide"],
+     ["timing_calibration_wide_pairs.csv", "timing_calibration_wide_bins.csv"]),
     ("run_collision_velocity.py", [],
      ["collision_velocity.csv", "impact_parameter.csv", "systematic_spans.csv",
       "subclump_variants.csv"]),
@@ -65,6 +70,8 @@ def compare(name: str) -> tuple[bool, str]:
     produced, published = OUT / name, TABLES / name
     if not produced.exists():
         return False, "not produced"
+    if not published.exists():
+        return False, "not published"
     with open(produced, encoding="utf-8") as fh:
         a = list(csv.reader(fh))
     with open(published, encoding="utf-8") as fh:
@@ -81,6 +88,8 @@ def compare(name: str) -> tuple[bool, str]:
             except ValueError:
                 return False, f"{x!r} against {y!r}"
             if math.isnan(fx) and math.isnan(fy):
+                continue
+            if abs(fx - fy) <= ABS_TOLERANCE:
                 continue
             worst = max(worst, abs(fx - fy) / max(abs(fx), abs(fy), 1e-30))
     return worst <= TOLERANCE, f"largest relative difference {worst:.1e}"

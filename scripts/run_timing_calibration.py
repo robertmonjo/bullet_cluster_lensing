@@ -117,9 +117,10 @@ def predicted_speed(r_kpc, m_total, z):
                 + CV.travel_time(r_max, r_kpc, r_max, g, 0.0, background))
 
     budget = age_gyr(z)
-    lo, hi = 1.02 * r_kpc, 60.0 * KPC_PER_MPC
+    # turnaround at r itself empties the return leg, so elapsed(lo) = tau * age
+    lo, hi = r_kpc, 60.0 * KPC_PER_MPC
     if elapsed(lo) > budget:
-        return None                     # already too slow at turnaround
+        return None                     # tau > 1: too slow even turning around at r
     if elapsed(hi) < budget:
         return None
     r_max = brentq(lambda R: elapsed(R) - budget, lo, hi, xtol=1.0)
@@ -195,6 +196,9 @@ def main():
     if args.catalogue is not None:
         df = (pd.read_parquet(args.catalogue) if args.catalogue.suffix == ".parquet"
               else pd.read_csv(args.catalogue, comment="#"))
+        if "unique_halo_id" in df.columns:
+            # CosmoHub serves the rows in no fixed order; this makes the output independent of it
+            df = df.sort_values("unique_halo_id", kind="stable").reset_index(drop=True)
         z = df["z_cgal"].to_numpy()
         print(f"{len(df):,} haloes in the catalogue, z = {z.min():.2f} to {z.max():.2f}")
         lm_min = par("pair_selection.halo_log_mass_min")
