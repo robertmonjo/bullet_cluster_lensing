@@ -16,12 +16,10 @@ choice.
 
 tau, one definition used everywhere
 -----------------------------------
-tau is the shortest single-turnaround orbit the pair's mass and separation
-allow, divided by the age of the universe at its redshift.  Placing turnaround
-at the observed separation gives that shortest orbit, since a pair observed
-there cannot have turned around earlier.  The same quantity is computed for the
-Bullet in run_tau_floor.py and for the exclusion limit, so the Bullet, the
-limit and the bins below all lie on one scale.
+tau is the free-fall crossing time of Kroeker & Carlberg (1991) at the pair's separation
+and total mass, (pi/2) sqrt(r^3 / 2GM), divided by the age of the universe at its
+redshift.  The same quantity is computed for the Bullet and for the exclusion limit in
+run_tau_floor.py, so the Bullet, the limit and the bins below all lie on one scale.
 
 Samples
 -------
@@ -55,14 +53,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.integrate import quad
-from scipy.optimize import brentq
 from scipy.spatial import cKDTree
 from scipy.stats import spearmanr
 
-import run_collision_velocity as CV
-from parameters import G, KPC_OVER_KMS_TO_GYR, KPC_PER_MPC, par
+from parameters import G, KPC_PER_MPC, par
 from run_pair_abundance import r200m
+from timing_orbit import Background, crossing_time, solve
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
@@ -70,9 +66,7 @@ RAW = ROOT / "data" / "raw"
 
 H_MICE = par("cosmology.h_mice")
 OM = par("cosmology.Omega_m_mice")
-OL = 1.0 - OM
-H0 = par("cosmology.H0") / KPC_PER_MPC            # (km/s)/kpc
-A_BG = par("cosmology.a_background")
+BACKGROUND = Background(100.0 * H_MICE, OM)
 
 SEP_MAX = max(par("pair_selection.separation_bins"))      # proper Mpc
 N_BINS = par("pair_selection.calibration_bins")
@@ -101,45 +95,20 @@ SELECTION_HEADER = """\
 """
 
 
-def background(r_kpc):
-    """The background term of Eq. (8) in the simulation's own cosmology."""
-    return -(H0**2) * (OM / (2.0 * A_BG**3) - OL) * r_kpc
-
-
 def hubble(z):
-    return H0 * np.sqrt(OM * (1 + z) ** 3 + OL)
-
-
-def age_gyr(z):
-    val, _ = quad(lambda zz: 1.0 / ((1 + zz) * hubble(zz)), z, np.inf, limit=200)
-    return val * KPC_OVER_KMS_TO_GYR
+    return BACKGROUND.hubble(z)
 
 
 def tau(r_kpc, m_total, z):
-    """Shortest single-turnaround orbit reaching r, over the age there."""
-    g = lambda x: G * m_total / x**2                        # noqa: E731
-    return CV.travel_time(r_kpc, 1.0, r_kpc, g, 0.0, background) / age_gyr(z)
+    """Free-fall crossing time over the age of the universe at z."""
+    return crossing_time(r_kpc, m_total) / BACKGROUND.age(z)
 
 
-def predicted_speed(r_kpc, m_total, z):
-    """Speed Eq. (8) predicts at separation r, or None if no orbit fits the age."""
-    g = lambda x: G * m_total / x**2                        # noqa: E731
-
-    def elapsed(r_max):
-        return (CV.travel_time(r_max, 1.0, r_max, g, 0.0, background)
-                + CV.travel_time(r_max, r_kpc, r_max, g, 0.0, background))
-
-    budget = age_gyr(z)
-    # turnaround at r itself empties the return leg, so elapsed(lo) = tau * age
-    lo, hi = r_kpc, 60.0 * KPC_PER_MPC
-    if elapsed(lo) > budget:
-        return None                     # tau > 1: too slow even turning around at r
-    if elapsed(hi) < budget:
-        return None
-    # near tau = 1 turnaround lies within a kpc of r, so the tolerance must be far
-    # finer than that or the root returns r itself and a zero speed
-    r_max = brentq(lambda R: elapsed(R) - budget, lo, hi, xtol=1e-6)
-    return float(CV.speed(r_kpc, r_max, g, 0.0, background))
+def predicted_speeds(r_kpc, m_total, z):
+    """Speed Eq. (8) predicts for each pair at its separation; nan where no orbit fits."""
+    m = np.asarray(m_total, float)[:, None]
+    v, _ = solve(lambda r, a: G * m / r**2, BACKGROUND, BACKGROUND.age(z), r_kpc)
+    return v
 
 
 def select_pairs(df):
@@ -250,27 +219,24 @@ def main():
           f"{pairs.sep_proper_Mpc.max():.2f} proper Mpc")
     print(f"  mean redshifts {pairs.z_mean.min():.2f} to {pairs.z_mean.max():.2f}")
 
-    rows, no_orbit, tau_no_orbit = [], 0, []
-    for rec in pairs.itertuples():
-        m_tot = rec.M1_Msun + rec.M2_Msun
-        r_kpc = rec.sep_proper_Mpc * KPC_PER_MPC
-        v_pred = predicted_speed(r_kpc, m_tot, rec.z_mean)
-        if v_pred is None or v_pred <= 0.0:
-            no_orbit += 1
-            tau_no_orbit.append(tau(r_kpc, m_tot, rec.z_mean))
-            continue
-        rows.append({"M_total_Msun": m_tot, "mass_ratio": rec.M1_Msun / rec.M2_Msun,
-                     "sep_proper_Mpc": rec.sep_proper_Mpc, "z_mean": rec.z_mean,
-                     "floor_Mpc": rec.floor_Mpc,
-                     "v_measured_kms": rec.v_measured_kms,
-                     "v_predicted_kms": v_pred,
-                     "ratio": rec.v_measured_kms / v_pred,
-                     "tau": tau(r_kpc, m_tot, rec.z_mean)})
-
-    out = pd.DataFrame(rows)
+    m_tot = (pairs.M1_Msun + pairs.M2_Msun).to_numpy()
+    r_kpc = pairs.sep_proper_Mpc.to_numpy() * KPC_PER_MPC
+    z_mean = pairs.z_mean.to_numpy()
+    v_pred = predicted_speeds(r_kpc, m_tot, z_mean)
+    every = pd.DataFrame({"M_total_Msun": m_tot,
+                          "mass_ratio": pairs.M1_Msun / pairs.M2_Msun,
+                          "sep_proper_Mpc": pairs.sep_proper_Mpc, "z_mean": z_mean,
+                          "floor_Mpc": pairs.floor_Mpc,
+                          "v_measured_kms": pairs.v_measured_kms,
+                          "v_predicted_kms": v_pred,
+                          "ratio": pairs.v_measured_kms / v_pred,
+                          "tau": tau(r_kpc, m_tot, z_mean)})
+    found = np.isfinite(v_pred)
+    out = every[found].reset_index(drop=True)
+    no_orbit, tau_no_orbit = int((~found).sum()), every.tau[~found]
     print(f"  admitting a single-turnaround orbit within the age: {len(out):,}")
     print(f"  without one: {no_orbit}"
-          + (f", all with tau above {min(tau_no_orbit):.4f}" if tau_no_orbit else ""))
+          + (f", all with tau above {tau_no_orbit.min():.2f}" if no_orbit else ""))
     print(f"\nratio of measured to predicted, over all {len(out):,}: "
           f"median {out.ratio.median():.2f}, "
           f"16-84% {out.ratio.quantile(0.16):.2f} to {out.ratio.quantile(0.84):.2f}")
@@ -319,7 +285,7 @@ def main():
     print(f"Spearman coefficient of ratio against total mass: {rho_m:.2f} at p = {p_m:.2g}")
     summary = [("pairs_approaching", len(pairs)), ("pairs_with_orbit", len(out)),
                ("pairs_without_orbit", no_orbit),
-               ("pairs_without_orbit_tau_min", min(tau_no_orbit) if tau_no_orbit else ""),
+               ("pairs_without_orbit_tau_min", tau_no_orbit.min() if no_orbit else ""),
                ("median", out.ratio.median()),
                ("tau_min", out.tau.min()), ("tau_max", out.tau.max()),
                ("spearman_tau", rho), ("p_tau", p_value),
@@ -330,17 +296,6 @@ def main():
                ("lowest_bin_lo_over_median", low["pct16"] / low["median"]),
                ("lowest_bin_hi_over_median", low["pct84"] / low["median"]),
                ("lowest_bin_centre", centre)]
-    # how far the background term moves the orbit from the Keplerian crossing time
-    # (pi/2) sqrt(r^3 / 2GM) of Kroeker & Carlberg (1991), over these pairs
-    r_kpc_all = out.sep_proper_Mpc.to_numpy() * KPC_PER_MPC
-    t_ff = ((np.pi / 2.0) * np.sqrt(r_kpc_all**3 / (2.0 * G * out.M_total_Msun.to_numpy()))
-            * KPC_OVER_KMS_TO_GYR)
-    t_turn = out.tau.to_numpy() * np.array([age_gyr(z) for z in out.z_mean])
-    dev = 100.0 * np.abs(t_turn / t_ff - 1.0)
-    print(f"orbit of Eq. (8) against the Keplerian crossing time: {np.median(dev):.1f}% "
-          f"at the median, {dev.max():.1f}% at most")
-    summary += [("turnaround_vs_freefall_median_pct", float(np.median(dev))),
-                ("turnaround_vs_freefall_max_pct", float(dev.max()))]
     z_split = out.z_mean.median()
     print(f"split at the median redshift, {z_split:.3f}, each half in three ranges of "
           f"tau of equal occupancy:")

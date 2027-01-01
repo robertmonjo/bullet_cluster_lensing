@@ -14,7 +14,7 @@ of radius: eps_s is frozen outside [r_grav, r_vic] but v_N and v_H stay local, s
 
 and the ratio v_H^2/v_N^2 grows as r^3.  The justification run_a0eff.py gives for a
 constant scale, that the ratio is 5e-5 across the lensing apertures, therefore holds
-at 250 kpc and not at the 8 Mpc the orbit reaches.
+at 250 kpc and not at the several Mpc the orbit reaches.
 
 The amplitude s is recovered from the measured scale rather than assumed: where
 2 G M t_0^2 / r^3 >> 1/6, which holds at every Bullet radius, x^2 -> s^3, so one
@@ -36,12 +36,11 @@ import numpy as np
 from scipy.optimize import brentq
 
 from mond_lensing import A0
-from parameters import G, par
+from parameters import C_KMS, G, par
 from run_collision_velocity import (OUT, R_V, T_POST, V_REQ, Z_OBS, age_gyr,
                                     read_a0eff, v_at)
 
 T0 = par("hmg.t0")
-C_KMS = par("constants.c_km_s") if False else 299792.458
 R_GRAV = par("hmg.r_grav")
 SIN2_GU = np.sin(np.pi / 3.0) ** 2
 TWO_C_OVER_T0 = 2.0 * C_KMS / T0
@@ -50,7 +49,7 @@ TWO_C_OVER_T0 = 2.0 * C_KMS / T0
 # s^3 is insensitive to both, which the script checks
 R_FIT, M_FIT = 100.0, 0.731e14
 R_VICS = (2000.0, 4000.0, 8000.0, 16000.0, np.inf)
-CASES = (("canonical IMF", 1.63e14), ("IGIMF constant Z", 2.47e14))
+BUDGETS = ("canonical IMF", "IGIMF constant Z")
 
 
 def a0_eff(r, M, s3, r_vic):
@@ -71,13 +70,21 @@ def s3_from(target_over_a0, M, r_fit):
     return brentq(f, peak * (1.0 + 1e-12), 1e12)
 
 
+def required_masses():
+    """Baryonic mass each budget needs at the constant scale, run_collision_velocity.py."""
+    with open(OUT / "collision_velocity.csv", encoding="utf-8") as fh:
+        need = {r["budget"]: float(r["M_req_1e14"]) * 1e14
+                for r in csv.DictReader(fh) if r["theory"] == "HMG"}
+    return [(label, need[label]) for label in BUDGETS]
+
+
 def main():
     print(__doc__)
     t_budget = age_gyr(Z_OBS) - T_POST
     scales = read_a0eff()
     rows = []
 
-    for label, M in CASES:
+    for label, M in required_masses():
         mean = float(np.mean(scales[label]))
         s3 = s3_from(mean, M_FIT, R_FIT)
         alt = s3_from(mean, M, R_V)
@@ -88,7 +95,7 @@ def main():
         gN = lambda r: G * M / r ** 2
         v_const, rmax_const = v_at(lambda r: np.sqrt(gN(r) ** 2 + gN(r) * mean * A0),
                                    t_budget)
-        print(f"  {'constant scale, as published':<30}{v_const:>8.0f} km/s"
+        print(f"  {'constant scale':<30}{v_const:>8.0f} km/s"
               f"   r_max {rmax_const/1000:.2f} Mpc")
         rows.append({"budget": label, "M_1e14": M / 1e14, "s3": s3,
                      "r_vic_kpc": "", "v_2500_kms": v_const,
@@ -108,7 +115,8 @@ def main():
                          "over_constant": v / v_const})
         print()
 
-    beyond = [r for r in rows if r["r_vic_kpc"] in ("inf", 8000.0, 16000.0)]
+    beyond = [r for r in rows if r["r_vic_kpc"] != ""
+              and float(r["r_vic_kpc"]) > r["r_max_kpc"]]
     lo = min(r["over_constant"] for r in beyond) - 1.0
     hi = max(r["over_constant"] for r in beyond) - 1.0
     print(f"with a vicinity larger than the orbit the radial scale returns speeds "

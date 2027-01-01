@@ -118,35 +118,42 @@ def build_claims():
     # `quoted` is the rounding the prose uses, or None where the prose gives a
     # range instead of this entry; the entry is then only in Table 3.
     for theory, budget, m, disj, quoted, cosm in (
-            ("MOND", "IGIMF constant Z", 6.66, 4.62, 4.62, 1.96),
-            ("MOND", "canonical IMF", 6.66, 5.68, 5.7, 1.96),
-            ("MOND", "IGIMF enriched Z", 6.66, 3.31, 3.3, 1.96),
-            ("HMG", "canonical IMF", 1.63, 1.39, 1.39, 0.48),
-            ("HMG", "IGIMF constant Z", 2.47, 1.71, 1.71, 0.72),
-            ("HMG", "IGIMF enriched Z", 6.27, 3.11, 3.11, 1.84)):
+            ("MOND", "IGIMF constant Z", "6.04", "4.19", "4.19", "1.77"),
+            ("MOND", "canonical IMF", "6.04", "5.15", "5.1", "1.77"),
+            ("MOND", "IGIMF enriched Z", "6.04", "3.00", "3.0", "1.77"),
+            ("HMG", "canonical IMF", "1.45", "1.24", "1.24", "0.43"),
+            ("HMG", "IGIMF constant Z", "2.20", "1.53", "1.53", "0.65"),
+            ("HMG", "IGIMF enriched Z", "5.62", "2.79", "2.79", "1.65")):
         tag = f"Table 3, {theory} {budget}"
-        a((tag + " mass", f"{m}", velo(theory, budget, "M_req_1e14"), m, "equal"))
+        a((tag + " mass", m, velo(theory, budget, "M_req_1e14"), float(m), "equal"))
         if quoted is not None:
-            a((tag + " /disjoint", f"{quoted}",
-               velo(theory, budget, "over_disjoint"), quoted, "equal"))
-        a((tag + " /cosmic", f"{cosm}",
-           velo(theory, budget, "over_cosmic"), cosm, "equal"))
+            a((tag + " /disjoint", quoted,
+               velo(theory, budget, "over_disjoint"), float(quoted), "equal"))
+        a((tag + " /cosmic", cosm,
+           velo(theory, budget, "over_cosmic"), float(cosm), "equal"))
     # Table 3 gives the MOND ratio for every budget, at two decimals
-    for budget, lit in (("canonical IMF", 5.68), ("IGIMF enriched Z", 3.31)):
-        a((f"Table 3, MOND {budget} /disjoint, as tabulated", f"{lit}",
-           velo("MOND", budget, "over_disjoint"), lit, "equal"))
+    for budget, lit in (("canonical IMF", "5.15"), ("IGIMF enriched Z", "3.00")):
+        a((f"Table 3, MOND {budget} /disjoint, as tabulated", lit,
+           velo("MOND", budget, "over_disjoint"), float(lit), "equal"))
+    # the abstract quotes the two required masses at one decimal
+    for budget, lit in (("canonical IMF", "$1.5$ and $2.2"), ("IGIMF constant Z", "2.2\\times10^{14}")):
+        want = float(re.search(r"\d+\.\d+", lit).group())
+        a((f"abstract, HMG {budget} mass", lit,
+           round(velo("HMG", budget, "M_req_1e14"), 1), want, "near"))
     # LCDM in Table 3: the baryonic share f_b of the total mass the timing
     # argument requires, the same under every budget
-    for budget, disj in (("canonical IMF", "5.00"), ("IGIMF constant Z", "4.07"),
-                         ("IGIMF enriched Z", "2.91")):
+    for budget, disj in (("canonical IMF", "4.87"), ("IGIMF constant Z", "3.97"),
+                         ("IGIMF enriched Z", "2.84")):
         tag = f"Table 3, LCDM {budget}"
-        a((tag + " mass", "5.86", velo("LCDM", budget, "M_req_1e14"), 5.86, "equal"))
+        a((tag + " mass", "5.71", velo("LCDM", budget, "M_req_1e14"), 5.71, "equal"))
         a((tag + " /disjoint", disj, velo("LCDM", budget, "over_disjoint"),
            float(disj), "equal"))
-        a((tag + " /cosmic", "1.72", velo("LCDM", budget, "over_cosmic"), 1.72, "equal"))
-    a(("LCDM total mass required", "3.73\\times10^{15}",
-       velo("LCDM", "canonical IMF", "M_total_req_1e14") / 10, 3.73, "equal"))
-    for field, lit in (("over_cosmic_lo", "1.26"), ("over_cosmic_hi", "2.96")):
+        a((tag + " /cosmic", "1.68", velo("LCDM", budget, "over_cosmic"), 1.68, "equal"))
+    a(("LCDM total mass required", "3.64\\times10^{15}",
+       velo("LCDM", "canonical IMF", "M_total_req_1e14") / 10, 3.64, "equal"))
+    a(("LCDM, speed its own mass returns", "2135",
+       velo("LCDM", "with dark matter", "v_2500_kms"), 2135.0, "equal"))
+    for field, lit in (("over_cosmic_lo", "1.40"), ("over_cosmic_hi", "3.48")):
         a((f"LCDM systematic, {field}", lit,
            cell(OUT / "systematic_spans.csv", field, theory="LCDM",
                 budget="canonical IMF"), float(lit), "equal"))
@@ -159,8 +166,8 @@ def build_claims():
     sv = OUT / "subclump_variants.csv"
     a(("a0_eff bound at gamma_U", "5.48",
        cell(sv, "a0_eff_bound_over_a0", variant="held to the bound"), 5.48, "equal"))
-    for variant, ae, m, d, cz in (("held to the bound", 4.61, 1.75, 1.49, 0.51),
-                                  ("subclump left out", 4.17, 1.93, 1.65, 0.57)):
+    for variant, ae, m, d, cz in (("held to the bound", 4.61, 1.56, 1.33, 0.46),
+                                  ("subclump left out", 4.17, 1.72, 1.47, 0.51)):
         for field, lit in (("a0_eff_over_a0", ae), ("M_req_1e14", m),
                            ("over_disjoint", d), ("over_cosmic", cz)):
             a((f"subclump {variant}, {field}", f"{lit}",
@@ -168,25 +175,25 @@ def build_claims():
 
     # --- the systematic carried through, Section 6
     for budget, lo_d, hi_d, lo_c, hi_c in (
-            ("canonical IMF", 0.83, 3.42, 0.29, 1.18),
-            ("IGIMF constant Z", 1.03, 4.20, 0.43, 1.78)):
+            ("canonical IMF", "0.92", "4.20", "0.32", "1.45"),
+            ("IGIMF constant Z", "1.13", "5.16", "0.48", "2.18")):
         for field, lit in (("over_disjoint_lo", lo_d), ("over_disjoint_hi", hi_d),
                            ("over_cosmic_lo", lo_c), ("over_cosmic_hi", hi_c)):
-            a((f"systematic, {budget}, {field}", f"{lit}",
+            a((f"systematic, {budget}, {field}", lit,
                cell(OUT / "systematic_spans.csv", field,
-                    theory="HMG", budget=budget), lit, "equal"))
+                    theory="HMG", budget=budget), float(lit), "equal"))
 
     # --- the impact parameter, Section 6
-    a(("impact parameter, tangential speed", "537",
-       imp["v_tangential_at_quote_kms"], 537.0, "equal"))
-    a(("impact parameter, kinetic fraction", "3.4\\%",
-       100 * imp["kinetic_energy_fraction_tangential"], 3.4, "equal"))
-    a(("impact parameter, radial change", "2.0\\%",
-       -100 * imp["resolved_orbit_change_radial"], 2.0, "equal"))
-    a(("impact parameter, total change", "0.3\\%",
-       -100 * imp["resolved_orbit_change"], 0.3, "equal"))
-    a(("angular momentum", "1.34\\times10^{6}",
-       imp["angular_momentum_kpc_kms"] / 1e6, 1.34, "equal"))
+    a(("impact parameter, tangential speed", "524",
+       imp["v_tangential_at_quote_kms"], 524.0, "equal"))
+    a(("impact parameter, kinetic fraction", "3.3\\%",
+       100 * imp["kinetic_energy_fraction_tangential"], 3.3, "equal"))
+    a(("impact parameter, radial change", "1.7\\%",
+       -100 * imp["resolved_orbit_change_radial"], 1.7, "equal"))
+    a(("impact parameter, margin of the total change", "less than $0.1\\%$",
+       0.1 - 100 * abs(imp["resolved_orbit_change"]), 0.0, "above"))
+    a(("angular momentum", "1.31",
+       imp["angular_momentum_kpc_kms"] / 1e6, 1.31, "equal"))
 
     # --- tau, Section 6 and Appendix A
     a(("Bullet tau", "0.022", tau["Bullet Cluster"], 0.022, "equal"))
@@ -195,106 +202,131 @@ def build_claims():
     floors = [float(r["tau"]) for r in grid]
     masses = [float(r["M_total_Msun"]) for r in grid]
     ratios = [float(r["mass_ratio"]) for r in grid]
-    a(("exclusion limit, low", "0.32", min(floors), 0.32, "equal"))
-    a(("exclusion limit, high", "0.42", max(floors), 0.42, "equal"))
+    a(("exclusion limit, low", "0.30", min(floors), 0.30, "equal"))
+    a(("exclusion limit, high", "0.40", max(floors), 0.40, "equal"))
     a(("exclusion grid, lightest total mass", "10^{14}", np.log10(min(masses)), 14, "equal"))
     a(("exclusion grid, heaviest total mass", "10^{16}", np.log10(max(masses)), 16, "equal"))
     a(("exclusion grid, lowest mass ratio", "mass ratios of $1$ to $10$", min(ratios), 1, "round"))
     a(("exclusion grid, highest mass ratio", "mass ratios of $1$ to $10$", max(ratios), 10, "round"))
-    a(("Bullet below the exclusion limit by", "fifteen",
-       min(floors) / tau["Bullet Cluster"], 15.0, "round"))
+    a(("Bullet below the exclusion limit by", "fourteen",
+       min(floors) / tau["Bullet Cluster"], 14.0, "round"))
 
-    # --- the sub-volume calibration, Appendix A
-    ss = keyed(OUT / "timing_calibration_summary.csv")
-    bins = rows(OUT / "timing_calibration_bins.csv")
-    for q, lit in (("pairs_approaching", "632"), ("pairs_with_orbit", "444"),
-                   ("median", "1.25"), ("tau_min", "0.37"),
-                   ("spearman_tau", "0.53"), ("lower_half_tau_to", "0.74"),
-                   ("lower_half_median", "1.07"), ("lower_half_spearman_tau", "0.17"),
-                   ("lower_half_p_tau", "0.01"), ("spearman_mass", "0.12"),
-                   ("p_mass", "0.01")):
-        a((f"sub-volume, {q}", lit, ss[q], float(lit), "equal"))
-    # "to the limit": the longest orbit found is within 0.001 of tau = 1
-    a(("sub-volume, tau_max", "the limit", ss["tau_max"], 0.999, "above"))
-    a(("sub-volume, lowest bin", "1.03", float(bins[0]["median"]), 1.03, "equal"))
-    a(("sub-volume, highest bin", "3.96", float(bins[-1]["median"]), 3.96, "equal"))
-    # the spread of its lowest bin about its own median, carried as the systematic
-    a(("sub-volume, lowest bin 16% over median", "0.73",
-       ss["lowest_bin_lo_over_median"], 0.73, "equal"))
-    a(("sub-volume, lowest bin 84% over median", "1.20",
-       ss["lowest_bin_hi_over_median"], 1.20, "equal"))
-    a(("sub-volume, centre of the lowest bin within", "5\\%",
-       100 * ss["lowest_bin_centre"], 5.0, "equal"))
-
-    # --- the wider query, Table 1, Section 6 and Appendix A
-    ws = keyed(OUT / "timing_calibration_wide_summary.csv")
-    wb = rows(OUT / "timing_calibration_wide_bins.csv")
-    for q, lit in (("pairs_approaching", "2025"), ("pairs_with_orbit", "1304"),
-                   ("pairs_without_orbit", "721"), ("median", "1.30"),
-                   ("tau_min", "0.36"), ("tau_max", "1.00"),
-                   ("lower_half_tau_to", "0.74"), ("lower_half_spearman_tau", "0.19"),
-                   ("low_z_z_from", "0.2"), ("low_z_z_to", "0.55"),
-                   ("low_z_third_1_median", "1.04"), ("low_z_third_2_median", "1.20"),
-                   ("low_z_third_3_median", "2.03"), ("high_z_third_1_median", "1.08"),
-                   ("high_z_third_2_median", "1.37"), ("high_z_third_3_median", "2.86"),
-                   ("turnaround_vs_freefall_median_pct", "1.4"),
-                   ("turnaround_vs_freefall_max_pct", "4.4")):
-        a((f"wider query, {q}", lit, ws[q], float(lit), "equal"))
-    # the pairs without a single-turnaround orbit all lie beyond tau = 1
-    a(("wider query, no orbit only beyond", "\\tau>1",
-       ws["pairs_without_orbit_tau_min"], 1.0, "above"))
-    a(("wider query, lower-half p", "6\\times10^{-7}",
-       ws["lower_half_p_tau"], 6e-7, "sig1"))
-    for i, lit in enumerate(("1.04", "1.13", "1.18", "1.42", "1.79", "4.25")):
+    # --- the calibration over the sub-volume, the wider query and the pairs of the
+    # wider query outside the sub-volume, Table 1, Sections 6 and 7 and Appendix A
+    ss, ws, os_ = (keyed(OUT / f"timing_calibration{t}_summary.csv")
+                   for t in ("", "_wide", "_outside"))
+    bins, wb, ob = (rows(OUT / f"timing_calibration{t}_bins.csv")
+                    for t in ("", "_wide", "_outside"))
+    for name, table, quoted in (
+            ("sub-volume", ss,
+             (("pairs_approaching", "632"), ("pairs_with_orbit", "504"),
+              ("median", "1.04"), ("lower_half_tau_to", "0.78"),
+              ("lower_half_median", "0.92"), ("lower_half_spearman_tau", "0.08"),
+              ("lower_half_p_tau", "0.23"), ("spearman_mass", "0.09"),
+              ("p_mass", "0.05"))),
+            ("wider query", ws,
+             (("pairs_approaching", "2025"), ("pairs_with_orbit", "1569"),
+              ("pairs_without_orbit", "456"), ("median", "1.04"),
+              ("tau_min", "0.36"), ("tau_max", "1.25"),
+              ("lower_half_tau_to", "0.80"), ("lower_half_spearman_tau", "0.08"),
+              ("lower_half_p_tau", "0.03"), ("low_z_z_from", "0.2"),
+              ("low_z_z_to", "0.58"), ("low_z_third_1_median", "0.92"),
+              ("low_z_third_2_median", "1.03"), ("low_z_third_3_median", "1.55"),
+              ("high_z_third_1_median", "0.93"), ("high_z_third_2_median", "0.98"),
+              ("high_z_third_3_median", "1.75"))),
+            ("outside the sub-volume", os_,
+             (("pairs_approaching", "1393"), ("pairs_with_orbit", "1065"),
+              ("median", "1.04"), ("lower_half_tau_to", "0.80"),
+              ("lower_half_median", "0.94"), ("lower_half_spearman_tau", "0.04"),
+              ("lower_half_p_tau", "0.36"), ("spearman_mass", "0.00"),
+              ("p_mass", "0.87")))):
+        for q, lit in quoted:
+            a((f"{name}, {q}", lit, table[q], float(lit), "equal"))
+    a(("wider query, lowest range against redshift, margin of the change",
+       "changes by less than $1\\%$ with redshift",
+       1.0 - 100 * abs(ws["high_z_third_1_median"] / ws["low_z_third_1_median"] - 1),
+       0.0, "above"))
+    a(("wider query, no orbit only beyond", "\\tau>1.1",
+       ws["pairs_without_orbit_tau_min"], 1.1, "above"))
+    for i, lit in enumerate(("0.91", "0.97", "0.98", "1.02", "1.26", "3.03")):
         a((f"wider query, bin {i + 1} median", lit,
            float(wb[i]["median"]), float(lit), "equal"))
-    for k, lit in ((1, "4\\%"), (2, "14\\%"), (3, "41\\%")):
-        a((f"wider query, range {k} across redshift", lit,
-           100 * (ws[f"high_z_third_{k}_median"] / ws[f"low_z_third_{k}_median"] - 1),
-           float(lit.split("\\")[0]), "equal"))
-
-    # --- the pairs of the wider query outside the sub-volume, Section 7 and Appendix A
-    os_ = keyed(OUT / "timing_calibration_outside_summary.csv")
-    ob = rows(OUT / "timing_calibration_outside_bins.csv")
-    for q, lit in (("pairs_approaching", "1393"), ("pairs_with_orbit", "860"),
-                   ("median", "1.31"), ("spearman_tau", "0.56"),
-                   ("lower_half_tau_to", "0.74"), ("lower_half_median", "1.10"),
-                   ("lower_half_spearman_tau", "0.21"),
-                   ("spearman_mass", "0.01"), ("p_mass", "0.67"),
-                   ("lowest_bin_lo_over_median", "0.81"),
-                   ("lowest_bin_hi_over_median", "1.23")):
-        a((f"outside the sub-volume, {q}", lit, os_[q], float(lit), "equal"))
-    a(("outside the sub-volume, lower-half p", "p=10^{-5}",
-       os_["lower_half_p_tau"], 1e-5, "sig1"))
-    a(("outside the sub-volume, lowest bin", "1.04", float(ob[0]["median"]), 1.04, "equal"))
-    a(("outside the sub-volume, highest bin", "4.28", float(ob[-1]["median"]), 4.28, "equal"))
+    for name, b, low, high in (("sub-volume", bins, "0.92", "3.21"),
+                               ("outside the sub-volume", ob, "0.90", "2.96")):
+        a((f"{name}, lowest bin", low, float(b[0]["median"]), float(low), "equal"))
+        a((f"{name}, highest bin", high, float(b[-1]["median"]), float(high), "equal"))
+    # the lowest bin of the sub-volume, carried as the systematic, and that of the others
+    for name, b, lo, hi in (("sub-volume", bins, "0.66", "1.11"),
+                            ("outside the sub-volume", ob, "0.72", "1.11")):
+        a((f"{name}, lowest bin 16%", lo, float(b[0]["pct16"]), float(lo), "equal"))
+        a((f"{name}, lowest bin 84%", hi, float(b[0]["pct84"]), float(hi), "equal"))
+    a(("sub-volume, centre of the lowest bin within", "4\\%",
+       100 * ss["lowest_bin_centre"], 4.0, "round"))
+    offsets = [100 * (1 - float(b[0]["median"])) for b in (bins, ob)]
+    a(("measured below predicted at the lowest tau, least", "$8$ to $10\\%$",
+       min(offsets), 8.0, "round"))
+    a(("measured below predicted at the lowest tau, most", "$8$ to $10\\%$",
+       max(offsets), 10.0, "round"))
+    a(("measured below predicted in the sub-volume", "$8\\%$ below the predicted",
+       offsets[0], 8.0, "round"))
+    a(("trend toward short orbits, smaller p of the two subsets", "not significant",
+       min(ss["lower_half_p_tau"], os_["lower_half_p_tau"]), 0.05, "above"))
     for q in ("pairs_approaching", "pairs_with_orbit"):
         a((f"the two subsets add up to the wider query, {q}", "pairs outside it",
            ss[q] + os_[q] - ws[q], 0, "round"))
-    # the margin left below the stated 5 per cent
-    a(("unbiased at the lowest tau to within", "within $5\\%$ in both subsets",
-       5.0 - 100 * max(abs(float(b[0]["median"]) - 1) for b in (bins, ob)), 0.0, "above"))
     a(("z of the Bullet inside the range of the other pairs", "inside the range of the other pairs",
        par("bullet.redshift") - min(float(r["z_mean"]) for r in rows(
            OUT / "timing_calibration_outside_pairs.csv")), 0.0, "above"))
 
-    # --- the lower-half trend carried to the Bullet, Section 7
+    # --- the orbit: starting redshift and growing masses, Section 6 and Appendix A
+    osn = {r["variant"]: r for r in rows(OUT / "orbit_sensitivity.csv")}
+    base = osn["constant mass"]
+    speeds = [k for k in base if k.startswith("v_bullet_kms")]
+
+    def moved(variant):
+        return [100 * (float(osn[variant][k]) / float(base[k]) - 1) for k in speeds]
+
+    a(("starting redshift, margin of the change", "less than $0.2\\%$",
+       0.2 - max(abs(x) for v in osn if v.startswith("start") for x in moved(v)),
+       0.0, "above"))
+    a(("constant mass, lowest sixth", "0.91", float(base["range_1_median"]), 0.91, "equal"))
+    for alpha, lit in (("0.5", "1.38"), ("1.5", "2.75")):
+        a((f"growing mass, alpha = {alpha}, lowest sixth", lit,
+           float(osn[f"growth, alpha = {alpha}"]["range_1_median"]), float(lit), "equal"))
+    a(("constant mass, lower-half trend", "0.08", float(base["spearman_tau"]), 0.08, "equal"))
+    a(("growing mass, lower-half trend", "0.59",
+       float(osn["growth, alpha = 0.5"]["spearman_tau"]), 0.59, "equal"))
+    for alpha, lit in (("0.5", 10), ("1.5", 23)):
+        a((f"growing mass, alpha = {alpha}, speed at the Bullet", "$10$ to $23\\%$",
+           -moved(f"growth, alpha = {alpha}")[0], lit, "round"))
+
+    # --- the requirements at the ratios the calibration leaves open, Sections 6 and 7
     ex = [float(r["ratio_at_bullet"]) for r in rows(OUT / "tau_extrapolation.csv")]
-    a(("straight line at the Bullet, lowest", "0.48", min(ex), 0.48, "equal"))
-    a(("straight line at the Bullet, highest", "0.88", max(ex), 0.88, "equal"))
-    a(("straight lines fitted", "eight lines", len(ex), 8, "round"))
-    # the systematic ends above the canonical threshold only "near" it: 0.73 against 0.77
+    a(("straight line at the Bullet, lowest", "0.70", min(ex), 0.70, "equal"))
+    a(("straight line at the Bullet, highest", "0.85", max(ex), 0.85, "equal"))
+    a(("straight line at the Bullet, mean", "0.78", float(np.mean(ex)), 0.78, "equal"))
+    a(("ways of fitting each subset", "in four ways", len(ex) / 2, 4, "round"))
+    br = OUT / "requirement_by_ratio.csv"
+    for case, can, cz in (("lowest bin, median", "0.54", "0.82"),
+                          ("straight lines, highest", "0.68", "1.03"),
+                          ("straight lines, mean", "0.87", "1.32"),
+                          ("straight lines, lowest", "1.21", "1.83")):
+        a((f"canonical requirement, {case}", can,
+           cell(br, "over_cosmic", case=case, theory="HMG", budget="canonical IMF"),
+           float(can), "equal"))
+        a((f"constant-Z requirement, {case}", cz,
+           cell(br, "over_cosmic", case=case, theory="HMG", budget="IGIMF constant Z"),
+           float(cz), "equal"))
+    for theory, lo, hi in (("MOND", "2.73", "4.66"), ("LCDM", "2.22", "3.13")):
+        for case, lit in (("straight lines, highest", lo), ("straight lines, lowest", hi)):
+            a((f"{theory} requirement, {case}", lit,
+               cell(br, "over_cosmic", case=case, theory=theory), float(lit), "equal"))
     ct = OUT / "cosmic_threshold.csv"
-    a(("cosmic budget reached, canonical", "0.77",
-       cell(ct, "ratio_at_cosmic", budget="canonical IMF"), 0.77, "equal"))
-    a(("cosmic budget reached, constant Z", "0.89",
-       cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z"), 0.89, "equal"))
-    th_can = cell(ct, "ratio_at_cosmic", budget="canonical IMF")
-    th_z = cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z")
-    a(("lines below the canonical threshold", "six of the eight",
-       sum(x < th_can for x in ex), 6, "round"))
-    a(("lines below the constant-Z threshold", "all eight",
-       sum(x < th_z for x in ex), 8, "round"))
+    a(("cosmic budget reached, canonical", "0.75",
+       cell(ct, "ratio_at_cosmic", budget="canonical IMF"), 0.75, "equal"))
+    a(("cosmic budget reached, constant Z", "0.86",
+       cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z"), 0.86, "equal"))
+
     # --- the Bullet-like pairs, Table 1 and Appendix B
     pab = keyed(OUT / "pair_abundance_summary.csv")
     for q, lit in (("z_from", "0.07"), ("z_to", "1.40"), ("volume_Gpch3", "14.65"),
@@ -317,19 +349,10 @@ def build_claims():
 
     # --- holding the acceleration scale fixed along the orbit, Section 6
     vic = [r for r in rows(OUT / "vicinity_sensitivity.csv")
-           if r["r_vic_kpc"] in ("inf", "8000.0", "16000.0")]
+           if r["r_vic_kpc"] and float(r["r_vic_kpc"]) > float(r["r_max_kpc"])]
     gains = [100 * (float(r["over_constant"]) - 1) for r in vic]
-    a(("radial scale, lowest gain", "2", min(gains), 2.0, "equal"))
-    a(("radial scale, highest gain", "4", max(gains), 4.0, "equal"))
-
-    sp = OUT / "systematic_spans.csv"
-    a(("systematic carried, low", "0.73",
-       cell(sp, "ratio_lo", theory="HMG", budget="canonical IMF"), 0.73, "equal"))
-    a(("systematic carried, high", "1.20",
-       cell(sp, "ratio_hi", theory="HMG", budget="canonical IMF"), 1.20, "equal"))
-    a(("systematic, canonical above the cosmic mass by", "18\\%",
-       100 * (cell(sp, "over_cosmic_hi", theory="HMG", budget="canonical IMF") - 1),
-       18.0, "equal"))
+    a(("radial scale, lowest gain", "1.5", min(gains), 1.5, "equal"))
+    a(("radial scale, highest gain", "5.2", max(gains), 5.2, "equal"))
 
     # --- the KiDS comparison, Section 4 and the abstract
     kf = rows(OUT / "kids_fields.csv")
@@ -419,6 +442,9 @@ def check(claims, tex):
             # quoted to one significant figure, as m\times10^k
             ok = float(f"{got:.0e}") == want
             note = f"{got:.4g} -> {float(f'{got:.0e}'):g} vs {want:g}"
+        elif mode == "near":
+            ok = abs(got - want) < 1e-9
+            note = f"{got:g} vs {want:g}"
         elif mode == "above":
             # a qualitative bound: the smallest value must clear it
             ok = got > want

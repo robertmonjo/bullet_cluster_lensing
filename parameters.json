@@ -34,11 +34,6 @@
       "value": 0.157,
       "unit": "1",
       "source": "Planck Collaboration 2020, A&A 641, A6: Omega_b / Omega_m"
-    },
-    "a_background": {
-      "value": 0.5,
-      "unit": "1",
-      "source": "scale factor at which the background term of the timing equation is evaluated; near turnaround for this mass and separation"
     }
   },
   "bullet": {
@@ -104,6 +99,55 @@
       ],
       "unit": "kpc",
       "source": "the two apertures whose annuli do not overlap when paired as in Zhang et al. 2026, Appendix C"
+    }
+  },
+  "timing": {
+    "start_redshift": {
+      "value": 100.0,
+      "unit": "1",
+      "source": "redshift at which the orbit of the timing equation leaves the Hubble flow, with zero peculiar velocity"
+    },
+    "step_fraction": {
+      "value": 0.03,
+      "unit": "1",
+      "source": "integration step of the orbit over the time-scale r/|v|"
+    },
+    "step_max": {
+      "value": 0.03,
+      "unit": "Gyr",
+      "source": "largest integration step of the orbit"
+    },
+    "grid_orbits": {
+      "value": 9,
+      "unit": "1",
+      "source": "orbits integrated together in each refinement of the initial separation"
+    },
+    "grid_rounds": {
+      "value": 8,
+      "unit": "1",
+      "source": "refinements of the bracket on the initial separation, each narrowing it by grid_orbits - 1"
+    },
+    "start_redshifts_tested": {
+      "value": [
+        30.0,
+        1000.0
+      ],
+      "unit": "1",
+      "source": "alternatives to start_redshift, run_orbit_sensitivity.py"
+    },
+    "growth_rates_tested": {
+      "value": [
+        0.5,
+        1.0,
+        1.5
+      ],
+      "unit": "1",
+      "source": "Angus and McGaugh 2008, MNRAS 383, 417: assembly rates alpha applied to the Bullet Cluster, after Wechsler et al. 2002"
+    },
+    "growth_floor": {
+      "value": 0.02,
+      "unit": "1",
+      "source": "Angus and McGaugh 2008, MNRAS 383, 417: smallest fraction of the final mass kept in the assembly history"
     }
   },
   "shock": {

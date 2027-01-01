@@ -21,7 +21,7 @@ python run_pair_abundance.py --pairs ../data/raw/mice_bullet_like_pairs.csv \
        --out-prefix ../outputs/pair_abundance
 ```
 
-Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv` and `timing_calibration_bins.csv`, `run_tau_floor.py` reads the pairs and bins of the three calibration runs, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
+Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` and `run_predict_s.py` need the Plummer fits, `run_collision_velocity.py` and `run_predict_s.py` read `a0eff.csv`, `run_collision_velocity.py` also reads `baryon_reference.csv`, `timing_calibration_bins.csv` and the `tau_extrapolation.csv` of `run_tau_floor.py`, which reads the pairs and bins of the three calibration runs, `run_vicinity_sensitivity.py` and `run_orbit_sensitivity.py` read `collision_velocity.csv`, `run_numerics_convergence.py` exercises the field at the vicinity parameters in `predict_s.csv`, `run_carry_field.py` reads both `a0eff.csv` and the pair table that `run_pair_abundance.py` writes, `run_phantom_3d.py` and `make_figures.py` read `three_way_comparison.csv`, and `make_figures.py` also needs the phantom-density grid. `verify_results.py` runs them in an order that satisfies all of it.
 
 ## What each script does
 
@@ -41,12 +41,14 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
 | `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |
 | `run_baryon_reference.py` | the baryons measured around the three cores, counted once: the published apertures overlap |
-| `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, and the impact-parameter correction |
+| `timing_orbit.py` | the orbit of the timing argument, integrated from the Hubble flow along the expanding background, and the free-fall crossing time used to sort pairs |
+| `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, the same at the speed ratios the calibration leaves open, and the impact-parameter correction |
 | `run_vicinity_sensitivity.py` | what holding the acceleration scale fixed along the orbit costs, against the scale left radial |
+| `run_orbit_sensitivity.py` | the same orbits started at other redshifts, and with masses that grow along the orbit, on the halo pairs and at the Bullet |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |
 | `run_carry_field.py` | the same pairs extrapolated under the Milgromian and hyperconical fields, which shows that the Newtonian extrapolation is the consistent one |
-| `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the orbital time-scale; `--sample wide` repeats it over the wider query, and `--sample outside` over the pairs of the wider query that are not in the sub-volume |
-| `run_tau_floor.py` | the orbital time-scale of the Bullet, the lower limit halo exclusion puts on it, and where a straight line through the lower half of each calibration sample would put the ratio at the Bullet |
+| `run_timing_calibration.py` | calibrates the timing argument against the halo catalogue: measured against predicted approach speed, binned in the free-fall crossing time over the age of the universe; `--sample wide` repeats it over the wider query, and `--sample outside` over the pairs of the wider query that are not in the sub-volume |
+| `run_tau_floor.py` | the same time-scale for the Bullet, the lower limit halo exclusion puts on it, and where a straight line through the lower half of each calibration sample would put the ratio at the Bullet |
 | `make_figures.py` | Fig. 1 of the paper, the total surface density of the three cores in MOND |
 | `verify_manuscript.py` | every number quoted in the prose of `main.tex`, against the output field that produces it |
 
@@ -72,7 +74,7 @@ python scripts/run_timing_calibration.py --sample wide --catalogue CATALOGUE.par
 python scripts/run_pair_abundance.py --catalogue CATALOGUE.parquet --save-selection
 ```
 
-The systematic quoted in the paper is taken from the lowest bin of the sub-volume; the pairs of the wider query outside the sub-volume, which cover the redshift of the Bullet, check that spread.
+The systematic quoted in the paper is the 16 to 84 per cent range of the lowest bin of the sub-volume; the pairs of the wider query outside the sub-volume, which cover the redshift of the Bullet, check that spread.
 
 ## Outputs
 

@@ -20,21 +20,18 @@ Newtonian gravity gives the total mass required, and its baryonic share is taken
 as the cosmic fraction f_b of that total.  Each requirement is then tabulated
 against the baryons measured under each of the three budgets.
 
-Timing argument (Kahn & Woltjer 1959).  A bound pair separates from zero at t = 0,
-decouples from the Hubble flow, turns around at r_max and falls back:
-
-    d^2 r / dt^2 = -g(r) + (adotdot/a) r ,
-    adotdot/a = -H_0^2 [ Omega_m / (2 a^3) - Omega_Lambda ] .
-
-Requiring t_out(0 -> r_max) + t_in(r_max -> r_now) to equal the age of the
-universe at z = 0.296 fixes r_max, and the speed follows.  This is a prediction,
-not a bound: the bound is what one gets by dropping the outward leg, which nearly
-doubles the time available and inflates every entry.
+Timing argument (Kahn & Woltjer 1959).  A bound pair leaves the Hubble flow, turns
+around at r_max and falls back; timing_orbit.py integrates that orbit along the
+expanding background.  Requiring the pair to be at its present separation on the
+return leg, at the age of the universe at z = 0.296 less the time since pericentre,
+fixes r_max, and the speed follows.  This is a prediction, not a bound: the bound is
+what one gets by dropping the outward leg, which nearly doubles the time available
+and inflates every entry.
 
 Angular momentum.  The collision is not head-on.  With L = b v_peri for the
-measured impact parameter, the radial equation gains L^2/r^3 and the speed at the
-quoted separation gains a tangential part.  Both are evaluated rather than assumed
-negligible; see the final block of output.
+measured impact parameter, the radial equation of the return leg gains L^2/r^3 and the
+speed at the quoted separation gains a tangential part.  Both are evaluated rather
+than assumed negligible; see the final block of output.
 
 The canonical subclump.  With the saturation angle at gamma_U the scale cannot
 exceed 2 (c/t_0) cos(gamma_U)/gamma_U, and the canonical subclump value lies above
@@ -48,6 +45,9 @@ Outputs
                                    systematic
   outputs/cosmic_threshold.csv     the ratio of measured to predicted speed below
                                    which HMG needs more than the cosmic baryonic mass
+  outputs/requirement_by_ratio.csv the requirements if that ratio, at the Bullet, were
+                                   the one of the lowest bin or of the straight lines
+                                   of run_tau_floor.py
   outputs/impact_parameter.csv
 """
 
@@ -58,20 +58,19 @@ from pathlib import Path
 
 import numpy as np
 from scipy.integrate import quad
-from scipy.optimize import brentq
+from scipy.interpolate import PchipInterpolator
 
-from parameters import G, KPC_OVER_KMS_TO_GYR, KPC_PER_MPC, par
+from parameters import G, par
 from mond_lensing import A0
 from hmg_lensing import C_OVER_T0, q_projective
 from run_hmg_w import fit_baryon_plummer, read_csv
+from timing_orbit import Background, solve
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
 
 # ---------------------------------------------------------------- cosmology
-H0_KMS_MPC = par("cosmology.H0")
-OMEGA_M, OMEGA_L = par("cosmology.Omega_m"), par("cosmology.Omega_Lambda")
-H0 = H0_KMS_MPC / KPC_PER_MPC
+BACKGROUND = Background(par("cosmology.H0"), par("cosmology.Omega_m"))
 Z_OBS = par("bullet.redshift")
 
 R_NOW = par("bullet.separation_now")               # kpc
@@ -88,20 +87,24 @@ BUDGET_COL = {"canonical IMF": 2, "IGIMF constant Z": 4, "IGIMF enriched Z": 5}
 CORES = ("south", "north", "sub")
 
 
-def read_systematic():
-    """Spread of the lowest tau bin of the timing calibration, about its own median.
+def read_lowest_bin():
+    """Ratio of measured to predicted speed in the lowest tau bin of the calibration.
 
-    The calibration runs on the halo pairs redistributed with this package, so
-    the systematic carried to the Bullet is recomputed from what is shipped
-    rather than read from a summary of a query that is not.  The bin median is
-    divided out because what the Bullet inherits is the pair-to-pair spread, not
-    the offset of the sub-volume the bin is drawn from.
+    Its 16th and 84th percentiles and its median.  The calibration runs on the halo
+    pairs redistributed with this package, so what is carried to the Bullet is
+    recomputed from what is shipped.  The percentiles are taken as they are and not
+    about the median, so the offset of the bin is carried together with its spread.
     """
     with open(OUT / "timing_calibration_bins.csv", encoding="utf-8") as fh:
         bins = list(csv.DictReader(fh))
     low = min(bins, key=lambda b: float(b["tau_from"]))
-    median = float(low["median"])
-    return float(low["pct16"]) / median, float(low["pct84"]) / median
+    return float(low["pct16"]), float(low["median"]), float(low["pct84"])
+
+
+def read_lines():
+    """The same ratio extended to the Bullet by the straight lines of run_tau_floor.py."""
+    with open(OUT / "tau_extrapolation.csv", encoding="utf-8") as fh:
+        return [float(r["ratio_at_bullet"]) for r in csv.DictReader(fh)]
 
 
 def read_baryon_reference():
@@ -125,24 +128,8 @@ def read_a0eff():
     return {b: tuple(by_core[(b, c)] for c in CORES) for b in budgets}
 
 
-def hubble(z):
-    return H0 * np.sqrt(OMEGA_M * (1 + z) ** 3 + OMEGA_L)
-
-
 def age_gyr(z):
-    val, _ = quad(lambda zz: 1.0 / ((1 + zz) * hubble(zz)), z, np.inf, limit=200)
-    return val * KPC_OVER_KMS_TO_GYR
-
-
-def a_cosmo(r_kpc, a=par("cosmology.a_background")):
-    """(adotdot/a) r in (km/s)^2/kpc; positive is outward.
-
-    The background term is evaluated at a fixed scale factor rather than along the
-    orbit: it grows with r, so it is largest near turnaround, which falls near that
-    epoch.  Integrating it at the pair's own redshift instead moves the required
-    masses by at most ten per cent.
-    """
-    return -(H0**2) * (OMEGA_M / (2 * a**3) - OMEGA_L) * r_kpc
+    return float(BACKGROUND.age(z))
 
 
 # ------------------------------------------------------------------ fields
@@ -161,44 +148,43 @@ def g_hmg(r, M, a0_eff):
 
 
 # --------------------------------------------------------------- the orbit
-def speed(r, r_max, gfunc, L=0.0, background=None):
-    bg = a_cosmo if background is None else background
-    r = np.atleast_1d(np.asarray(r, float))
-    out = np.empty_like(r)
-    for i, rr in enumerate(r):
-        if rr >= r_max:
-            out[i] = 0.0
-            continue
-        val, _ = quad(lambda x: gfunc(x) - bg(x), rr, r_max, limit=200)
-        v2 = 2.0 * val + L**2 * (1.0 / r_max**2 - 1.0 / rr**2)
-        out[i] = np.sqrt(max(v2, 0.0))
-    return out if out.size > 1 else float(out[0])
+def v_at(gfunc, t_orbit, r=R_V, L=0.0):
+    """Infall speed at r of the orbit that reaches R_NOW after t_orbit, and its r_max.
+
+    r = None gives the speed at R_NOW itself.
+
+    gfunc(r) may return one field or one per row; the speeds come back in that shape.
+    """
+    n = np.shape(gfunc(np.ones((1, 1))))[0]
+    v, r_max = solve(lambda x, a: gfunc(x), BACKGROUND, np.full(n, t_orbit),
+                     np.full(n, R_NOW), r_at=r, L=L)
+    return (float(v[0]), float(r_max[0])) if n == 1 else (v, r_max)
 
 
-def travel_time(r_max, r_a, r_b, gfunc, L=0.0, background=None):
-    """Time between r_a and r_b on one branch, in Gyr."""
-    def integrand(u):
-        r = r_max * (1.0 - u * u)
-        v = speed(r, r_max, gfunc, L, background)
-        return 0.0 if v <= 0 else (2.0 * r_max * u) / v
+class Requirement:
+    """Mass at which the speed at R_V takes a given value, under one field.
 
-    ua = np.sqrt(max(1.0 - r_a / r_max, 0.0))
-    ub = np.sqrt(max(1.0 - r_b / r_max, 0.0))
-    val, _ = quad(integrand, min(ua, ub), max(ua, ub), limit=200)
-    return val * KPC_OVER_KMS_TO_GYR
+    The speed is computed on a grid of masses and the inverse interpolated.  Below
+    some mass no orbit brings the pair to R_NOW in time, and those masses are left
+    out.  The mass is baryonic for the modified theories and total (dark halo
+    included) for LCDM.
+    """
 
+    def __init__(self, field, t_orbit, m_lo=5e13, m_hi=5e15, n=121):
+        self.field, self.t_orbit = field, t_orbit
+        masses = np.geomspace(m_lo, m_hi, n)
+        v, _ = v_at(lambda r: field(r, masses[:, None]), t_orbit)
+        ok = np.isfinite(v)
+        self.v_range = v[ok].min(), v[ok].max()
+        self._log_mass = PchipInterpolator(np.log(v[ok]), np.log(masses[ok]))
 
-def solve_rmax(gfunc, t_budget, L=0.0, r_floor=1.0):
-    def elapsed(r_max):
-        return (travel_time(r_max, r_floor, r_max, gfunc, L)
-                + travel_time(r_max, R_NOW, r_max, gfunc, L))
+    def mass(self, v_target=V_REQ):
+        if not self.v_range[0] <= v_target <= self.v_range[1]:
+            raise RuntimeError("no mass on the grid reaches the required velocity")
+        return float(np.exp(self._log_mass(np.log(v_target))))
 
-    return brentq(lambda R: elapsed(R) - t_budget, 1.2 * R_V, 60.0 * KPC_PER_MPC, xtol=1.0)
-
-
-def v_at(gfunc, t_budget, L=0.0, r_floor=1.0):
-    r_max = solve_rmax(gfunc, t_budget, L, r_floor)
-    return speed(R_V, r_max, gfunc, L), r_max
+    def speed(self, mass):
+        return v_at(lambda r: self.field(r, mass), self.t_orbit)[0]
 
 
 # ------------------------------------------------------------- the baryons
@@ -241,29 +227,11 @@ def main():
     print("  Masses in 1e14 Msun. The fitted scale radius lies beyond the data, so the")
     print("  asymptote is an extrapolation artefact, not a measurement. Hence the inversion.\n")
 
-    def solve_Mbar(make_g, v_target=V_REQ, m_lo=5e13, m_hi=5e15):
-        """Total mass for which v(2.5 Mpc) equals the observed value.
-
-        Below some mass the pair cannot have fallen from rest to 720 kpc within
-        the age of the universe at all, and no turnaround radius exists; the grid
-        scan locates the bracket rather than assuming one.  The mass is baryonic
-        for the modified theories and total (dark halo included) for LCDM, which
-        needs the wider grid.
-        """
-        def miss(M):
-            return v_at(make_g(M), t_budget)[0] - v_target
-
-        grid = np.geomspace(m_lo, m_hi, 40)
-        vals = []
-        for M in grid:
-            try:
-                vals.append((M, miss(M)))
-            except ValueError:
-                continue
-        for (Ma, fa), (Mb_, fb_) in zip(vals, vals[1:]):
-            if fa * fb_ <= 0:
-                return brentq(miss, Ma, Mb_, xtol=1e11)
-        raise RuntimeError("no baryonic mass reaches the required velocity")
+    a0eff = read_a0eff()
+    hmg = {label: Requirement(lambda r, M, e=float(np.mean(a0eff[label])): g_hmg(r, M, e * A0),
+                              t_budget) for label in BUDGET_COL}
+    mond = Requirement(g_mond, t_budget)
+    lcdm = Requirement(g_lcdm, t_budget, m_lo=5e14, m_hi=5e16)
 
     rows = []
     print(f"Baryonic mass required for {V_REQ:.0f} km/s at 2.5 Mpc")
@@ -272,7 +240,7 @@ def main():
                                ref["M_union_1e14"])
     print(f"{'theory / budget':<34}{'a0_eff':>9}{'M_req':>9}{'/sum':>8}"
           f"{'/disj':>7}{'/union':>8}{'f_b':>8}{'/cosmic':>9}")
-    v_lcdm, rmax = v_at(lambda r: g_lcdm(r, M_LCDM), t_budget)
+    v_lcdm = lcdm.speed(M_LCDM)
     print(f"{'LCDM, its own total mass':<34}{'-':>9}{M_LCDM/1e14:>9.2f}{'-':>8}"
           f"{'':>6}gives {v_lcdm:.0f} km/s ({v_lcdm/V_REQ-1:+.0%})")
     rows.append({"theory": "LCDM", "budget": "with dark matter", "a0_eff_over_a0": "",
@@ -285,7 +253,7 @@ def main():
     # whose baryonic share is the cosmic fraction.  Like the Milgromian one, the
     # requirement is the same under every budget; only the measured baryons it is
     # compared against change.
-    M_tot = solve_Mbar(lambda M: (lambda r: g_lcdm(r, M)), m_lo=5e14, m_hi=5e16)
+    M_tot = lcdm.mass()
     Mreq = F_B_COSMIC * M_tot
     fb = Mreq / M_LCDM
     key = "IGIMF constant Z"
@@ -306,7 +274,7 @@ def main():
     # a_0 is universal, so Milgromian dynamics needs the same mass under every
     # budget; what differs is the measured baryons it is compared against, so
     # the ratio is tabulated once per budget as the manuscript quotes it.
-    Mreq = solve_Mbar(lambda M: (lambda r: g_mond(r, M)))
+    Mreq = mond.mass()
     fb = Mreq / M_LCDM
     print(f"{'MOND (a_0 universal)':<34}{1.00:>9.2f}{Mreq/1e14:>9.2f}"
           f"{Mreq/M_SEEN[key]:>8.2f}{Mreq/M_DISJ[key]:>7.2f}{Mreq/M_UNION[key]:>8.2f}"
@@ -321,10 +289,9 @@ def main():
                      "over_union": Mreq / M_UNION[label],
                      "over_cosmic": fb / F_B_COSMIC})
 
-    a0eff = read_a0eff()
     for label in BUDGET_COL:
         ae = float(np.mean(a0eff[label]))
-        Mreq = solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)))
+        Mreq = hmg[label].mass()
         fb = Mreq / M_LCDM
         print(f"{'HMG, ' + label:<34}{ae:>9.2f}{Mreq/1e14:>9.2f}"
               f"{Mreq/M_SEEN[label]:>8.2f}{Mreq/M_DISJ[label]:>7.2f}"
@@ -348,7 +315,7 @@ def main():
     for name, cores in (("held to the bound", (south, north, min(sub, bound))),
                         ("subclump left out", (south, north))):
         ae = float(np.mean(cores))
-        Mreq = solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)))
+        Mreq = Requirement(lambda r, M, e=ae: g_hmg(r, M, e * A0), t_budget).mass()
         variants.append({"variant": name, "a0_eff_bound_over_a0": bound,
                          "a0_eff_over_a0": ae, "M_req_1e14": Mreq / 1e14,
                          "over_disjoint": Mreq / M_DISJ[label],
@@ -363,15 +330,13 @@ def main():
     print(f"written: {OUT / 'subclump_variants.csv'}")
 
     # ---------------------------------- the systematic the calibration implies
-    lo, hi = read_systematic()
-    print(f"\nCarrying the calibration systematic through, "
-          f"{lo - 1:+.0%} to {hi - 1:+.0%} on each speed")
+    lo, mid, hi = read_lowest_bin()
+    print(f"\nCarrying the calibration through: measured over predicted speed "
+          f"{lo:.2f} to {hi:.2f}, median {mid:.2f}")
     print(f"{'theory, budget':<30}{'M_req/1e14':>20}{'/M_meas':>16}{'/M_cosmic':>16}")
     spans = []
     # LCDM: total mass at each end of the systematic, its baryonic share f_b of it
-    ends = [F_B_COSMIC * solve_Mbar(lambda M: (lambda r: g_lcdm(r, M)),
-                                    v_target=V_REQ / f, m_lo=5e14, m_hi=5e16)
-            for f in (hi, lo)]
+    ends = [F_B_COSMIC * lcdm.mass(V_REQ / f) for f in (hi, lo)]
     m_lo, m_hi = min(ends), max(ends)
     for label in BUDGET_COL:
         print(f"{'LCDM, ' + label:<30}{m_lo / 1e14:>10.2f}{m_hi / 1e14:>10.2f}"
@@ -388,9 +353,7 @@ def main():
                       "over_cosmic_lo": m_lo / M_LCDM / F_B_COSMIC,
                       "over_cosmic_hi": m_hi / M_LCDM / F_B_COSMIC})
     for label in BUDGET_COL:
-        ae = float(np.mean(a0eff[label]))
-        ends = [solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)),
-                           v_target=V_REQ / f) for f in (hi, lo)]
+        ends = [hmg[label].mass(V_REQ / f) for f in (hi, lo)]
         m_lo, m_hi = min(ends), max(ends)
         print(f"{'HMG, ' + label:<30}{m_lo / 1e14:>10.2f}{m_hi / 1e14:>10.2f}"
               f"{m_lo / M_SEEN[label]:>8.2f}{m_hi / M_SEEN[label]:>8.2f}"
@@ -421,14 +384,7 @@ def main():
           "baryonic mass")
     thresholds = []
     for label in ("canonical IMF", "IGIMF constant Z"):
-        ae = float(np.mean(a0eff[label]))
-
-        def excess(f, e=ae):
-            m = solve_Mbar(lambda M: (lambda r: g_hmg(r, M, e * A0)),
-                           v_target=V_REQ / f)
-            return m / M_COSMIC - 1.0
-
-        f_c = brentq(excess, 0.6, 1.2, xtol=1e-4)
+        f_c = V_REQ / hmg[label].speed(M_COSMIC)
         print(f"  {label:<20} {f_c:.3f}")
         thresholds.append({"theory": "HMG", "budget": label, "ratio_at_cosmic": f_c})
     with open(OUT / "cosmic_threshold.csv", "w", newline="", encoding="utf-8") as fh:
@@ -437,14 +393,44 @@ def main():
         w.writerows(thresholds)
     print(f"written: {OUT / 'cosmic_threshold.csv'}")
 
+    # ----------------- the requirements at the ratios the calibration leaves open
+    lines = read_lines()
+    cases = [("isolated orbit", 1.0), ("lowest bin, median", mid),
+             ("straight lines, highest", max(lines)),
+             ("straight lines, mean", float(np.mean(lines))),
+             ("straight lines, lowest", min(lines))]
+    print("\nRequired mass over the cosmic baryonic mass, by the ratio of measured to "
+          "predicted speed at the Bullet")
+    print(f"{'case':<26}{'ratio':>7}" + "".join(f"{b:>18}" for b in BUDGET_COL)
+          + f"{'MOND':>8}{'LCDM':>8}")
+    by_ratio = []
+    for case, f in cases:
+        line = f"{case:<26}{f:>7.2f}"
+        required = [("HMG", label, hmg[label].mass(V_REQ / f) / M_COSMIC) for label in BUDGET_COL]
+        required += [("MOND", "", mond.mass(V_REQ / f) / M_COSMIC),
+                 ("LCDM", "", lcdm.mass(V_REQ / f) / M_LCDM)]
+        for theory, label, over in required:
+            line += f"{over:>18.2f}" if theory == "HMG" else f"{over:>8.2f}"
+            by_ratio.append({"case": case, "ratio": f, "theory": theory, "budget": label,
+                             "over_cosmic": over})
+        print(line)
+    with open(OUT / "requirement_by_ratio.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(by_ratio[0]))
+        w.writeheader()
+        w.writerows(by_ratio)
+    print(f"written: {OUT / 'requirement_by_ratio.csv'}")
+
     # ------------------------------------------------ the impact parameter
     print("\nEffect of the impact parameter")
     ae = float(np.mean(a0eff["IGIMF constant Z"]))
-    Mb = solve_Mbar(lambda M, e=ae: (lambda r: g_hmg(r, M, e * A0)))
+    Mb = hmg["IGIMF constant Z"].mass()
     gf = lambda r: g_hmg(r, Mb, ae * A0)
-    v0, rmax0 = v_at(gf, t_budget)
-    L = B_IMPACT * speed(B_IMPACT, rmax0, gf)
-    v1, _ = v_at(gf, t_budget, L=L, r_floor=B_IMPACT)
+    v0, _ = v_at(gf, t_budget)
+    # from R_NOW in to the impact parameter the fall is too short for the background
+    # to change, so the speed there follows from the work done by the field
+    work, _ = quad(gf, B_IMPACT, R_NOW)
+    L = B_IMPACT * np.sqrt(v_at(gf, t_budget, r=None)[0] ** 2 + 2.0 * work)
+    v1, _ = v_at(gf, t_budget, L=L)
     v_tan = L / R_V
     print(f"  b = {B_IMPACT:.0f} kpc gives L = {L:.3g} kpc km/s, hence a tangential "
           f"{v_tan:.0f} km/s")
@@ -453,7 +439,7 @@ def main():
     v_rad = np.sqrt(V_REQ**2 - v_tan**2)
     print(f"  The radial speed the timing argument must supply is therefore "
           f"{v_rad:.0f} km/s ({v_rad/V_REQ-1:+.1%}).")
-    # speed() integrates the radial equation, so v1 is the radial component
+    # the orbit integrates the radial equation, so v1 is the radial component
     # alone; the quantity to compare against the head-on v0 is the total speed.
     v1_tot = float(np.hypot(v1, v_tan))
     print(f"  Re-solving the orbit at fixed mass and available time with that angular "
