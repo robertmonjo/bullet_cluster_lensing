@@ -308,27 +308,19 @@ def build_claims():
        cell(OUT / "systematic_spans.csv", "over_cosmic_lo", theory="HMG",
             budget="IGIMF enriched Z"), 1.0, "above"))
 
-    # --- the requirements at the ratios the calibration leaves open, Sections 6 and 7
+    # --- the requirements at the ratios the calibration leaves open, Section 6
     ex = [float(r["ratio_at_bullet"]) for r in rows(OUT / "tau_extrapolation.csv")]
     a(("straight line at the Bullet, lowest", "0.70", min(ex), 0.70, "equal"))
     a(("straight line at the Bullet, highest", "0.85", max(ex), 0.85, "equal"))
-    a(("straight line at the Bullet, mean", "0.78", float(np.mean(ex)), 0.78, "equal"))
+    a(("straight lines inside the propagated range", "within the propagated range",
+       min(min(ex) - float(bins[0]["pct16"]), float(bins[0]["pct84"]) - max(ex)),
+       0.0, "above"))
     a(("ways of fitting each subset", "in four ways", len(ex) / 2, 4, "round"))
     br = OUT / "requirement_by_ratio.csv"
-    for case, can, cz in (("lowest bin, median", "0.54", "0.82"),
-                          ("straight lines, highest", "0.68", "1.03"),
-                          ("straight lines, mean", "0.87", "1.32"),
-                          ("straight lines, lowest", "1.21", "1.83")):
-        a((f"canonical requirement, {case}", can,
-           cell(br, "over_cosmic", case=case, theory="HMG", budget="canonical IMF"),
-           float(can), "equal"))
-        a((f"constant-Z requirement, {case}", cz,
-           cell(br, "over_cosmic", case=case, theory="HMG", budget="IGIMF constant Z"),
-           float(cz), "equal"))
-    for theory, lo, hi in (("MOND", "2.73", "4.66"), ("LCDM", "2.22", "3.13")):
-        for case, lit in (("straight lines, highest", lo), ("straight lines, lowest", hi)):
-            a((f"{theory} requirement, {case}", lit,
-               cell(br, "over_cosmic", case=case, theory=theory), float(lit), "equal"))
+    for budget, lit in (("canonical IMF", "0.54"), ("IGIMF constant Z", "0.82")):
+        a((f"requirement at the median of the lowest bin, {budget}", lit,
+           cell(br, "over_cosmic", case="lowest bin, median", theory="HMG", budget=budget),
+           float(lit), "equal"))
     ct = OUT / "cosmic_threshold.csv"
     a(("cosmic budget reached, canonical", "0.75",
        cell(ct, "ratio_at_cosmic", budget="canonical IMF"), 0.75, "equal"))
