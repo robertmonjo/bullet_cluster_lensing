@@ -30,15 +30,20 @@ subvolume  z = 0.35 to 0.55, the selection redistributed as
 wide       z = 0.2 to 1.0, the wider query, redistributed as
            data/raw/mice_timing_pairs_wide.csv; it covers the redshift of the
            Bullet, which the sub-volume does not.
-Both use the same cuts.  One CosmoHub catalogue of the whole lightcone rebuilds
-both, since --catalogue keeps only the haloes inside the sample's redshift range
-and above the cluster mass cut.
+Both use the same cuts, so the wider query contains the sub-volume.  One CosmoHub
+catalogue of the whole lightcone rebuilds both, since --catalogue keeps only the
+haloes inside the sample's redshift range and above the cluster mass cut.
+outside    the pairs of the wider query that are not in the sub-volume.  The two
+           subsets share no pair, so this is the sample to compare it with.
 
 Outputs
   outputs/timing_calibration_pairs.csv, outputs/timing_calibration_bins.csv,
   outputs/timing_calibration_summary.csv
   outputs/timing_calibration_wide_pairs.csv, outputs/timing_calibration_wide_bins.csv,
   outputs/timing_calibration_wide_summary.csv
+  outputs/timing_calibration_outside_pairs.csv,
+  outputs/timing_calibration_outside_bins.csv,
+  outputs/timing_calibration_outside_summary.csv
   The summary holds the counts, the trend with tau over all pairs and over the
   lower half, the correlation with mass, and the split at the median redshift.
 """
@@ -77,7 +82,11 @@ SAMPLES = {
                       pairs=RAW / "mice_timing_pairs.csv", tag=""),
     "wide": dict(z=(par("pair_selection.z_min"), par("pair_selection.z_max")),
                  pairs=RAW / "mice_timing_pairs_wide.csv", tag="_wide"),
+    "outside": dict(z=(par("pair_selection.z_min"), par("pair_selection.z_max")),
+                    pairs=RAW / "mice_timing_pairs_wide.csv",
+                    without=RAW / "mice_timing_pairs.csv", tag="_outside"),
 }
+PAIR_KEY = ["M1_Msun", "M2_Msun", "sep_proper_Mpc", "z_mean"]
 
 SELECTION_HEADER = """\
 # Halo pairs used to calibrate the timing argument, Eq. (8).
@@ -168,6 +177,15 @@ def select_pairs(df):
     return pd.DataFrame(rows)
 
 
+def drop_pairs(pairs, others):
+    """The pairs that are not in `others`, which must all be among them."""
+    merged = pairs.merge(others[PAIR_KEY], on=PAIR_KEY, how="left", indicator=True)
+    rest = merged[merged["_merge"] == "left_only"].drop(columns="_merge")
+    if len(rest) != len(pairs) - len(others):
+        raise SystemExit("the second selection is not contained in the first")
+    return rest.reset_index(drop=True)
+
+
 def median_interval(values, draws=20000, seed=20261226):
     """68 per cent interval on the median of a bin, by resampling its pairs.
 
@@ -185,7 +203,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sample", choices=sorted(SAMPLES), default="subvolume",
-                    help="which redshift range to calibrate on (default: subvolume)")
+                    help="which pairs to calibrate on (default: subvolume)")
     src = ap.add_mutually_exclusive_group()
     src.add_argument("--pairs", type=Path,
                      help="the selected pairs (default: the sample's file, as shipped)")
@@ -195,6 +213,8 @@ def main():
                     help="with --catalogue, also rewrite the sample's file in data/raw/")
     args = ap.parse_args()
     sample = SAMPLES[args.sample]
+    if args.catalogue is not None and "without" in sample:
+        ap.error("rebuild the subvolume and wide selections; this sample follows from them")
     z0, z1 = sample["z"]
 
     print(__doc__)
@@ -221,6 +241,9 @@ def main():
         path = args.pairs or sample["pairs"]
         pairs = pd.read_csv(path, comment="#")
         print(f"pairs read from {path.name}")
+        if "without" in sample:
+            pairs = drop_pairs(pairs, pd.read_csv(sample["without"], comment="#"))
+            print(f"pairs of {sample['without'].name} left out")
 
     print(f"approaching pairs above the exclusion limit: {len(pairs):,}")
     print(f"  separations {pairs.sep_proper_Mpc.min():.2f} to "

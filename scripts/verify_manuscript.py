@@ -28,6 +28,8 @@ from pathlib import Path
 
 import numpy as np
 
+from parameters import par
+
 ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "main.tex"
 OUT = ROOT / "outputs"
@@ -223,10 +225,6 @@ def build_claims():
        ss["lowest_bin_hi_over_median"], 1.20, "equal"))
     a(("sub-volume, centre of the lowest bin within", "5\\%",
        100 * ss["lowest_bin_centre"], 5.0, "equal"))
-    a(("unbiased at the lowest tau to within", "4\\%",
-       100 * max(abs(float(bins[0]["median"]) - 1),
-                 abs(float(rows(OUT / "timing_calibration_wide_bins.csv")[0]["median"]) - 1)),
-       4.0, "equal"))
 
     # --- the wider query, Table 1, Section 6 and Appendix A
     ws = keyed(OUT / "timing_calibration_wide_summary.csv")
@@ -235,7 +233,6 @@ def build_claims():
                    ("pairs_without_orbit", "721"), ("median", "1.30"),
                    ("tau_min", "0.36"), ("tau_max", "1.00"),
                    ("lower_half_tau_to", "0.74"), ("lower_half_spearman_tau", "0.19"),
-                   ("spearman_mass", "0.05"), ("p_mass", "0.08"),
                    ("low_z_z_from", "0.2"), ("low_z_z_to", "0.55"),
                    ("low_z_third_1_median", "1.04"), ("low_z_third_2_median", "1.20"),
                    ("low_z_third_3_median", "2.03"), ("high_z_third_1_median", "1.08"),
@@ -251,13 +248,35 @@ def build_claims():
     for i, lit in enumerate(("1.04", "1.13", "1.18", "1.42", "1.79", "4.25")):
         a((f"wider query, bin {i + 1} median", lit,
            float(wb[i]["median"]), float(lit), "equal"))
-    for field, lit in (("pct16", "0.77"), ("pct84", "1.22")):
-        a((f"wider query, lowest bin {field} over median", lit,
-           float(wb[0][field]) / float(wb[0]["median"]), float(lit), "equal"))
     for k, lit in ((1, "4\\%"), (2, "14\\%"), (3, "41\\%")):
         a((f"wider query, range {k} across redshift", lit,
            100 * (ws[f"high_z_third_{k}_median"] / ws[f"low_z_third_{k}_median"] - 1),
            float(lit.split("\\")[0]), "equal"))
+
+    # --- the pairs of the wider query outside the sub-volume, Section 7 and Appendix A
+    os_ = keyed(OUT / "timing_calibration_outside_summary.csv")
+    ob = rows(OUT / "timing_calibration_outside_bins.csv")
+    for q, lit in (("pairs_approaching", "1393"), ("pairs_with_orbit", "860"),
+                   ("median", "1.31"), ("spearman_tau", "0.56"),
+                   ("lower_half_tau_to", "0.74"), ("lower_half_median", "1.10"),
+                   ("lower_half_spearman_tau", "0.21"),
+                   ("spearman_mass", "0.01"), ("p_mass", "0.67"),
+                   ("lowest_bin_lo_over_median", "0.81"),
+                   ("lowest_bin_hi_over_median", "1.23")):
+        a((f"outside the sub-volume, {q}", lit, os_[q], float(lit), "equal"))
+    a(("outside the sub-volume, lower-half p", "p=10^{-5}",
+       os_["lower_half_p_tau"], 1e-5, "sig1"))
+    a(("outside the sub-volume, lowest bin", "1.04", float(ob[0]["median"]), 1.04, "equal"))
+    a(("outside the sub-volume, highest bin", "4.28", float(ob[-1]["median"]), 4.28, "equal"))
+    for q in ("pairs_approaching", "pairs_with_orbit"):
+        a((f"the two subsets add up to the wider query, {q}", "pairs outside it",
+           ss[q] + os_[q] - ws[q], 0, "round"))
+    # the margin left below the stated 5 per cent
+    a(("unbiased at the lowest tau to within", "within $5\\%$ in both subsets",
+       5.0 - 100 * max(abs(float(b[0]["median"]) - 1) for b in (bins, ob)), 0.0, "above"))
+    a(("z of the Bullet inside the range of the other pairs", "inside the range of the other pairs",
+       par("bullet.redshift") - min(float(r["z_mean"]) for r in rows(
+           OUT / "timing_calibration_outside_pairs.csv")), 0.0, "above"))
 
     # --- the lower-half trend carried to the Bullet, Section 7
     ex = [float(r["ratio_at_bullet"]) for r in rows(OUT / "tau_extrapolation.csv")]
@@ -272,8 +291,8 @@ def build_claims():
        cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z"), 0.89, "equal"))
     th_can = cell(ct, "ratio_at_cosmic", budget="canonical IMF")
     th_z = cell(ct, "ratio_at_cosmic", budget="IGIMF constant Z")
-    a(("lines below the canonical threshold", "five of the eight",
-       sum(x < th_can for x in ex), 5, "round"))
+    a(("lines below the canonical threshold", "six of the eight",
+       sum(x < th_can for x in ex), 6, "round"))
     a(("lines below the constant-Z threshold", "all eight",
        sum(x < th_z for x in ex), 8, "round"))
     # --- the Bullet-like pairs, Table 1 and Appendix B

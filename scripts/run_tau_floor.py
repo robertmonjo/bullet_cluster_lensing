@@ -22,10 +22,11 @@ a function of redshift alone.  No choice of masses lets such a catalogue sample
 a pair at the Bullet's tau.
 
 The binned ratio of the wider query, outputs/timing_calibration_wide_bins.csv,
-is written by run_timing_calibration.py --sample wide, which runs first, as are
-the pairs of both samples.  The ratio rises with tau over the lower half of each
-sample too, so a straight line through that half is extended to the Bullet's tau,
-fitted four ways, to show where such a trend would put the ratio there.
+is written by run_timing_calibration.py --sample wide, which runs first.  The
+sub-volume and the pairs of the wider query outside it share no pair, and the ratio
+rises with tau over the lower half of each, so a straight line through that half is
+extended to the Bullet's tau, fitted four ways in each of the two subsets, to show
+where such a trend would put the ratio there.
 
 Outputs
   outputs/tau_floor.csv
@@ -173,13 +174,13 @@ def main():
                  "tau": f"{lo:.2f} to {hi:.2f}"})
 
     # ------------------------------ the lower-half trend, extended to the Bullet
-    # Not a measurement: the nearest pair lies a factor of about seventeen above the
+    # Not a measurement: no catalogued pair comes within a factor of ten of the
     # Bullet in tau.  It shows what a ratio that kept falling toward short orbits
     # would do there, and how much that depends on the way the line is drawn.
     print(f"\nA straight line through the lower half in tau, extended to tau = {tau_b:.3f}")
     print(f"{'sample':<12}{'fit':<34}{'slope':>8}{'ratio there':>13}")
     extrap = []
-    for sample, tag in (("sub-volume", ""), ("wider query", "_wide")):
+    for sample, tag in (("sub-volume", ""), ("outside it", "_outside")):
         pr = pd.read_csv(OUT / f"timing_calibration{tag}_pairs.csv")
         bn = pd.read_csv(OUT / f"timing_calibration{tag}_bins.csv")
         half = pr[pr.tau < pr.tau.median()]
@@ -201,7 +202,7 @@ def main():
                            "tau_to": pr.tau.median(), "slope": slope,
                            "intercept": icpt, "ratio_at_bullet": at_b})
     r_at = [e["ratio_at_bullet"] for e in extrap]
-    print(f"over both samples and the four fits: {min(r_at):.2f} to {max(r_at):.2f}")
+    print(f"over both subsets and the four fits: {min(r_at):.2f} to {max(r_at):.2f}")
 
     OUT.mkdir(exist_ok=True)
     with open(OUT / "tau_floor.csv", "w", newline="", encoding="utf-8") as fh:
