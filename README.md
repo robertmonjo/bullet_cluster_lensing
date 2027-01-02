@@ -30,7 +30,7 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `mond_lensing.py` | Milgromian field, deflection integral, Plummer solver, error propagation |
 | `hmg_lensing.py` | the HMG field of a Plummer sphere, with the projective factor and the vicinity |
 | `parameters.py` | reads `parameters.json`; run it to print every input with its unit and reference |
-| `run_mond_reproduction.py` | reproduces the published Milgromian lensing masses from the baryonic budgets |
+| `run_mond_reproduction.py` | reproduces the published Milgromian lensing masses from the general-relativistic ones |
 | `run_numerics_convergence.py` | accuracy of the deflection integral at the node count used |
 | `hmg_deflection_derivation.py` | symbolic reduction of the perturbed hyperconical metric to its deflection law |
 | `run_hmg_w.py` | measures how strongly light responds to the excess of the HMG field over the Newtonian part |
