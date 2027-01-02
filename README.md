@@ -37,12 +37,12 @@ Several steps depend on earlier ones: `run_a0eff.py`, `run_clean_apertures.py` a
 | `prediction_lensing_vs_dynamics.py` | the space-like part of the HMG acceleration, the effective acceleration g<sub>dyn</sub> and the full projective gradient, against the KiDS-1000 isolated-galaxy signal |
 | `run_three_way.py` | lensing masses required by general relativity, MOND and HMG, per core and aperture |
 | `run_phantom_3d.py` | total MOND density of the three cores at their measured separations, on a 320<sup>3</sup> grid, its projection in Fig. 1, and the change that the other cores produce in each aperture under the three budgets |
-| `run_a0eff.py` | the effective acceleration scale each core and baryonic budget requires |
+| `run_a0eff.py` | the effective acceleration scale each core and baryonic budget requires, with the 80 and 100 kpc apertures and with all four |
 | `run_clean_apertures.py` | the same measurement restricted to apertures whose annuli do not overlap |
 | `run_predict_s.py` | the vicinity amplitude predicted from the baryonic density, and the vicinity radius the measured scale implies |
 | `run_baryon_reference.py` | the baryons measured around the three cores, counted once: the published apertures overlap |
 | `timing_orbit.py` | the orbit of the timing argument, integrated from the Hubble flow along the expanding background, and the free-fall crossing time used to sort pairs |
-| `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, the same at the speed ratios the calibration leaves open, and the impact-parameter correction |
+| `run_collision_velocity.py` | baryonic mass each theory needs to reach the observed speed, the same at the speed ratios the calibration leaves open and for other treatments of the subclump, and the impact-parameter correction |
 | `run_vicinity_sensitivity.py` | what holding the acceleration scale fixed along the orbit costs, against the scale left radial |
 | `run_orbit_sensitivity.py` | the same orbits started at other redshifts, ended at the pericentre, and with masses that grow along the orbit, on the halo pairs and at the Bullet |
 | `run_pair_abundance.py` | how often a cold dark matter halo catalogue assembles a pair closing as fast as the Bullet |

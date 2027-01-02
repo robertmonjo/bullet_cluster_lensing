@@ -22,10 +22,10 @@ but never writes the spatial components.  Four steps below:
   (1) Phi is fixed by hhat_tt, and its gradient is the space-like part of the
       acceleration, a_N + (c/t_0) q (Monjo 2023).  The effective
       acceleration g_dyn also carries the time-like part.
-  (2) The rdot' term, which the paper drops for orbits and which is O(1) for a
-      photon, contributes nothing to a deflection: it is odd along the line of
-      sight and integrates to zero.  The loophole is closed, and in the paper's
-      favour.
+  (2) The rdot' term, which the paper drops for orbits, is O(1) for a photon.
+      At t = t_0 its transverse gradient is odd along the line of sight and
+      integrates to zero.  The next order, from t = t_0 + l/c, is even, opposite
+      to the gradient of the projective term and equal to it for |l| >> b.
   (3) Read as a coordinate change, the projection gives gamma_PPN = -1 for the
       projective sector, which then cancels out of the deflection.  But the
       paper states the projection to be non-isometric, so this does not bind.
@@ -75,6 +75,7 @@ print(r"""
 # ================================================================== step (2)
 # Along the unperturbed ray r = sqrt(b^2 + l^2), a photon has rdot' = c l / r.
 r_ray = sp.sqrt(b**2 + l**2)
+s = sp.symbols("s", real=True)                     # l of either sign, for the parity below
 h_rdot = 2 * (l / r_ray) / g0                      # the 2 t rdot'/(gamma_0 t_0 c) term at t = t_0
 kernel_rdot = sp.simplify(sp.diff(h_rdot, b))      # transverse gradient
 integral_rdot = sp.integrate(kernel_rdot, (l, -sp.oo, sp.oo))
@@ -86,11 +87,27 @@ print(f"    integrated over the sightline   {integral_rdot}")
 print(f"    parity check: kernel(-l) + kernel(l) = "
       f"{sp.simplify(kernel_rdot.subs(l, -l) + kernel_rdot)}")
 print("""
-    The term is odd in l and its line-of-sight integral vanishes identically.
-    It peaks far from the lens, where rdot' -> +-c and no deflection is
-    generated, and it vanishes at closest approach (rdot' = 0), where the
-    deflection is generated.  Dropping it, as Monjo (2023) does for orbits, is
-    therefore exact for lensing: the rdot' term leaves HMG light bending unchanged.
+    At t = t_0 the term is odd in l and its line-of-sight integral vanishes.
+""")
+
+ray = sp.sqrt(b**2 + s**2)
+h_eps = 2 * ray / (g0 * t0)                        # 2 eps, c = 1
+h_full = 2 * (1 + s / t0) * (s / ray) / g0         # the rdot' term with t = t_0 + l
+k_eps = sp.simplify(sp.diff(h_eps, b))
+k_full = sp.diff(h_full, b)
+k_even = sp.simplify((k_full + k_full.subs(s, -s)) / 2)
+total = sp.simplify(h_eps + h_full - sp.diff(2 * (t0 + s) * ray / (g0 * t0), s))
+print(f"    gradient of 2 eps               {k_eps}")
+print(f"    even part, with t = t_0 + l     {k_even}")
+print(f"    ratio of the two                {sp.simplify(k_even / k_eps)}")
+print(f"    2 eps + rdot' term - d/dl[2 t r'/(gamma_0 t_0)] = {total}")
+assert total == 0 and sp.simplify(k_even / k_eps + s**2 / (b**2 + s**2)) == 0
+print("""
+    The ratio tends to -1 for |l| >> b: the two terms together are a total
+    derivative along the ray, so the metric route leaves only the ends of the
+    path.  The derivation of g_dyn is stated for orbits, and the response of
+    light to it is compared with data (prediction_lensing_vs_dynamics.py for
+    KiDS-1000, run_hmg_w.py for the cluster).
 """)
 
 # ================================================================== step (3)

@@ -21,7 +21,10 @@ Uncertainties.  Two sources, kept apart because they are of different kinds:
                 but a discrete set of hypotheses; reported as separate rows
 
 Only the overlap-free apertures are used, 80 and 100 kpc, which at the measured
-200 kpc separation of the main-clump peaks are disjoint.
+200 kpc separation of the main-clump peaks are disjoint.  The column
+a0_eff_four_apertures gives the scale with all four apertures instead; for the
+subclump, whose discs overlap no other, run_collision_velocity.py carries it to
+the required mass.
 
 Outputs
   outputs/a0eff.csv
@@ -58,12 +61,12 @@ def g_field(a0_eff):
     return f
 
 
-def solve_a0eff(gr, core, prof):
-    """a_0^eff reproducing the observed deflections at the clean apertures."""
+def solve_a0eff(gr, core, prof, apertures=CLEAN):
+    """a_0^eff reproducing the observed deflections at the given apertures."""
     Mb, ab, _ = fit_baryon_plummer(prof)
     resid = lambda a0e: sum(
         np.log(g_bar(b, Mb, ab, g_field(a0e)) / g_bar_obs(gr[(core, b)][0] * 1e14, b))
-        for b in CLEAN)
+        for b in apertures)
     return brentq(resid, 1e-3 * A0, 500.0 * A0, xtol=1e-4) / A0
 
 
@@ -107,6 +110,7 @@ def main():
             print(f"{mname:<19}{core:<7}{err:>20}{gs:>12.4f}{gs:>13.4f}pi")
             rows.append({"baryons": mname, "core": core, "a0_eff_over_a0": a0c,
                          "a0_eff_lo": a0_lo, "a0_eff_hi": a0_hi,
+                         "a0_eff_four_apertures": solve_a0eff(gr, core, prof, APERTURES),
                          "gamma_s_over_pi": gs})
         print()
 

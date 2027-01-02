@@ -123,11 +123,11 @@ def read_baryon_reference():
             for key in ("M_sum_1e14", "M_disjoint_1e14", "M_union_1e14")}
 
 
-def read_a0eff():
+def read_a0eff(column="a0_eff_over_a0"):
     """a0_eff/a0 per budget and core, as measured by run_a0eff.py."""
     with open(OUT / "a0eff.csv", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    by_core = {(r["baryons"], r["core"]): float(r["a0_eff_over_a0"]) for r in rows}
+    by_core = {(r["baryons"], r["core"]): float(r[column]) for r in rows}
     budgets = dict.fromkeys(r["baryons"] for r in rows)
     return {b: tuple(by_core[(b, c)] for c in CORES) for b in budgets}
 
@@ -309,22 +309,26 @@ def main():
                      "over_union": Mreq / M_UNION[label],
                      "over_cosmic": fb / F_B_COSMIC})
 
-    # ------------------------------ the canonical subclump above the bound
+    # ------------------------------ how the subclump enters the mean scale
     bound = 2.0 * C_OVER_T0 * float(q_projective(0.0)) / A0
-    label = "canonical IMF"
-    south, north, sub = a0eff[label]
-    print(f"\nThe canonical subclump against the bound a0_eff <= {bound:.2f} a0")
-    print(f"{'reading':<22}{'a0_eff':>8}{'M_req':>8}{'/disj':>7}{'/cosmic':>9}")
+    canonical = "canonical IMF"
+    south, north, sub = a0eff[canonical]
+    four = read_a0eff("a0_eff_four_apertures")
+    print(f"\nThe subclump in the mean scale; bound a0_eff <= {bound:.2f} a0 at gamma_U")
+    print(f"{'variant':<34}{'budget':<18}{'a0_eff':>8}{'M_req':>8}{'/disj':>7}{'/cosmic':>9}")
     variants = []
-    for name, cores in (("held to the bound", (south, north, min(sub, bound))),
-                        ("subclump left out", (south, north))):
+    cases = [("held to the bound", canonical, (south, north, min(sub, bound))),
+             ("subclump left out", canonical, (south, north))]
+    cases += [("four apertures for the subclump", b, a0eff[b][:2] + four[b][2:])
+              for b in BUDGET_COL]
+    for name, label, cores in cases:
         ae = float(np.mean(cores))
         Mreq = Requirement(lambda r, M, e=ae: g_hmg(r, M, e * A0), t_budget).mass()
-        variants.append({"variant": name, "a0_eff_bound_over_a0": bound,
+        variants.append({"variant": name, "budget": label, "a0_eff_bound_over_a0": bound,
                          "a0_eff_over_a0": ae, "M_req_1e14": Mreq / 1e14,
                          "over_disjoint": Mreq / M_DISJ[label],
                          "over_cosmic": Mreq / M_LCDM / F_B_COSMIC})
-        print(f"{name:<22}{ae:>8.2f}{Mreq / 1e14:>8.2f}{Mreq / M_DISJ[label]:>7.2f}"
+        print(f"{name:<34}{label:<18}{ae:>8.2f}{Mreq / 1e14:>8.2f}{Mreq / M_DISJ[label]:>7.2f}"
               f"{Mreq / M_LCDM / F_B_COSMIC:>9.2f}")
     OUT.mkdir(exist_ok=True)
     with open(OUT / "subclump_variants.csv", "w", newline="", encoding="utf-8") as fh:

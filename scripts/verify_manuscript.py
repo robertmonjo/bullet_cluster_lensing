@@ -107,6 +107,18 @@ def build_claims():
            cell(OUT / "a0eff.csv", "a0_eff_over_a0",
                 baryons="IGIMF enriched Z", core=core), lit, "equal"))
 
+    # --- the same with all four apertures, Section 5
+    four = {(r["baryons"], r["core"]): float(r["a0_eff_four_apertures"])
+            for r in rows(OUT / "a0eff.csv")}
+    for budget, lits in (("canonical IMF", ("3.0", "2.8", "3.1")),
+                         ("IGIMF enriched Z", ("0.67", "1.01", "0.92"))):
+        for core, lit in zip(("south", "north", "sub"), lits):
+            a((f"four apertures, {budget}, {core}", lit, four[(budget, core)],
+               float(lit), "equal"))
+    spread = [v for (budget, _), v in four.items() if budget == "IGIMF enriched Z"]
+    a(("four apertures, spread of the enriched budget", "0.34",
+       max(spread) - min(spread), 0.34, "equal"))
+
     # --- Sections 6 and 7, the vicinity radius each measured scale implies
     solved = [float(r["r_vic_kpc"]) for r in rows(OUT / "predict_s.csv")
               if r["has_solution"] == "1"]
@@ -172,6 +184,12 @@ def build_claims():
                            ("over_disjoint", d), ("over_cosmic", cz)):
             a((f"subclump {variant}, {field}", f"{lit}",
                cell(sv, field, variant=variant), lit, "equal"))
+    for budget, m, cz in (("canonical IMF", 1.88, 0.55), ("IGIMF constant Z", 2.71, 0.80),
+                          ("IGIMF enriched Z", 6.80, 2.00)):
+        for field, lit in (("M_req_1e14", m), ("over_cosmic", cz)):
+            a((f"four subclump apertures, {budget}, {field}", f"{lit:.2f}",
+               cell(sv, field, variant="four apertures for the subclump", budget=budget),
+               lit, "equal"))
 
     # --- the systematic carried through, Section 6
     for budget, lo_d, hi_d, lo_c, hi_c in (
