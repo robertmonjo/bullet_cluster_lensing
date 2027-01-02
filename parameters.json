@@ -159,7 +159,7 @@
     "mach_chandra": {
       "value": 3.0,
       "unit": "1",
-      "source": "Markevitch 2006, ESA SP-604, The X-ray Universe 2005, 723: Mach number of the bow shock from the density and temperature jump"
+      "source": "Markevitch 2006, ESA SP-604, The X-ray Universe 2005, 723: Mach number of the bow shock from the density jump"
     },
     "mach_chandra_sigma": {
       "value": 0.4,
